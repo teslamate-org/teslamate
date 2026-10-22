@@ -94,6 +94,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - test(vehicle): assert in unit tests how a poll older than the drive's newest stream position is handled, so a regression fails CI even if the goldens are re-recorded (#6095 - @JakobLichterfeld)
 - build(deps): bump semver from 6.3.1 to 6.3.2 in /website (#6098)
 - test(characterization): pin the order of a drive's positions with the same date (#6100 - @JakobLichterfeld)
+- feat(rust): port the Vampire Drain query with sqlx (#5881 - @JakobLichterfeld)
 
 #### Dashboards
 
