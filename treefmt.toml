@@ -9,7 +9,7 @@
 # directly and never read this file. Note that it resolves formatters from
 # PATH, so their versions are not pinned the way the Nix config pins them.
 
-excludes = ["*.gitignore", "*.dockerignore", ".envrc", "*.node-version", "CONTRIBUTING", "Dockerfile", "grafana/Dockerfile", "Makefile", "VERSION", "LICENSE", "*.metadata", "*.manifest", "*.webmanifest", "*.dat", "*.lock", "*.txt", "*.csv", "*.ico", "*.png", "*.svg", "*.properties", "*.xml", "*.po", "*.pot", "*.json.example", "*.typos.toml", "treefmt.toml", "grafana/dashboards/*.json", "*.lock", "*.patch", "package-lock.json", "go.mod", "go.sum", ".gitattributes", ".gitignore", ".gitmodules", ".hgignore", ".svnignore", "LICENSE"]
+excludes = ["*.gitignore", "*.dockerignore", ".envrc", "*.node-version", "CONTRIBUTING", "Dockerfile", "grafana/Dockerfile", "Makefile", "VERSION", "LICENSE", "*.metadata", "*.manifest", "*.webmanifest", "*.dat", "*.lock", "*.txt", "*.csv", "*.ico", "*.png", "*.svg", "*.properties", "*.xml", "*.po", "*.pot", "*.json.example", "*.typos.toml", "treefmt.toml", "grafana/dashboards/*.json", "rust/.sqlx/*.json", "*.lock", "*.patch", "package-lock.json", "go.mod", "go.sum", ".gitattributes", ".gitignore", ".gitmodules", ".hgignore", ".svnignore", "LICENSE"]
 
 [formatter.mix-format]
 command = "env"
