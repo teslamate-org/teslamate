@@ -1,10 +1,16 @@
 defmodule TeslaMate.Locations.Geocoder do
   alias TeslaMate.Locations.Address
 
+  @doc """
+  The Nominatim server addresses are looked up on: `NOMINATIM_API_HOST`, or the public
+  server of OpenStreetMap.
+  """
+  def host, do: System.get_env("NOMINATIM_API_HOST", "https://nominatim.openstreetmap.org")
+
   defp client do
     Tesla.client(
       [
-        {Tesla.Middleware.BaseUrl, "https://nominatim.openstreetmap.org"},
+        {Tesla.Middleware.BaseUrl, host()},
         {Tesla.Middleware.Headers, [{"user-agent", "TeslaMate/#{TeslaMate.Version.version()}"}]},
         Tesla.Middleware.JSON,
         {Tesla.Middleware.Logger, debug: true, level: &log_level/1}

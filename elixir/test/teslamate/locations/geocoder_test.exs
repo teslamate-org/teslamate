@@ -5,10 +5,10 @@ defmodule TeslaMate.Locations.GeocoderTest do
 
   import Mock
 
-  defp geocoder_mock(lat, lon, body) do
+  defp geocoder_mock(lat, lon, body, host \\ "https://nominatim.openstreetmap.org") do
     {Tesla.Adapter.Finch, [],
      call: fn %Tesla.Env{} = env, _opts ->
-       assert env.url == "https://nominatim.openstreetmap.org/reverse"
+       assert env.url == host <> "/reverse"
 
        assert env.query == [
                 {:format, :jsonv2},
@@ -37,6 +37,35 @@ defmodule TeslaMate.Locations.GeocoderTest do
 
        {:ok, env}
      end}
+  end
+
+  test "asks the server NOMINATIM_API_HOST names" do
+    System.put_env("NOMINATIM_API_HOST", "http://nominatim:8080")
+    on_exit(fn -> System.delete_env("NOMINATIM_API_HOST") end)
+
+    with_mocks [
+      geocoder_mock(
+        52.5170,
+        13.3888,
+        %{
+          "address" => %{
+            "country" => "Deutschland",
+            "country_code" => "de",
+            "road" => "Friedrichstraße"
+          },
+          "display_name" => "Friedrichstraße, Berlin, Deutschland",
+          "lat" => "52.5170000",
+          "lon" => "13.3888000",
+          "name" => "",
+          "osm_id" => -1_234_567,
+          "osm_type" => "node"
+        },
+        "http://nominatim:8080"
+      )
+    ] do
+      assert {:ok, %{osm_id: -1_234_567, osm_type: "node", road: "Friedrichstraße"}} =
+               Geocoder.reverse_lookup(52.5170, 13.3888, "en")
+    end
   end
 
   test "does a reverse lookup of the given coordinates" do
