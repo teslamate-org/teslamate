@@ -104,7 +104,7 @@
         teslamate-rust-clippy = config.teslamate-rust-clippy;
       }
       // (
-        if pkgs.stdenv.isLinux then
+        if pkgs.stdenv.hostPlatform.isLinux then
           {
             default = moduleTest;
           }
