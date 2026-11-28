@@ -5,6 +5,7 @@
 ### New features
 
 - feat: show the commit next to the version in the settings and the log, for example 4.5.0 (abcd123), so a build of a branch is recognizable without a version change (#5994 - @JakobLichterfeld)
+- feat(nix): default new installations to the PostgreSQL version NixOS picks for their stateVersion, while existing installations keep PostgreSQL 17 (#6024 - @JakobLichterfeld)
 
 ### Improvements and bug fixes
 
