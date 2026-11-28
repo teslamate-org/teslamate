@@ -10,7 +10,6 @@ let
   cfg = config.services.teslamate;
 
   inherit (lib)
-    mkPackageOption
     mkEnableOption
     mkOption
     types
@@ -86,9 +85,20 @@ in
         '';
       };
 
-      package = mkPackageOption pkgs "postgresql_17" {
-        extraDescription = ''
-          The postgresql package to use.
+      package = mkOption {
+        type = types.nullOr types.package;
+        # The NixOS data directory depends on the PostgreSQL major version, so
+        # a new default would start existing installations on an empty
+        # cluster. Installations before 26.11 keep this module's fixed
+        # default, 17; from 26.11 on, NixOS's own `system.stateVersion`
+        # default of `services.postgresql.package` applies.
+        default = if lib.versionOlder config.system.stateVersion "26.11" then pkgs.postgresql_17 else null;
+        defaultText = literalExpression ''
+          if lib.versionOlder config.system.stateVersion "26.11" then pkgs.postgresql_17 else null
+        '';
+        description = ''
+          The postgresql package to use. `null` uses the NixOS default of
+          `services.postgresql.package`, which depends on `system.stateVersion`.
         '';
       };
 
@@ -281,19 +291,19 @@ in
           # psql \getenv used in postStart, which needs PostgreSQL >= 14.
           assertion =
             let
-              v = cfg.postgres.package.version;
+              v = config.services.postgresql.package.version;
             in
             lib.versionAtLeast v "19"
             || (lib.versionAtLeast v "18" && lib.versionOlder v "19")
             || (lib.versionAtLeast v "17.3" && lib.versionOlder v "18")
             || (lib.versionAtLeast v "16.7" && lib.versionOlder v "17");
-          message = "services.teslamate.postgres.package (${cfg.postgres.package.version}) is not supported by TeslaMate: required is PostgreSQL >= 16.7 (16.x), >= 17.3 (17.x), >= 18 (18.x), or >= 19 (see elixir/lib/teslamate/database_check.ex).";
+          message = "services.postgresql.package (${config.services.postgresql.package.version}) is not supported by TeslaMate: required is PostgreSQL >= 16.7 (16.x), >= 17.3 (17.x), >= 18 (18.x), or >= 19 (see elixir/lib/teslamate/database_check.ex). Choose a supported version with services.teslamate.postgres.package or services.postgresql.package.";
         }
       ];
 
       services.postgresql = {
         enable = true;
-        inherit (cfg.postgres) package;
+        package = mkIf (cfg.postgres.package != null) cfg.postgres.package;
 
         settings = {
           inherit (cfg.postgres) port;
