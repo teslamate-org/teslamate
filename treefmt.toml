@@ -9,59 +9,12 @@
 # directly and never read this file. Note that it resolves formatters from
 # PATH, so their versions are not pinned the way the Nix config pins them.
 
-excludes = [
-    "*.gitignore",
-    "*.dockerignore",
-    ".envrc",
-    "*.node-version",
-    "CONTRIBUTING",
-    "Dockerfile",
-    "grafana/Dockerfile",
-    "Makefile",
-    "VERSION",
-    "LICENSE",
-    "*.metadata",
-    "*.manifest",
-    "*.webmanifest",
-    "*.dat",
-    "*.lock",
-    "*.txt",
-    "*.csv",
-    "*.ico",
-    "*.png",
-    "*.svg",
-    "*.properties",
-    "*.xml",
-    "*.po",
-    "*.pot",
-    "*.json.example",
-    "*.typos.toml",
-    "treefmt.toml",
-    "grafana/dashboards/*.json",
-    "*.lock",
-    "*.patch",
-    "package-lock.json",
-    "go.mod",
-    "go.sum",
-    ".gitattributes",
-    ".gitignore",
-    ".gitmodules",
-    ".hgignore",
-    ".svnignore",
-    "LICENSE",
-]
+excludes = ["*.gitignore", "*.dockerignore", ".envrc", "*.node-version", "CONTRIBUTING", "Dockerfile", "grafana/Dockerfile", "Makefile", "VERSION", "LICENSE", "*.metadata", "*.manifest", "*.webmanifest", "*.dat", "*.lock", "*.txt", "*.csv", "*.ico", "*.png", "*.svg", "*.properties", "*.xml", "*.po", "*.pot", "*.json.example", "*.typos.toml", "treefmt.toml", "grafana/dashboards/*.json", "*.lock", "*.patch", "package-lock.json", "go.mod", "go.sum", ".gitattributes", ".gitignore", ".gitmodules", ".hgignore", ".svnignore", "LICENSE"]
 
 [formatter.mix-format]
 command = "env"
 excludes = []
-includes = [
-    "*.ex",
-    "*.exs",
-    "*.heex",
-    "*.ex",
-    "*.exs",
-    "*.{heex,eex}",
-]
+includes = ["*.ex", "*.exs", "*.heex", "*.ex", "*.exs", "*.{heex,eex}"]
 options = ["MIX_EXS=elixir/mix.exs", "mix", "format", "--dot-formatter", "./.formatter.exs"]
 
 [formatter.nixfmt]
@@ -73,24 +26,7 @@ options = []
 [formatter.prettier]
 command = "prettier"
 excludes = []
-includes = [
-    "*.cjs",
-    "*.css",
-    "*.html",
-    "*.js",
-    "*.json",
-    "*.json5",
-    "*.jsx",
-    "*.md",
-    "*.mdx",
-    "*.mjs",
-    "*.scss",
-    "*.ts",
-    "*.tsx",
-    "*.vue",
-    "*.yaml",
-    "*.yml",
-]
+includes = ["*.cjs", "*.css", "*.html", "*.js", "*.json", "*.json5", "*.jsx", "*.md", "*.mdx", "*.mjs", "*.scss", "*.ts", "*.tsx", "*.vue", "*.yaml", "*.yml"]
 options = ["--write"]
 stdin-options = ["--stdin-filepath", "$path"]
 
