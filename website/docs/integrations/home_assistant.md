@@ -67,9 +67,11 @@ Remove the TeslaMate entity definitions from your MQTT YAML first. If you used
 `configuration.yaml`. Reload the manual MQTT configuration or restart Home
 Assistant before enabling discovery to avoid duplicate unique IDs.
 
-If you used the documented `unique_id` values, left `MQTT_NAMESPACE` unset and
-the entity uses the same platform (for example, `sensor`), Home Assistant may
-reuse its registry entry and keep its entity ID. A namespace, a custom
+Discovery uses `teslamate_<car_id>_<component>` as the `unique_id`, for
+example `teslamate_1_state`. With `MQTT_NAMESPACE=account_0`, the same
+component uses `teslamate_account_0_1_state`. If the `unique_id` and platform
+(for example, `sensor`) match your manual YAML, Home Assistant may reuse the
+registry entry and keep its entity ID. A different namespace, a custom
 `unique_id` or a change of platform can create a new entity. After discovery,
 check the entity IDs referenced by your dashboards, automations and scripts.
 
@@ -106,11 +108,15 @@ the previous prefix.
 
 ## Example configuration
 
-The dashboard and automations below assume a freshly discovered device named
-`Tesla #1`, Home Assistant's default entity ID format and no assigned area.
-For that device, the tracker is `device_tracker.tesla_1` and the estimated
-range is `sensor.tesla_1_range_estimated`. Find your own IDs under
-**Settings > Devices & services > Entities** and filter by your vehicle.
+TeslaMate uses the car's display name, then its stored name, and falls back to
+`Tesla #<car_id>` if neither is available. With Home Assistant's default entity
+ID format and no assigned area, a newly discovered car named `Pearl` gets
+`device_tracker.pearl` and `sensor.pearl_state`.
+
+The examples below use an unnamed car with ID 1. Its fallback name, `Tesla #1`,
+gives it the tracker `device_tracker.tesla_1` and the estimated range sensor
+`sensor.tesla_1_range_estimated`. Find your own IDs under **Settings > Devices
+& services > Entities** and filter by your vehicle.
 
 ### ui-lovelace.yaml
 
@@ -287,17 +293,18 @@ views:
 This automation turns on a separately configured garage switch when the
 tracker returns home. Replace `switch.garage_door_switch` with your switch.
 
-```yml title="automation.yaml"
+```yml title="automations.yaml"
 - alias: Open garage if car returns home
-  initial_state: on
-  trigger:
-    - platform: state
+  initial_state: true
+  triggers:
+    - trigger: state
       entity_id: device_tracker.tesla_1
       from: "not_home"
       to: "home"
-  action:
-    - service: switch.turn_on
-      entity_id: switch.garage_door_switch
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.garage_door_switch
 ```
 
 ### Notification for Doors and Windows left open
@@ -311,63 +318,63 @@ By default, the script will repeatedly notify every 5 minutes. Remove the recurs
 We add the random 30 second interval after each notification to avoid clobbering the notification script when we have multiple things open at once.
 For example, opening the door will open the door and the window. If we don't delay the calls, we will only get a message about the window (as it is the last call to the script) and if we then close the window, we won't get notifications about other things left open. This results in more notifications but less chance on missing out on knowing something was left open.
 
-#### automation.yaml
+#### automations.yaml
 
-```yml title="automation.yaml"
+```yml title="automations.yaml"
 - alias: Set timer if TeslaMate reports something is open to alert us
-  initial_state: on
-  trigger:
-    - platform: mqtt
+  initial_state: true
+  triggers:
+    - trigger: mqtt
       topic: teslamate/cars/1/windows_open
       payload: "true"
-    - platform: mqtt
+    - trigger: mqtt
       topic: teslamate/cars/1/doors_open
       payload: "true"
-    - platform: mqtt
+    - trigger: mqtt
       topic: teslamate/cars/1/trunk_open
       payload: "true"
-    - platform: mqtt
+    - trigger: mqtt
       topic: teslamate/cars/1/frunk_open
       payload: "true"
-  action:
-    - service: script.turn_on
-      data_template:
-        entity_id: script.notify_tesla_{{trigger.topic.split('/')[3]}}
+  actions:
+    - action: script.turn_on
+      target:
+        entity_id: "script.notify_tesla_{{ trigger.topic.split('/')[-1] }}"
 
 - alias: Cancel notification if said door/window is closed
-  initial_state: on
-  trigger:
-    - platform: mqtt
+  initial_state: true
+  triggers:
+    - trigger: mqtt
       topic: teslamate/cars/1/windows_open
       payload: "false"
-    - platform: mqtt
+    - trigger: mqtt
       topic: teslamate/cars/1/doors_open
       payload: "false"
-    - platform: mqtt
+    - trigger: mqtt
       topic: teslamate/cars/1/trunk_open
       payload: "false"
-    - platform: mqtt
+    - trigger: mqtt
       topic: teslamate/cars/1/frunk_open
       payload: "false"
-  action:
-    - service: script.turn_off
-      data_template:
-        entity_id: script.notify_tesla_{{trigger.topic.split('/')[3]}}
+  actions:
+    - action: script.turn_off
+      target:
+        entity_id: "script.notify_tesla_{{ trigger.topic.split('/')[-1] }}"
 ```
 
-#### script.yaml
+#### scripts.yaml
 
-```yml title="script.yaml"
+```yml title="scripts.yaml"
 notify_tesla_open:
   alias: "Notify when something on the tesla is left open"
   sequence:
-    - service: notify.notify_group
-      data_template:
+    - action: notify.notify_group
+      data:
         title: "Tesla Notification"
         message: "You have left the {{ whatsopen }} open on the Tesla!"
-    - service: script.turn_on
-      data_template:
-        entity_id: script.notify_tesla_{{ whatsopen }}_open
+    - action: script.turn_on
+      target:
+        entity_id: "script.notify_tesla_{{ whatsopen }}_open"
 
 notify_tesla_doors_open:
   sequence:
@@ -375,8 +382,9 @@ notify_tesla_doors_open:
         minutes: 5
     - delay:
         seconds: "{{ range(0, 30)|random|int }}"
-    - service: script.turn_on
-      entity_id: script.notify_tesla_open
+    - action: script.turn_on
+      target:
+        entity_id: script.notify_tesla_open
       data:
         variables:
           whatsopen: "doors"
@@ -387,8 +395,9 @@ notify_tesla_frunk_open:
         minutes: 5
     - delay:
         seconds: "{{ range(0, 30)|random|int }}"
-    - service: script.turn_on
-      entity_id: script.notify_tesla_open
+    - action: script.turn_on
+      target:
+        entity_id: script.notify_tesla_open
       data:
         variables:
           whatsopen: "frunk"
@@ -399,8 +408,9 @@ notify_tesla_trunk_open:
         minutes: 5
     - delay:
         seconds: "{{ range(0, 30)|random|int }}"
-    - service: script.turn_on
-      entity_id: script.notify_tesla_open
+    - action: script.turn_on
+      target:
+        entity_id: script.notify_tesla_open
       data:
         variables:
           whatsopen: "trunk"
@@ -411,8 +421,9 @@ notify_tesla_windows_open:
         minutes: 5
     - delay:
         seconds: "{{ range(0, 30)|random|int }}"
-    - service: script.turn_on
-      entity_id: script.notify_tesla_open
+    - action: script.turn_on
+      target:
+        entity_id: script.notify_tesla_open
       data:
         variables:
           whatsopen: "windows"
@@ -423,7 +434,7 @@ notify_tesla_windows_open:
 Home Assistant reports the plug's state as `off` when the car is unplugged.
 Replace the mobile app notification action with your own.
 
-```yml title="automation.yaml"
+```yml title="automations.yaml"
 - id: plugin-tesla-notify
   alias: Notify if Tesla is unplugged at night
   triggers:
