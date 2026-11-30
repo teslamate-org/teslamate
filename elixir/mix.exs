@@ -59,7 +59,7 @@ defmodule TeslaMate.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.4"},
       {:lazy_html, ">= 0.1.0", only: :test},
-      {:localize, "~> 1.0"},
+      {:localize, "~> 1.11"},
       {:localize_web, "~> 1.0"},
       {:meck, "~> 1.2", only: :test, override: true},
       {:mock, "~> 0.3", only: :test},
