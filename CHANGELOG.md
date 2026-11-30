@@ -12,6 +12,7 @@
 - feat: officially support PostgreSQL 19 (#5982 - @swiffer)
 - fix(vehicle): broadcast the summary on every poll while an update is installing, so the installation progress on MQTT no longer stays stale (#5985 - @JakobLichterfeld, @luvs01)
 - feat: use Grafana 13.3.2 (#6001 - @swiffer)
+- fix(mqtt): let Home Assistant name the discovered entities (#6000 - @nebhale)
 
 #### Build, CI, internal
 
@@ -49,6 +50,7 @@
 - docs: fix the Tesla Fleet API link in the API guide (#5981 - @farisbasha)
 - docs(dev): restructure the contribution guide (#5983 - @JakobLichterfeld)
 - docs: recommend PostgreSQL 19 in the installation guides (#5982 - @swiffer)
+- docs(mqtt): replace the manual Home Assistant YAML with discovery examples (#6000 - @nebhale)
 
 ## [4.5.0] - 2026-11-17
 
