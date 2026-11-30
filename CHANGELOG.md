@@ -32,6 +32,7 @@
 - build(deps): update flake.lock (#6018)
 - build(deps): bump finch from 0.24.0 to 0.25.0 in /elixir (#6008)
 - build(deps): bump clap from 4.6.7 to 4.6.9 in /rust (#6010)
+- build(deps): bump localize_web from 1.3.1 to 1.4.0 in /elixir (#6011)
 
 #### Dashboards
 
