@@ -34,6 +34,7 @@
 - build(deps): bump clap from 4.6.7 to 4.6.9 in /rust (#6010)
 - build(deps): bump localize_web from 1.3.1 to 1.4.0 in /elixir (#6011)
 - build(deps-dev): bump sass from 1.108.1 to 1.108.2 in /elixir/assets (#6012)
+- build(deps): bump @geoman-io/leaflet-geoman-free from 2.20.6 to 2.20.8 in /elixir/assets (#6013)
 
 #### Dashboards
 
