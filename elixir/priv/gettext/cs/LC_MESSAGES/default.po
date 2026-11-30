@@ -68,7 +68,7 @@ msgstr "Zamčeno"
 #: lib/teslamate_web/live/car_live/summary.html.heex:153
 #, elixir-autogen, elixir-format
 msgid "Sentry Mode"
-msgstr "Sentry režim"
+msgstr "Sentry Mode"
 
 #: lib/teslamate_web/live/car_live/index.ex:18
 #: lib/teslamate_web/live/charge_live/cost.html.heex:3
@@ -214,12 +214,12 @@ msgstr "Vytvořit"
 #: lib/teslamate_web/live/car_live/summary.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Preconditioning"
-msgstr "Předehřívání"
+msgstr "Příprava"
 
 #: lib/teslamate_web/live/car_live/summary.ex:150
 #, elixir-autogen, elixir-format
 msgid "Sentry mode is enabled"
-msgstr "Sentry režim je zapnutý"
+msgstr "Sentry Mode je zapnutý"
 
 #: lib/teslamate_web/live/car_live/summary.ex:153
 #: lib/teslamate_web/live/car_live/summary.html.heex:104
@@ -673,7 +673,7 @@ msgstr "Baterie LFP"
 #: lib/teslamate_web/live/car_live/summary.html.heex:161
 #, elixir-autogen, elixir-format
 msgid "Sentry Mode recording"
-msgstr "Sentry režim nahrává"
+msgstr "Sentry Mode nahrává"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:130
 #, elixir-autogen, elixir-format
