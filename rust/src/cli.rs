@@ -34,7 +34,7 @@ mod tests {
             .get_arguments()
             .filter(|arg| arg.get_env().is_some())
             .collect();
-        assert!(!variables.is_empty());
+        assert_ne!(variables, Vec::<&Arg>::new());
         assert!(variables.iter().all(|arg| arg.is_hide_env_values_set()));
     }
 }

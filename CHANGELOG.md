@@ -45,7 +45,7 @@
 - build(deps): bump terser from 5.46.1 to 5.51.4 in /website (#6033)
 - build(deps): bump ws from 8.21.0 to 8.23.1 in /website (#6034)
 - build(assets): resolve the Phoenix JavaScript clients from the mix deps instead of linking them through npm, so package-lock.json no longer keeps a second, stale copy of their versions (#6036 - @JakobLichterfeld)
-- build(nix): build with nixpkgs 26.11, since 26.05 reaches its end of life on 30 November 2026 (#6023 - @gileri, @JakobLichterfeld)
+- build(nix): build with nixpkgs 26.11, since 26.05 reaches its end of life on 3 December 2026 (#6023 - @gileri, @JakobLichterfeld)
 
 #### Dashboards
 
