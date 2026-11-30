@@ -30,6 +30,7 @@
 - build: pin the Elixir and Grafana base images by digest (#6019 - @JakobLichterfeld)
 - ci: clean up untagged GHCR images on a daily schedule instead of on every closed pull request, so that package-wide cleanup no longer depends on unrelated pull requests closing (#6020, #6021 - @JakobLichterfeld)
 - build(deps): update flake.lock (#6018)
+- build(deps): bump finch from 0.24.0 to 0.25.0 in /elixir (#6008)
 
 #### Dashboards
 
