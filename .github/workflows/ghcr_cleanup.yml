@@ -25,7 +25,7 @@ jobs:
     steps:
       # Untagged delete also cascades to attached sha256-* referrers (children).
       # delete-orphaned-images only catches leftovers whose parent is already gone.
-      - uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         name: Delete untagged images from ghcr.io
         with:
           packages: "teslamate,teslamate/grafana"
