@@ -36,6 +36,7 @@
 - build(deps): bump localize_web from 1.3.1 to 1.4.0 in /elixir (#6011)
 - build(deps-dev): bump sass from 1.108.1 to 1.108.2 in /elixir/assets (#6012)
 - build(deps): bump @geoman-io/leaflet-geoman-free from 2.20.6 to 2.20.8 in /elixir/assets (#6013)
+- fix(rust): satisfy clippy::assert_is_empty in the CLI help test (#6028 - @swiffer)
 
 #### Dashboards
 
