@@ -38,6 +38,7 @@
 - build(deps): bump @geoman-io/leaflet-geoman-free from 2.20.6 to 2.20.8 in /elixir/assets (#6013)
 - build(deps): bump postgrex from 0.22.4 to 0.23.0 in /elixir (#6029)
 - build(deps): bump the actions-deps group across 2 directories with 2 updates (#6030)
+- build(deps): bump cross-spawn from 7.0.6 to 7.1.2 in /website (#6031)
 
 #### Dashboards
 
