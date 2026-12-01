@@ -3,6 +3,8 @@ defmodule TeslaMate.HTTPTest do
   import ExUnit.CaptureLog
 
   setup do
+    System.delete_env("NOMINATIM_API_HOST")
+
     on_exit(fn ->
       System.delete_env("NOMINATIM_PROXY")
       System.delete_env("NOMINATIM_API_HOST")
@@ -46,5 +48,20 @@ defmodule TeslaMate.HTTPTest do
              [size: 3, conn_opts: [proxy: {:http, "127.0.0.1", 7890, []}]]
 
     refute Map.has_key?(pools, "https://nominatim.openstreetmap.org")
+  end
+
+  test "NOMINATIM_API_HOST empty -> the public server, as when unset" do
+    System.put_env("NOMINATIM_API_HOST", "")
+    pools = TeslaMate.HTTP.pools()
+
+    assert pools["https://nominatim.openstreetmap.org"] == [size: 3]
+  end
+
+  test "NOMINATIM_API_HOST without a scheme -> an error that names the variable" do
+    System.put_env("NOMINATIM_API_HOST", "nominatim:8080")
+
+    error = assert_raise ArgumentError, fn -> TeslaMate.HTTP.pools() end
+    assert error.message =~ "NOMINATIM_API_HOST"
+    assert error.message =~ "nominatim:8080"
   end
 end

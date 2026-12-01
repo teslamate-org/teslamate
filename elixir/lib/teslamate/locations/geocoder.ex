@@ -1,11 +1,34 @@
 defmodule TeslaMate.Locations.Geocoder do
   alias TeslaMate.Locations.Address
 
+  @default_host "https://nominatim.openstreetmap.org"
+
   @doc """
   The Nominatim server addresses are looked up on: `NOMINATIM_API_HOST`, or the public
-  server of OpenStreetMap.
+  server of OpenStreetMap when it is unset or empty.
+
+  Raises an `ArgumentError` naming the variable when the value is not an `http` or
+  `https` URL with a host, so a wrong value stops TeslaMate with a readable message.
   """
-  def host, do: System.get_env("NOMINATIM_API_HOST", "https://nominatim.openstreetmap.org")
+  def host do
+    case System.get_env("NOMINATIM_API_HOST", "") |> String.trim() do
+      "" -> @default_host
+      value -> validate_host!(value)
+    end
+  end
+
+  defp validate_host!(value) do
+    uri = URI.parse(value)
+
+    if uri.scheme in ["http", "https"] and is_binary(uri.host) and uri.host != "" do
+      String.trim_trailing(value, "/")
+    else
+      raise ArgumentError,
+            "NOMINATIM_API_HOST=#{inspect(value)} is not a valid URL: expected http:// or " <>
+              "https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use " <>
+              @default_host
+    end
+  end
 
   defp client do
     Tesla.client(

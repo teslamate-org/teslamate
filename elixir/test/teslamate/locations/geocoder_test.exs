@@ -5,6 +5,12 @@ defmodule TeslaMate.Locations.GeocoderTest do
 
   import Mock
 
+  setup do
+    System.delete_env("NOMINATIM_API_HOST")
+    on_exit(fn -> System.delete_env("NOMINATIM_API_HOST") end)
+    :ok
+  end
+
   defp geocoder_mock(lat, lon, body, host \\ "https://nominatim.openstreetmap.org") do
     {Tesla.Adapter.Finch, [],
      call: fn %Tesla.Env{} = env, _opts ->
@@ -41,7 +47,6 @@ defmodule TeslaMate.Locations.GeocoderTest do
 
   test "asks the server NOMINATIM_API_HOST names" do
     System.put_env("NOMINATIM_API_HOST", "http://nominatim:8080")
-    on_exit(fn -> System.delete_env("NOMINATIM_API_HOST") end)
 
     with_mocks [
       geocoder_mock(
@@ -65,6 +70,29 @@ defmodule TeslaMate.Locations.GeocoderTest do
     ] do
       assert {:ok, %{osm_id: -1_234_567, osm_type: "node", road: "Friedrichstraße"}} =
                Geocoder.reverse_lookup(52.5170, 13.3888, "en")
+    end
+  end
+
+  describe "host/0" do
+    test "unset or empty is the public server" do
+      assert Geocoder.host() == "https://nominatim.openstreetmap.org"
+
+      System.put_env("NOMINATIM_API_HOST", "  ")
+      assert Geocoder.host() == "https://nominatim.openstreetmap.org"
+    end
+
+    test "a trailing slash is dropped" do
+      System.put_env("NOMINATIM_API_HOST", "https://nominatim.example.org/")
+      assert Geocoder.host() == "https://nominatim.example.org"
+    end
+
+    test "a value that is not an http(s) URL with a host raises, naming the variable" do
+      for value <- ["nominatim:8080", "ftp://nominatim", "http://", "nominatim"] do
+        System.put_env("NOMINATIM_API_HOST", value)
+
+        error = assert_raise ArgumentError, fn -> Geocoder.host() end
+        assert error.message =~ "NOMINATIM_API_HOST"
+      end
     end
   end
 
