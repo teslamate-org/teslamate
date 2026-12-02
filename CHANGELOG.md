@@ -59,7 +59,7 @@
 - docs(dev): restructure the contribution guide (#5983 - @JakobLichterfeld)
 - docs: recommend PostgreSQL 19 in the installation guides (#5982 - @swiffer)
 - docs(mqtt): replace the manual Home Assistant YAML with discovery examples (#6000 - @nebhale)
-- docs: add PWA installation instructions to README and create dedicated PWA documentation (#5455 - @JakobLichterfeld)
+- docs: add a PWA guide, linked from the README, and clarify the remote access note, now on every install page (#5455 - @JakobLichterfeld)
 
 ## [4.5.0] - 2026-11-17
 

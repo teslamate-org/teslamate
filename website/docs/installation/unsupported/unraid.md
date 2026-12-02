@@ -8,6 +8,12 @@ This document provides the necessary steps for installation of TeslaMate on Unra
 - use [Docker Compose for Unraid](https://docs.ibracorp.io/docker-compose/docker-compose-for-unraid) and follow the [Docker Compose installation guide](installation/docker.md) to set up TeslaMate, which is the recommended method and is supported,
 - or install the containers individually using the Unraid Community Apps store, without any support.
 
+:::info
+This setup is recommended only if you are running TeslaMate **on your home network**, as TeslaMate has no built-in authentication and Grafana's default login grants full access to the TeslaMate database, so the network is the trust boundary.
+If you intend to access TeslaMate from the Internet, the recommended way is to use a secure connection (such as a VPN, Tailscale, ZeroTier, or a Cloudflare Tunnel with TLS and authentication) for secured access to your TeslaMate instance outside your home network.
+Alternatively, you can use a reverse proxy (such as Traefik, Apache2 or Caddy) with TLS and authentication to secure your TeslaMate instance before exposing it to the internet, check out the [advanced guides with Traefik](advanced_guides/traefik.md) for an example how to use Traefik with TeslaMate. Or you can use the [advanced guides with Apache](advanced_guides/apache.md) to set up TeslaMate with Apache2, TLS and HTTP Basic Auth.
+:::
+
 ## Requirements
 
 - Existing Unraid install on v6 or higher with Docker service enabled
