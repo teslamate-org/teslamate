@@ -43,6 +43,8 @@
 - build(deps): bump leaflet-control-geocoder from 4.0.0 to 42.0.0 in /elixir/assets (#6009)
 - build(deps): bump http-proxy-middleware from 2.0.10 to 2.0.12 in /website (#6032)
 - build(deps): bump terser from 5.46.1 to 5.51.4 in /website (#6033)
+- build(deps): bump ws from 8.21.0 to 8.23.1 in /website (#6034)
+
 #### Dashboards
 
 #### Translations
