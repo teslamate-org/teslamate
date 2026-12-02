@@ -5,10 +5,16 @@ defmodule TeslaMate.Locations.GeocoderTest do
 
   import Mock
 
-  defp geocoder_mock(lat, lon, body) do
+  setup do
+    System.delete_env("NOMINATIM_API_HOST")
+    on_exit(fn -> System.delete_env("NOMINATIM_API_HOST") end)
+    :ok
+  end
+
+  defp geocoder_mock(lat, lon, body, host \\ "https://nominatim.openstreetmap.org") do
     {Tesla.Adapter.Finch, [],
      call: fn %Tesla.Env{} = env, _opts ->
-       assert env.url == "https://nominatim.openstreetmap.org/reverse"
+       assert env.url == host <> "/reverse"
 
        assert env.query == [
                 {:format, :jsonv2},
@@ -37,6 +43,57 @@ defmodule TeslaMate.Locations.GeocoderTest do
 
        {:ok, env}
      end}
+  end
+
+  test "asks the server NOMINATIM_API_HOST names" do
+    System.put_env("NOMINATIM_API_HOST", "http://nominatim:8080")
+
+    with_mocks [
+      geocoder_mock(
+        52.5170,
+        13.3888,
+        %{
+          "address" => %{
+            "country" => "Deutschland",
+            "country_code" => "de",
+            "road" => "Friedrichstraße"
+          },
+          "display_name" => "Friedrichstraße, Berlin, Deutschland",
+          "lat" => "52.5170000",
+          "lon" => "13.3888000",
+          "name" => "",
+          "osm_id" => -1_234_567,
+          "osm_type" => "node"
+        },
+        "http://nominatim:8080"
+      )
+    ] do
+      assert {:ok, %{osm_id: -1_234_567, osm_type: "node", road: "Friedrichstraße"}} =
+               Geocoder.reverse_lookup(52.5170, 13.3888, "en")
+    end
+  end
+
+  describe "host/0" do
+    test "unset or empty is the public server" do
+      assert Geocoder.host() == "https://nominatim.openstreetmap.org"
+
+      System.put_env("NOMINATIM_API_HOST", "  ")
+      assert Geocoder.host() == "https://nominatim.openstreetmap.org"
+    end
+
+    test "a trailing slash is dropped" do
+      System.put_env("NOMINATIM_API_HOST", "https://nominatim.example.org/")
+      assert Geocoder.host() == "https://nominatim.example.org"
+    end
+
+    test "a value that is not an http(s) URL with a host raises, naming the variable" do
+      for value <- ["nominatim:8080", "ftp://nominatim", "http://", "nominatim"] do
+        System.put_env("NOMINATIM_API_HOST", value)
+
+        error = assert_raise ArgumentError, fn -> Geocoder.host() end
+        assert error.message =~ "NOMINATIM_API_HOST"
+      end
+    end
   end
 
   test "does a reverse lookup of the given coordinates" do
@@ -256,6 +313,37 @@ defmodule TeslaMate.Locations.GeocoderTest do
                   osm_id: 0,
                   osm_type: "unknown"
                 }}
+    end
+  end
+
+  test "returns a dummy address if the server only knows the country of the location" do
+    # A self-hosted server that imported an extract answers a point outside it
+    # with the country alone, without osm_id and osm_type
+    country_only = %{
+      "place_id" => 1,
+      "licence" => "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "lat" => "52.5170365",
+      "lon" => "13.3888599",
+      "place_rank" => 4,
+      "address_rank" => 4,
+      "display_name" => "Germany",
+      "address" => %{"country" => "Germany", "country_code" => "de"},
+      "boundingbox" => ["52.5160365", "52.5180365", "13.3878599", "13.3898599"]
+    }
+
+    for body <- [country_only, Map.merge(country_only, %{"osm_id" => nil, "osm_type" => nil})] do
+      with_mocks [geocoder_mock(52.5170, 13.3888, body)] do
+        assert Geocoder.reverse_lookup(52.5170, 13.3888) ==
+                 {:ok,
+                  %{
+                    display_name: "Unknown",
+                    raw: body,
+                    latitude: 0.0,
+                    longitude: 0.0,
+                    osm_id: 0,
+                    osm_type: "unknown"
+                  }}
+      end
     end
   end
 
@@ -696,7 +784,9 @@ defmodule TeslaMate.Locations.GeocoderTest do
     setup_with_mocks([
       {Tesla.Adapter.Finch, [],
        call: fn %Tesla.Env{} = env, _opts ->
-         {:ok, %Tesla.Env{env | status: 200, body: %{"address" => Process.get(:address)}}}
+         # A real result names its OSM object; one without it counts as unknown
+         body = %{"osm_type" => "way", "osm_id" => 1, "address" => Process.get(:address)}
+         {:ok, %Tesla.Env{env | status: 200, body: body}}
        end}
     ]) do
       :ok

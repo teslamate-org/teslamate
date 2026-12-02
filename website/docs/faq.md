@@ -96,7 +96,7 @@ HTTPS (TCP/443)
 auth.tesla.com  
 owner-api.teslamotors.com  
 streaming.vn.teslamotors.com  
-nominatim.openstreetmap.org
+nominatim.openstreetmap.org, or the host and port of `NOMINATIM_API_HOST` if it is set
 
 HTTP (TCP/80)  
 step.esa.int
