@@ -40,6 +40,7 @@
 - build(deps): bump the actions-deps group across 2 directories with 2 updates (#6030)
 - build(deps): bump cross-spawn from 7.0.6 to 7.1.2 in /website (#6031)
 - build(deps): bump leaflet-control-geocoder from 4.0.0 to 42.0.0 in /elixir/assets (#6009)
+- build(deps): bump http-proxy-middleware from 2.0.10 to 2.0.12 in /website (#6032)
 
 #### Dashboards
 
