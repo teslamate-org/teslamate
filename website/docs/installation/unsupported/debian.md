@@ -3,12 +3,20 @@ title: Manual install - Debian (no support)
 sidebar_label: Manual - Debian (no support)
 ---
 
+import HomeNetwork from "../\_home-network.md";
+import SecureConnection from "../\_secure-connection.md";
+import ReverseProxyGuides from "../\_reverse-proxy-guides.md";
+
 This document provides the necessary steps for installation of TeslaMate on a vanilla Debian or Ubuntu system. The **recommended and most straightforward installation approach is through the use of [Docker](../docker.md)**, however this walkthrough provides the necessary steps for manual installation in an aptitude (Debian/Ubuntu) environment.
 
 :::info
-This setup is recommended only if you are running TeslaMate **on your home network**, as TeslaMate has no built-in authentication and Grafana's default login grants full access to the TeslaMate database, so the network is the trust boundary.
-If you intend to access TeslaMate from the Internet, the recommended way is to use a secure connection (such as a VPN, Tailscale, ZeroTier, or a Cloudflare Tunnel with TLS and authentication) for secured access to your TeslaMate instance outside your home network.
-Alternatively, you can use a reverse proxy (such as Traefik, Apache2 or Caddy) with TLS and authentication to secure your TeslaMate instance before exposing it to the internet, check out the [advanced guides with Traefik](../../advanced_guides/traefik.md) for an example how to use Traefik with TeslaMate. Or you can use the [advanced guides with Apache](../../advanced_guides/apache.md) to set up TeslaMate with Apache2, TLS and HTTP Basic Auth.
+
+<HomeNetwork />
+
+<SecureConnection />
+
+<ReverseProxyGuides />
+
 :::
 
 ## Requirements

@@ -3,15 +3,22 @@ title: NixOS install
 sidebar_label: NixOS
 ---
 
+import HomeNetwork from "./\_home-network.md";
+import SecureConnection from "./\_secure-connection.md";
+
 This document provides the necessary steps for installation of TeslaMate on [NixOS](https://nixos.org/).
 
 :::info
-This setup is recommended only if you are running TeslaMate **on your home network**, as TeslaMate has no built-in authentication and Grafana's default login grants full access to the TeslaMate database, so the network is the trust boundary.
+
+<HomeNetwork />
+
 By default, TeslaMate and Grafana listen on all addresses, and the module opens no firewall ports: opening port 4000 or 3000 exposes them.
 
-If you intend to access TeslaMate from the Internet, the recommended way is to use a secure connection (such as a VPN, Tailscale, ZeroTier, or a Cloudflare Tunnel with TLS and authentication) for secured access to your TeslaMate instance outside your home network.
+<SecureConnection />
+
 Alternatively, you can use a reverse proxy (such as Traefik or [Caddy](https://nixos.wiki/wiki/Caddy)) with TLS and authentication to secure your TeslaMate instance before exposing it to the internet.
 Behind a reverse proxy, set both `listenAddress` options to `"127.0.0.1"` as in the example below.
+
 :::
 
 ## Requirements
