@@ -3,7 +3,21 @@ title: Manual install - Debian (no support)
 sidebar_label: Manual - Debian (no support)
 ---
 
+import HomeNetwork from "../\_home-network.md";
+import SecureConnection from "../\_secure-connection.md";
+import ReverseProxyGuides from "../\_reverse-proxy-guides.md";
+
 This document provides the necessary steps for installation of TeslaMate on a vanilla Debian or Ubuntu system. The **recommended and most straightforward installation approach is through the use of [Docker](../docker.md)**, however this walkthrough provides the necessary steps for manual installation in an aptitude (Debian/Ubuntu) environment.
+
+:::info
+
+<HomeNetwork />
+
+<SecureConnection />
+
+<ReverseProxyGuides />
+
+:::
 
 ## Requirements
 

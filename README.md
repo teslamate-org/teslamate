@@ -48,6 +48,10 @@ The documentation is available at [https://docs.teslamate.org](https://docs.tesl
 - Customizable theme mode (light, dark, or system default)
 - Web interface in 20 languages (Catalan, Czech, Danish, Dutch, English, Finnish, French, German, Hungarian, Italian, Japanese, Korean, Norwegian Bokmål, Simplified Chinese, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian); untranslated text falls back to English
 
+### Use as App — Progressive Web App (PWA)
+
+TeslaMate can be installed as a Progressive Web App (PWA) from your self‑hosted instance. Add your instance to your device's home screen and use it like a native app. See the PWA documentation: [Use as App — Progressive Web App (PWA)](https://docs.teslamate.org/docs/pwa).
+
 ### Dashboards
 
 Sample screenshots of bundled dashboards can be seen by clicking the links below.

@@ -1,0 +1,1 @@
+This setup is recommended only if you are running TeslaMate **on your home network**, as TeslaMate has no built-in authentication and Grafana's default login grants full access to the TeslaMate database, so the network is the trust boundary.

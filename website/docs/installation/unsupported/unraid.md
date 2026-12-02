@@ -3,10 +3,24 @@ title: Unraid install (no support)
 sidebar_label: Unraid (no support)
 ---
 
+import HomeNetwork from "../\_home-network.md";
+import SecureConnection from "../\_secure-connection.md";
+import ReverseProxyGuides from "../\_reverse-proxy-guides.md";
+
 This document provides the necessary steps for installation of TeslaMate on Unraid. You can either:
 
 - use [Docker Compose for Unraid](https://docs.ibracorp.io/docker-compose/docker-compose-for-unraid) and follow the [Docker Compose installation guide](installation/docker.md) to set up TeslaMate, which is the recommended method and is supported,
 - or install the containers individually using the Unraid Community Apps store, without any support.
+
+:::info
+
+<HomeNetwork />
+
+<SecureConnection />
+
+<ReverseProxyGuides />
+
+:::
 
 ## Requirements
 
