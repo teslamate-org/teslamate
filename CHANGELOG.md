@@ -6,7 +6,7 @@
 
 - feat: show the commit next to the version in the settings and the log, for example 4.5.0 (abcd123), so a build of a branch is recognizable without a version change (#5994 - @JakobLichterfeld)
 - feat(nix): default new installations to the PostgreSQL version NixOS picks for their stateVersion, while existing installations keep PostgreSQL 17 (#6024 - @JakobLichterfeld)
-- feat(locations): look up addresses on your own Nominatim server with NOMINATIM_API_HOST (@gridpin-reserve)
+- feat(geocoder): look up addresses on your own Nominatim server with NOMINATIM_API_HOST (#6026 - @gridpin-reserve)
 
 ### Improvements and bug fixes
 
