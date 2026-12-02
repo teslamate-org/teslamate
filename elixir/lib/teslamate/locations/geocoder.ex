@@ -146,20 +146,23 @@ defmodule TeslaMate.Locations.Geocoder do
   @state_labels ~w(state province territory)
 
   defp into_address(%{"error" => "Unable to geocode"} = raw) do
-    unknown_address = %{
-      display_name: "Unknown",
-      osm_type: "unknown",
-      osm_id: 0,
-      latitude: 0.0,
-      longitude: 0.0,
-      raw: raw
-    }
-
-    {:ok, unknown_address}
+    {:ok, unknown_address(raw)}
   end
 
   defp into_address(%{"error" => reason}) do
     {:error, {:geocoding_failed, reason}}
+  end
+
+  # A server that holds only an extract (one country, say) answers a point
+  # outside it with the country alone, without osm_id and osm_type. Without
+  # them the result cannot be stored as an address, so it counts as unknown.
+  defp into_address(%{"osm_id" => id, "osm_type" => type} = raw)
+       when is_nil(id) or is_nil(type) do
+    {:ok, unknown_address(raw)}
+  end
+
+  defp into_address(raw) when not is_map_key(raw, "osm_id") or not is_map_key(raw, "osm_type") do
+    {:ok, unknown_address(raw)}
   end
 
   defp into_address(raw) do
@@ -185,6 +188,17 @@ defmodule TeslaMate.Locations.Geocoder do
     }
 
     {:ok, address}
+  end
+
+  defp unknown_address(raw) do
+    %{
+      display_name: "Unknown",
+      osm_type: "unknown",
+      osm_id: 0,
+      latitude: 0.0,
+      longitude: 0.0,
+      raw: raw
+    }
   end
 
   defp get_first(nil, _labels), do: nil

@@ -316,6 +316,37 @@ defmodule TeslaMate.Locations.GeocoderTest do
     end
   end
 
+  test "returns a dummy address if the server only knows the country of the location" do
+    # A self-hosted server that imported an extract answers a point outside it
+    # with the country alone, without osm_id and osm_type
+    country_only = %{
+      "place_id" => 1,
+      "licence" => "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "lat" => "52.5170365",
+      "lon" => "13.3888599",
+      "place_rank" => 4,
+      "address_rank" => 4,
+      "display_name" => "Germany",
+      "address" => %{"country" => "Germany", "country_code" => "de"},
+      "boundingbox" => ["52.5160365", "52.5180365", "13.3878599", "13.3898599"]
+    }
+
+    for body <- [country_only, Map.merge(country_only, %{"osm_id" => nil, "osm_type" => nil})] do
+      with_mocks [geocoder_mock(52.5170, 13.3888, body)] do
+        assert Geocoder.reverse_lookup(52.5170, 13.3888) ==
+                 {:ok,
+                  %{
+                    display_name: "Unknown",
+                    raw: body,
+                    latitude: 0.0,
+                    longitude: 0.0,
+                    osm_id: 0,
+                    osm_type: "unknown"
+                  }}
+      end
+    end
+  end
+
   test "handles errors" do
     with_mock Tesla.Adapter.Finch,
       call: fn
@@ -753,7 +784,9 @@ defmodule TeslaMate.Locations.GeocoderTest do
     setup_with_mocks([
       {Tesla.Adapter.Finch, [],
        call: fn %Tesla.Env{} = env, _opts ->
-         {:ok, %Tesla.Env{env | status: 200, body: %{"address" => Process.get(:address)}}}
+         # A real result names its OSM object; one without it counts as unknown
+         body = %{"osm_type" => "way", "osm_id" => 1, "address" => Process.get(:address)}
+         {:ok, %Tesla.Env{env | status: 200, body: body}}
        end}
     ]) do
       :ok
