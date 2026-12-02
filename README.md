@@ -50,7 +50,7 @@ The documentation is available at [https://docs.teslamate.org](https://docs.tesl
 
 ### Use as App — Progressive Web App (PWA)
 
-TeslaMate can be installed as a Progressive Web App (PWA) from your self‑hosted instance. Add your instance to your device's home screen and use it like a native app. See the PWA documentation: [Use as App — Progressive Web App (PWA)](website/docs/pwa.md).
+TeslaMate can be installed as a Progressive Web App (PWA) from your self‑hosted instance. Add your instance to your device's home screen and use it like a native app. See the PWA documentation: [Use as App — Progressive Web App (PWA)](https://docs.teslamate.org/docs/pwa).
 
 ### Dashboards
 
