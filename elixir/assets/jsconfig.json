@@ -1,0 +1,11 @@
+// Lets editors resolve imports from the mix deps directory, the way esbuild
+// does through nodePaths in scripts/build.js. Without it, they would not find
+// phoenix, phoenix_html and phoenix_live_view, which npm does not install.
+{
+  "compilerOptions": {
+    "paths": {
+      "*": ["../deps/*"]
+    }
+  },
+  "include": ["js"]
+}
