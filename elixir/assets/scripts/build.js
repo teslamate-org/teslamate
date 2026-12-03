@@ -29,6 +29,11 @@ const build_opts = {
   outfile: `${OUTPUT_DIR}/${OUTPUT_FILE}`,
   minify: !isDevMode,
   bundle: true,
+  // phoenix, phoenix_html and phoenix_live_view are Hex packages: mix.lock
+  // pins them and `mix deps.get` fetches them, JavaScript client included.
+  // esbuild resolves them from that deps directory, so npm does not track them
+  // a second time.
+  nodePaths: [path.resolve(__dirname, "../../deps")],
   target: TARGET,
   logLevel: "silent",
   loader: {

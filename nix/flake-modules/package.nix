@@ -52,30 +52,18 @@
       nodejs = pkgs.nodejs;
       assetsRoot = src + "/elixir/assets";
 
-      # assets/package-lock.json links phoenix, phoenix_html and
-      # phoenix_live_view as `file:../deps/*`. That directory only exists in a
-      # working tree after `mix deps.get`, so the already fetched mix deps are
-      # substituted for them here. Every other dependency is fetched from the
-      # integrity hashes in package-lock.json, which is why this needs no
-      # aggregate hash of its own.
-      npmSources = pkgs.importNpmLock {
-        npmRoot = assetsRoot;
-        packageSourceOverrides = {
-          "node_modules/phoenix" = "${mixFodDeps}/phoenix";
-          "node_modules/phoenix_html" = "${mixFodDeps}/phoenix_html";
-          "node_modules/phoenix_live_view" = "${mixFodDeps}/phoenix_live_view";
-        };
-      };
-
+      # Every npm dependency is fetched from the integrity hashes in
+      # assets/package-lock.json, which is why this needs no aggregate hash of
+      # its own. phoenix, phoenix_html and phoenix_live_view are not npm
+      # dependencies: the asset build in postBuild below resolves them from
+      # ./deps, the link to the mix deps that mixRelease itself creates in its
+      # configurePhase.
       nodePackages = pkgs.importNpmLock.buildNodeModules {
         npmRoot = assetsRoot;
         inherit nodejs;
         derivationArgs = {
           pname = "${pname}-assets";
           inherit version;
-          # Overrides the sources buildNodeModules would derive itself, so that
-          # the phoenix packages resolve to mixFodDeps (see npmSources above).
-          npmDeps = npmSources;
           postInstall = ''
             ln -s $out/node_modules/.bin $out/bin
           '';
@@ -98,7 +86,6 @@
           sourceRoot = "${srcName}/elixir";
 
           postBuild = ''
-            ln -sf ${mixFodDeps}/deps deps
             ln -sf ${nodePackages}/node_modules assets/node_modules
             export PATH="${pkgs.nodejs}/bin:${nodePackages}/bin:$PATH"
             ${nodejs}/bin/npm run deploy --prefix ./assets
