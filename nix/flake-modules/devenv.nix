@@ -61,11 +61,11 @@
             pkgs.rustfmt
           ]
           ++ builtins.attrValues config.treefmt.build.programs
-          ++ optionals stdenv.isLinux [
+          ++ optionals stdenv.hostPlatform.isLinux [
             inotify-tools
             glibcLocales
           ]
-          ++ optional stdenv.isDarwin terminal-notifier;
+          ++ optional stdenv.hostPlatform.isDarwin terminal-notifier;
         enterShell = ''
           export PORT="4000"
           export ENCRYPTION_KEY="your_secure_encryption_key_here"
