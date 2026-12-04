@@ -188,6 +188,13 @@ defmodule TeslaMate.Locations do
 
     q = fn module, geofence_field, position_field ->
       """
+        WITH nearby AS MATERIALIZED (
+          SELECT p.id, p.latitude, p.longitude
+          FROM positions p
+          WHERE p.is_endpoint AND
+            earth_box(ll_to_earth($1::numeric, $2::numeric), $3) @> ll_to_earth(p.latitude, p.longitude) AND
+            earth_distance(ll_to_earth($1::numeric, $2::numeric), ll_to_earth(p.latitude, p.longitude)) < $3
+        )
         UPDATE #{module.__schema__(:source)} m
         SET #{geofence_field} = (
           SELECT id
@@ -200,11 +207,8 @@ defmodule TeslaMate.Locations do
             earth_distance(ll_to_earth(g.latitude, g.longitude), ll_to_earth(p.latitude, p.longitude)) ASC
           LIMIT 1
         )
-        FROM positions p
-        WHERE
-          m.#{position_field} = p.id AND
-          earth_box(ll_to_earth($1::numeric, $2::numeric), $3) @> ll_to_earth(p.latitude, p.longitude) AND
-          earth_distance(ll_to_earth($1::numeric, $2::numeric), ll_to_earth(p.latitude, p.longitude)) < $3
+        FROM nearby p
+        WHERE m.#{position_field} = p.id
       """
     end
 

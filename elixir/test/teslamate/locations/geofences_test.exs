@@ -33,6 +33,40 @@ defmodule TeslaMate.LocationsGeofencesTest do
   }
 
   describe "geofences" do
+    test "unmarked positions default to NULL" do
+      attrs =
+        Map.take(@valid_attrs, [:latitude, :longitude]) |> Map.put(:date, DateTime.utc_now())
+
+      {:ok, position} = Log.insert_position(car_fixture(), attrs)
+
+      assert %{rows: [[nil]]} =
+               Repo.query!("SELECT is_endpoint FROM positions WHERE id = $1", [position.id])
+    end
+
+    test "reassigned and shared endpoints follow their current positions" do
+      car = car_fixture()
+      outside = %{latitude: 50, longitude: 10}
+      drive = create_drive(car, outside, outside)
+      charge = create_charging_process(car, outside)
+
+      attrs =
+        Map.take(@valid_attrs, [:latitude, :longitude]) |> Map.put(:date, DateTime.utc_now())
+
+      {:ok, shared} = Log.insert_position(car, attrs)
+      {:ok, replacement} = Log.insert_position(car, %{attrs | date: DateTime.add(attrs.date, 1)})
+
+      charge |> Ecto.Changeset.change(position_id: shared.id) |> Repo.update!()
+      drive |> Ecto.Changeset.change(start_position_id: shared.id) |> Repo.update!()
+
+      charge
+      |> Ecto.Changeset.change(position_id: replacement.id)
+      |> Repo.update!()
+
+      %{id: id} = geofence_fixture()
+      assert %Drive{start_geofence_id: ^id, end_geofence_id: nil} = Repo.get!(Drive, drive.id)
+      assert %ChargingProcess{geofence_id: ^id} = Repo.get!(ChargingProcess, charge.id)
+    end
+
     test "list_geofences/0 returns all geofences" do
       geofence = geofence_fixture()
 
