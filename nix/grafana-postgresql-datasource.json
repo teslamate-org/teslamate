@@ -1,0 +1,8 @@
+{
+  "version": "14.0.0",
+  "hashes": {
+    "linux-amd64": "sha256-mWBymlPCIctL6tPkh9Z03aqxkSrX1Zpp/YgUXvcgI3U=",
+    "linux-arm64": "sha256-1Yny362t4wXoAoGpXWc9Dwxe51/82XYFVLiBqIfk3PU=",
+    "darwin-arm64": "sha256-C5Yh2d6+lJH37kOlaz2Xd6qQFDUkLqd+F7a9sbF34f0="
+  }
+}

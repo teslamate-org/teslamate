@@ -101,6 +101,8 @@ config = services.teslamate = {
 }
 ```
 
+With `grafana.enable` and Grafana 13.2 or later, the module installs Grafana's PostgreSQL data source plugin through `services.grafana.declarativePlugins`. Grafana then loads plugins only from that list, so add any further plugins you need to `services.grafana.declarativePlugins` in your configuration.
+
 If you want to use the TeslaMate web interface via a reverse proxy, you can use the following snippet if you have already Caddy service running:
 
 ```nix
