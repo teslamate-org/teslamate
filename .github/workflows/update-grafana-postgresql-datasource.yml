@@ -1,0 +1,65 @@
+---
+# Points the NixOS module's Grafana PostgreSQL data source plugin at the newest
+# release on grafana.com that is compatible with the Grafana of the flake's
+# nixpkgs, and opens a pull request when it changed. Neither Dependabot nor the
+# flake.lock update covers it, as its version and hashes live in
+# nix/grafana-postgresql-datasource.json.
+name: Update Grafana PostgreSQL data source
+on:
+  workflow_dispatch:
+  schedule:
+    # runs weekly on Saturday at 00:00 UTC time
+    - cron: "0 0 * * 6"
+
+# A newer run on the same ref pushes the same update branch, so it supersedes
+# the older one, which is cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  update:
+    name: Update Grafana PostgreSQL data source
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # required to push the update branch
+      pull-requests: write # required to open the pull request
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The push needs no credential from the checkout: create-pull-request
+          # configures its own git authentication from its `token` input
+          # (default github.token).
+          persist-credentials: false
+
+      - name: Set up Nix and the store cache
+        uses: $/.github/actions/setup-nix
+        with:
+          purpose: grafana-postgresql-datasource
+
+      - name: Update the plugin version and hashes
+        run: nix run .#update-grafana-postgresql-datasource
+
+      - name: Open the pull request
+        id: pr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          add-paths: nix/grafana-postgresql-datasource.json
+          branch: update-grafana-postgresql-datasource
+          commit-message: "build(deps): update grafana-postgresql-datasource"
+          title: "build(deps): update grafana-postgresql-datasource"
+          body: |
+            Points the Grafana PostgreSQL data source plugin of the NixOS module at the newest release on grafana.com that is compatible with the Grafana of the flake's nixpkgs, with the hashes grafana.com publishes for it.
+
+            The NixOS module test checks that Grafana loads the plugin and that the TeslaMate data source reaches the database.
+          labels: |
+            dependencies
+            automated
+
+      - name: Print PR number
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+        run: echo "Pull request number is ${PR_NUMBER}."

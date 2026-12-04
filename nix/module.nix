@@ -7,6 +7,8 @@
 }:
 let
   teslamate = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  grafanaPostgresqlDatasource =
+    self.packages.${pkgs.stdenv.hostPlatform.system}.grafana-postgresql-datasource;
   cfg = config.services.teslamate;
 
   inherit (lib)
@@ -17,6 +19,7 @@ let
     mkMerge
     getExe
     literalExpression
+    versionAtLeast
     ;
 in
 {
@@ -402,18 +405,25 @@ in
           "auth.anonymous".enabled = false;
           "auth.basic".enabled = false;
           analytics.reporting_enabled = false;
-          # The NixOS module disables the Grafana and plugin update checks by
-          # default -- except the plugin check when declarativePlugins is unset.
-          # Plugins only ever change through nixpkgs here, so the 10-minute check
-          # is pure log noise and an unnecessary call to grafana.com.
+          # Grafana never installs or checks plugins on grafana.com at runtime.
+          # The NixOS module of nixpkgs 26.11 disables both whenever
+          # declarativePlugins is set, but this module runs on the nixpkgs of
+          # its users and sets declarativePlugins only for Grafana 13.2 or
+          # later, so it disables them itself.
           analytics.check_for_plugin_updates = false;
+          plugins.preinstall_disabled = true;
           dashboards.default_home_dashboard_path = mkIf cfg.grafana.setDefaultDashboard "${
             pkgs.lib.sources.sourceFilesBySuffices ../grafana/dashboards/internal [ ".json" ]
           }/home.json";
           date_formats.use_browser_locale = true;
-          plugins.preinstall_disabled = true;
           unified_alerting.enabled = false;
         };
+        # The dashboards query PostgreSQL through this plugin, which Grafana no
+        # longer bundles since 13.2. An older Grafana uses its bundled one,
+        # and declarativePlugins stays unset as before.
+        declarativePlugins = mkIf (versionAtLeast config.services.grafana.package.version "13.2") [
+          grafanaPostgresqlDatasource
+        ];
         provision = {
           enable = true;
           datasources.settings.datasources = [

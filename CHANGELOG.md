@@ -2,6 +2,10 @@
 
 ## [unreleased]
 
+### NixOS: Grafana plugins come from the configuration
+
+Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana 13.2 or later the [NixOS module](https://docs.teslamate.org/docs/installation/nixos) now installs it through `services.grafana.declarativePlugins`. From then on, Grafana loads plugins only from that list: plugins you installed by hand into Grafana's data directory are no longer loaded. Add them to `services.grafana.declarativePlugins` in your configuration.
+
 ### New features
 
 - feat: show the commit next to the version in the settings and the log, for example 4.5.0 (abcd123), so a build of a branch is recognizable without a version change (#5994 - @JakobLichterfeld)
@@ -14,6 +18,7 @@
 - fix(vehicle): broadcast the summary on every poll while an update is installing, so the installation progress on MQTT no longer stays stale (#5985 - @JakobLichterfeld, @luvs01)
 - feat: use Grafana 13.3.2 (#6001 - @swiffer)
 - fix(mqtt): let Home Assistant name the discovered entities (#6000 - @nebhale)
+- fix(nix): install Grafana's PostgreSQL data source plugin declaratively, as Grafana no longer bundles it since 13.2 and every dashboard failed with "Datasource TeslaMate was not found" on NixOS 26.11 (#6044 - @JakobLichterfeld)
 
 #### Build, CI, internal
 
@@ -47,6 +52,8 @@
 - build(assets): resolve the Phoenix JavaScript clients from the mix deps instead of linking them through npm, so package-lock.json no longer keeps a second, stale copy of their versions (#6036 - @JakobLichterfeld)
 - build(nix): build with nixpkgs 26.11, since 26.05 reaches its end of life on 3 December 2026 (#6023 - @gileri, @JakobLichterfeld)
 - sec(deps): add websocket-driver override at version 0.8.3 in /website (#6039 - @JakobLichterfeld)
+- ci: check in the NixOS module test that Grafana's TeslaMate data source reaches the database (#6044 - @JakobLichterfeld)
+- ci: update the Grafana PostgreSQL data source plugin weekly by pull request (#6044 - @JakobLichterfeld)
 
 #### Dashboards
 
