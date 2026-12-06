@@ -70,6 +70,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - docs: recommend PostgreSQL 19 in the installation guides (#5982 - @swiffer)
 - docs(mqtt): replace the manual Home Assistant YAML with discovery examples (#6000 - @nebhale)
 - docs: add a PWA guide, linked from the README, and clarify the remote access note, now on every install page (#5455 - @JakobLichterfeld)
+- docs(projects): remove the projects that read the database, as MQTT is the only supported integration surface (#6048 - @JakobLichterfeld)
 
 ## [4.5.0] - 2026-11-17
 
