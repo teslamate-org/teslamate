@@ -113,3 +113,9 @@ LINK: [github.com/crstian19/teslamate-achievements](https://github.com/crstian19
 A read-only, map-first dashboard for browsing your TeslaMate history without navigating Grafana. Every drive is drawn from its GPS trace and colored by speed; drives and charges open detail panels with speed/battery charts and charging curves, and a selection of activities can be turned into a route-planner-style trip summary. Ships as a single Go binary / Docker container (multi-arch images on GHCR) with a built-in demo mode, connects to the TeslaMate Postgres database with forced read-only sessions, and sends no telemetry.
 
 LINK: [github.com/gmaslowski/teslamate-dash](https://github.com/gmaslowski/teslamate-dash)
+
+## [Tesla Logbook](https://github.com/ghwong/teslamate-logbook)
+
+A TeslaFi-style web logbook for TeslaMate. A day view shows a live status block and a battery chart with drive/charge badges above a timeline of drive, charge and parked cards; there are detail pages for every drive and charge, calendar month/year views, battery health, efficiency breakdowns and a tire log. It connects to the TeslaMate Postgres database with a read-only user and ships as a single Docker container that joins your existing TeslaMate stack — a familiar front-end for people migrating from TeslaFi.
+
+LINK: [github.com/ghwong/teslamate-logbook](https://github.com/ghwong/teslamate-logbook)
