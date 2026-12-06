@@ -13,12 +13,6 @@ A python script (also available as a lightweight docker image) that pushes car s
 
 LINK: [github.com/fetzu/teslamate-abrp](https://github.com/fetzu/teslamate-abrp)
 
-## [TeslaMate Guru on Gurubase](https://gurubase.io/g/teslamate)
-
-TeslaMate Guru is a TeslaMate-focused AI to answer your questions. It primarily uses the TeslaMate documentation and the TeslaMate GitHub repository to generate responses.
-
-LINK: [https://gurubase.io/g/teslamate](https://gurubase.io/g/teslamate)
-
 ## [Tesla Home Assistant Integration](https://github.com/alandtse/tesla)
 
 The Tesla Home Assistant integration can use the data from the TeslaMate MQTT integration to update car data in near-real time.
