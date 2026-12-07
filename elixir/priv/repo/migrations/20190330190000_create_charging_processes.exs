@@ -6,7 +6,7 @@ defmodule TeslaMate.Repo.Migrations.CreateChargingProcesses do
       # Nullable on purpose. Ecto used to ignore the `nul: false` typo, so this
       # column was created nullable. 20211022103654 adds the NOT NULL constraint.
       # Ecto SQL 3.15 rejects the unknown option, so it is omitted.
-      add(:start_date, :utc_datetime, nul: false)
+      add(:start_date, :utc_datetime)
       add(:end_date, :utc_datetime)
       add(:charge_energy_added, :float)
       add(:start_soc, :float)
