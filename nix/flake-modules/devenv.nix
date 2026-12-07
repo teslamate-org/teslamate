@@ -19,12 +19,18 @@
 
       nodejs = pkgs.nodejs;
 
+      # Pinned to a major version, since the data directory in
+      # .devenv/state/postgres only works with the major that initialized it;
+      # the unversioned pkgs.postgresql alias moves with each nixpkgs release.
+      # Same major as the elixir_test CI service.
+      postgresql = pkgs.postgresql_19;
+
       postgres_port = 7000;
       mosquitto_port = 7001;
       process_compose_port = 7002;
 
       psql = pkgs.writeShellScriptBin "teslamate_psql" ''
-        exec "${pkgs.postgresql}/bin/psql" --host "$DATABASE_HOST" --user "$DATABASE_USER" --port "$DATABASE_PORT" "$DATABASE_NAME" "$@"
+        exec "${postgresql}/bin/psql" --host "$DATABASE_HOST" --user "$DATABASE_USER" --port "$DATABASE_PORT" "$DATABASE_NAME" "$@"
       '';
       mosquitto_sub = pkgs.writeShellScriptBin "teslamate_sub" ''
         exec "${pkgs.mosquitto}/bin/mosquitto_sub" -h "$MQTT_HOST" -p "$MQTT_PORT" -u "$MQTT_USERNAME" -P "$MQTT_PASSWORD" "$@"
@@ -96,7 +102,7 @@
         };
         services.postgres = {
           enable = true;
-          package = pkgs.postgresql;
+          package = postgresql;
           listen_addresses = "127.0.0.1";
           port = postgres_port;
           initialDatabases = [ { name = "teslamate"; } ];
