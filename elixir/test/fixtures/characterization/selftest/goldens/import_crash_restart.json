@@ -1,0 +1,55 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [],
+    "cars": [],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [],
+    "import_rejections": [],
+    "import_runs": [
+      {
+        "car_id": null,
+        "date_limit": null,
+        "date_limit_captured": false,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "running",
+        "timezone": "Etc/UTC",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [],
+    "states": [],
+    "updates": []
+  },
+  "import": {
+    "crash": {
+      "reason": {
+        "exception": "Postgrex.Error",
+        "message": "ERROR P0001 (raise_exception) characterization: injected fault",
+        "stacktrace": "<omitted>"
+      }
+    },
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": false,
+          "date": [2018, 1],
+          "file": "012018.csv"
+        }
+      ],
+      "message": null,
+      "rejected_rows": 0,
+      "rejection_example_limit": 100,
+      "rejection_examples": [],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Etc/UTC",
+      "state": "idle"
+    }
+  }
+}

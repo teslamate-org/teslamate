@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "07_alternative_variant",
+    "timezone": "America/Los_Angeles"
+  },
+  "description": "Import of a file in the newer export format, read in America/Los_Angeles time: its name is only month and year, no row carries a vehicle id, and only some online rows carry a VIN. The car is created with the vehicle id 1, its asleep and online states and its software version are logged, and the import completes."
+}

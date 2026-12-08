@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "14_vehicle_id_beyond_bigint",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6052: a vehicle id the database cannot store crashes the import instead of rejecting the row; the golden changes when that is fixed. Import whose first row carries a vehicle id one beyond the largest the database can store: the import crashes and is restarted, and the restarted import is idle. No car is created."
+}

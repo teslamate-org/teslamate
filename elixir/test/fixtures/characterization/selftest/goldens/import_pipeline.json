@@ -1,0 +1,117 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [
+      {
+        "enabled": true,
+        "free_supercharging": false,
+        "id": "car_setting_1",
+        "lfp_battery": false,
+        "req_not_unlocked": false,
+        "suspend_after_idle_min": 15,
+        "suspend_min": 21,
+        "use_streaming_api": true
+      }
+    ],
+    "cars": [
+      {
+        "display_priority": 1,
+        "efficiency": null,
+        "eid": "<volatile>",
+        "exterior_color": null,
+        "id": "$car",
+        "inserted_at": "<volatile>",
+        "marketing_name": null,
+        "model": null,
+        "name": "SelfTest",
+        "settings_id": "car_setting_1",
+        "spoiler_type": null,
+        "trim_badging": null,
+        "updated_at": "<volatile>",
+        "vid": 1111111111,
+        "vin": "1YYSA1YYYFF08YYYY",
+        "wheel_type": null
+      }
+    ],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [
+      {
+        "completed_at": "<volatile>",
+        "file_fingerprint": "eae4a898ace247b176cd439176d4ca963b0e8df623600a36d2ac5cb4c93f0e83",
+        "file_name": "012018.csv",
+        "id": "import_file_checkpoint_1",
+        "inserted_at": "<volatile>",
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_rejections": [
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "eae4a898ace247b176cd439176d4ca963b0e8df623600a36d2ac5cb4c93f0e83",
+        "file_name": "012018.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_date",
+        "row": 4,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_runs": [
+      {
+        "car_id": "$car",
+        "date_limit": null,
+        "date_limit_captured": true,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "complete",
+        "timezone": "Etc/UTC",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [],
+    "states": [
+      {
+        "car_id": "$car",
+        "end_date": null,
+        "id": "state_1",
+        "start_date": "2018-01-01T10:00:00.000000",
+        "state": "asleep"
+      }
+    ],
+    "updates": []
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": true,
+          "date": [2018, 1],
+          "file": "012018.csv"
+        }
+      ],
+      "message": null,
+      "rejected_rows": 1,
+      "rejection_example_limit": 100,
+      "rejection_examples": [
+        {
+          "fields": ["Date"],
+          "file": "012018.csv",
+          "file_fingerprint": "eae4a898ace247b176cd439176d4ca963b0e8df623600a36d2ac5cb4c93f0e83",
+          "reason": "invalid_date",
+          "row": 4
+        }
+      ],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Etc/UTC",
+      "state": "complete"
+    }
+  }
+}

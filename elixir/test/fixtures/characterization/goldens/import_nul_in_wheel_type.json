@@ -1,0 +1,83 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [
+      {
+        "enabled": true,
+        "free_supercharging": false,
+        "id": "car_setting_1",
+        "lfp_battery": false,
+        "req_not_unlocked": false,
+        "suspend_after_idle_min": 15,
+        "suspend_min": 12,
+        "use_streaming_api": true
+      }
+    ],
+    "cars": [
+      {
+        "display_priority": 1,
+        "efficiency": null,
+        "eid": "<volatile>",
+        "exterior_color": null,
+        "id": "$car",
+        "inserted_at": "<volatile>",
+        "marketing_name": null,
+        "model": null,
+        "name": "NulWheel",
+        "settings_id": "car_setting_1",
+        "spoiler_type": null,
+        "trim_badging": null,
+        "updated_at": "<volatile>",
+        "vid": 1111111111,
+        "vin": "1YYSA1YYYFF08YYYY",
+        "wheel_type": null
+      }
+    ],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [],
+    "import_rejections": [],
+    "import_runs": [
+      {
+        "car_id": "$car",
+        "date_limit": null,
+        "date_limit_captured": true,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "running",
+        "timezone": "Etc/UTC",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [],
+    "states": [],
+    "updates": []
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": false,
+          "date": [2018, 1],
+          "file": "012018.csv"
+        }
+      ],
+      "message": {
+        "exception": "Postgrex.Error",
+        "message": "ERROR 22021 (character_not_in_repertoire) invalid byte sequence for encoding \"UTF8\": 0x00",
+        "stacktrace": "<omitted>"
+      },
+      "rejected_rows": 0,
+      "rejection_example_limit": 100,
+      "rejection_examples": [],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Etc/UTC",
+      "state": "error"
+    }
+  }
+}

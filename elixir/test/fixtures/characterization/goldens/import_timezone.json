@@ -1,0 +1,191 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [
+      {
+        "enabled": true,
+        "free_supercharging": false,
+        "id": "car_setting_1",
+        "lfp_battery": false,
+        "req_not_unlocked": false,
+        "suspend_after_idle_min": 15,
+        "suspend_min": 12,
+        "use_streaming_api": true
+      }
+    ],
+    "cars": [
+      {
+        "display_priority": 1,
+        "efficiency": null,
+        "eid": "<volatile>",
+        "exterior_color": "Black",
+        "id": "$car",
+        "inserted_at": "<volatile>",
+        "marketing_name": null,
+        "model": "S",
+        "name": "82420",
+        "settings_id": "car_setting_1",
+        "spoiler_type": null,
+        "trim_badging": null,
+        "updated_at": "<volatile>",
+        "vid": 1111111111,
+        "vin": "1YYSA1YYYFF08YYYY",
+        "wheel_type": "Base19"
+      }
+    ],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [
+      {
+        "completed_at": "<volatile>",
+        "file_fingerprint": "fa0055560a2e16173967c9d6c700572461aaa71ba42fa1fd186d4aeda6e6944a",
+        "file_name": "TeslaFi92019.csv",
+        "id": "import_file_checkpoint_1",
+        "inserted_at": "<volatile>",
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_rejections": [],
+    "import_runs": [
+      {
+        "car_id": "$car",
+        "date_limit": null,
+        "date_limit_captured": true,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "complete",
+        "timezone": "America/Los_Angeles",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [
+      {
+        "battery_heater": null,
+        "battery_heater_no_power": null,
+        "battery_heater_on": false,
+        "battery_level": 80,
+        "car_id": "$car",
+        "date": "2019-09-01T15:55:12.000000",
+        "drive_id": null,
+        "driver_temp_setting": "21.1",
+        "elevation": null,
+        "est_battery_range_km": "328.45",
+        "fan_status": 0,
+        "id": "position_1",
+        "ideal_battery_range_km": "429.58",
+        "inside_temp": "24.2",
+        "is_climate_on": false,
+        "is_front_defroster_on": false,
+        "is_rear_defroster_on": false,
+        "latitude": "0.000000",
+        "longitude": "0.000000",
+        "odometer": 61972.940424,
+        "outside_temp": null,
+        "passenger_temp_setting": "21.1",
+        "power": 0,
+        "rated_battery_range_km": "340.70",
+        "speed": null,
+        "tpms_pressure_fl": null,
+        "tpms_pressure_fr": null,
+        "tpms_pressure_rl": null,
+        "tpms_pressure_rr": null,
+        "usable_battery_level": 80
+      },
+      {
+        "battery_heater": null,
+        "battery_heater_no_power": null,
+        "battery_heater_on": false,
+        "battery_level": 79,
+        "car_id": "$car",
+        "date": "2019-09-01T23:34:12.000000",
+        "drive_id": null,
+        "driver_temp_setting": "21.1",
+        "elevation": null,
+        "est_battery_range_km": "325.63",
+        "fan_status": 0,
+        "id": "position_2",
+        "ideal_battery_range_km": "425.88",
+        "inside_temp": "27.3",
+        "is_climate_on": false,
+        "is_front_defroster_on": false,
+        "is_rear_defroster_on": false,
+        "latitude": "0.000000",
+        "longitude": "0.000000",
+        "odometer": 61972.940424,
+        "outside_temp": null,
+        "passenger_temp_setting": "21.1",
+        "power": 0,
+        "rated_battery_range_km": "337.77",
+        "speed": null,
+        "tpms_pressure_fl": null,
+        "tpms_pressure_fr": null,
+        "tpms_pressure_rl": null,
+        "tpms_pressure_rr": null,
+        "usable_battery_level": 79
+      }
+    ],
+    "states": [
+      {
+        "car_id": "$car",
+        "end_date": "2019-09-01T15:55:12.000000",
+        "id": "state_1",
+        "start_date": "2019-09-01T10:18:11.000000",
+        "state": "asleep"
+      },
+      {
+        "car_id": "$car",
+        "end_date": "2019-09-01T22:49:11.000000",
+        "id": "state_2",
+        "start_date": "2019-09-01T15:55:12.000000",
+        "state": "online"
+      },
+      {
+        "car_id": "$car",
+        "end_date": "2019-09-01T23:34:12.000000",
+        "id": "state_3",
+        "start_date": "2019-09-01T22:49:11.000000",
+        "state": "asleep"
+      },
+      {
+        "car_id": "$car",
+        "end_date": null,
+        "id": "state_4",
+        "start_date": "2019-09-01T23:34:12.000000",
+        "state": "online"
+      }
+    ],
+    "updates": [
+      {
+        "car_id": "$car",
+        "end_date": "2019-09-01T15:55:12.000000",
+        "id": "update_1",
+        "start_date": "2019-09-01T15:55:12.000000",
+        "version": "2019.28.3.1 f9e95acd"
+      }
+    ]
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": true,
+          "date": [2019, 9],
+          "file": "TeslaFi92019.csv"
+        }
+      ],
+      "message": null,
+      "rejected_rows": 0,
+      "rejection_example_limit": 100,
+      "rejection_examples": [],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "America/Los_Angeles",
+      "state": "complete"
+    }
+  }
+}

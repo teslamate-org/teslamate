@@ -1,0 +1,8 @@
+{
+  "csv_import": {
+    "directory": "23_asleep_with_unreadable_date",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the csv_import kind on an import that crashes: the injected fault car_insert_error makes inserting a car fail, so the import crashes when it creates the car. The crash reason is pinned without its stacktrace, the import is restarted, and the status of the restarted import is the outcome.",
+  "inject": "car_insert_error"
+}

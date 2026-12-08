@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "22_open_drive_at_end",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6057: a drive still open when the import ends keeps the import time as its start date; the golden changes when that is fixed. Import of a car that is parked online and then drives until the file ends: the import completes and the drive stays open, with a start date that changes with every run."
+}

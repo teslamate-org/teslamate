@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "04_error",
+    "timezone": "Europe/Berlin"
+  },
+  "description": "Import of three files read in Europe/Berlin time, none with a complete vehicle row: one is empty, one holds asleep rows without the car's identity, and one holds online rows with invalid coordinates and charge energy. The online rows are rejected as invalid fields, no car is created, and the import ends in the error vehicle_data_incomplete."
+}

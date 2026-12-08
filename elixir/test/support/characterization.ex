@@ -306,6 +306,104 @@ defmodule TeslaMate.Characterization do
   pinned as a value — the `since` topic included; only Log's own
   timestamps (`inserted_at`, `updated_at`) stay masked.
 
+  ## CSV import scenarios
+
+  A scenario with the key `csv_import` replays the CSV import instead of an
+  event list (`TeslaMate.Characterization.Import`):
+
+      {
+        "description": "...",
+        "csv_import": {"directory": "08_resilient", "timezone": "Etc/UTC"}
+      }
+
+  `directory` names a subdirectory of `test/fixtures/import`, the directory
+  that also holds the CSV files of the import tests; `timezone` is the local
+  time zone the run reads the rows in — exactly what the user gives the
+  import.
+
+  `inject` (optional) names a fault the harness injects, a closed set:
+  `"car_insert_error"` installs a trigger that makes inserting a car raise
+  (`characterization: injected fault`), so the import process crashes at a
+  fixed point — when it creates the car, before any vehicle runs — with a
+  fixed reason, whatever the data. The import calls its neighbours by
+  module name (`Vehicles`, `Log`, `Checkpoint`), so there is no process to
+  stand in for as `Characterization.Vehicles` does for the vehicle; the
+  database is the seam the harness controls. The trigger lives in the
+  test's sandbox transaction and is dropped after each replay. It exists for
+  the crash self-test, which must not depend on a data bug that a fix
+  removes. Nothing else is allowed in an import scenario.
+
+  The replay runs the production `TeslaMate.Import`: started with
+  `directory:` under a one_for_one supervisor with OTP's default restart
+  intensity, like `TeslaMate.Supervisor`, then `Import.run(tz)`. It reaches
+  the vehicle through the real path — `CSV`, `RowValidator`, `LineParser`,
+  `FakeApi`, a `Vehicle` in import mode — with production's dependencies,
+  except where the test environment substitutes them for every test: the
+  vehicle's terrain lookups go to `TerrainMock` (no data), its clock is the
+  test clock, and `Repair.trigger_run/0` casts to an address repair that is
+  not running, so the drives carry no addresses.
+
+  The end is event-driven: the replay listens on the import's status
+  broadcast (`Import.subscribe/0`, the UI's channel) and ends at the first
+  status in a final state, `complete` or `error`, or when the import process
+  goes down. A crashed import is restarted by its supervisor; the restarted
+  process restores the interrupted run in its init and nothing starts a run
+  again, so its status is the outcome. The import process is monitored
+  before the run call, so a crash right after the reply keeps its reason.
+  Before the capture, the import is stopped and every process it started
+  that writes or holds a registered name — the vehicle, its fetch tasks,
+  the FakeApi, all carrying the import's registered name among their
+  `$ancestors` (a process started through proc_lib records a registered
+  parent by its name, and the vehicle's fetch tasks inherit it) — is
+  awaited down: no writer outlives the capture, and no registered name
+  outlives the replay. The workers of the import's `Task.async_stream`
+  carry neither its name nor its pid and are not awaited; they only parse
+  rows, write nothing and register no name.
+
+  The golden holds two sections. `database` dumps the vehicle tables and the
+  import's own: `import_runs`, `import_file_checkpoints`,
+  `import_rejections`. `import` pins the outcome:
+
+      "import": {
+        "run": "ok",
+        "status": {"state": "complete", "message": null, "files": [...],
+                   "rejected_rows": 1, "rejection_examples": [...], ...},
+        "crash": {"reason": {...}}
+      }
+
+  `run` is the reply of `Import.run/1`; `status` the final `Import.Status`
+  with every field, a file by its name instead of its path — after a crash,
+  the status of the restarted import; `crash` the exit of the import
+  process with its reason, null without one. A crash is pinned in the
+  golden, which makes a separate declaration like `expect_restart`
+  redundant: an unexpected crash diverges from a golden without it, as any
+  other outcome. A supervisor that gives up after a crash loop fails the
+  replay: in production it takes `TeslaMate.Supervisor` down, which is
+  outside the replay. Error and exit reasons are canonical
+  (`Import.canonical_reason/1`), a closed set: an atom as its name, an
+  exception as module and message, an exception carrying a stacktrace — the
+  exit reason of a process that raised — with the stacktrace omitted, since
+  its line numbers move with every edit of the code it passes through. Any
+  other reason raises: a pid or a reference in it would make the golden
+  differ from run to run.
+
+  Normalisation follows the other kinds: ids become row labels, the import's
+  car is `"$car"` (the car of its run), `inserted_at` and `updated_at` are
+  masked, and the double-run diff masks what derives from the wall clock —
+  the start date `Log.start_drive/1` and `Log.start_charging_process/3` set
+  until the session is closed, the import's `completed_at`. Two values are
+  masked deterministically, since the double-run diff cannot catch them
+  reliably: the car's `eid`, a random number `LineParser` draws per row, and
+  the run's `source_key`, a hash of the absolute directory path, pinned as
+  `"$source_key"` when it is the hash of the scenario's directory. There is
+  no `mqtt` section: production starts no MQTT publisher in import mode.
+  What the import and its vehicle log is captured and dropped
+  (`ExUnit.CaptureLog`): the golden pins the outcome the log describes.
+
+  The dependency runs one way: `Import.replay/1` runs the import and returns
+  its car, its source key and the canonical outcome; the harness dumps and
+  normalises the database as for the other kinds.
+
   ## Recording
 
   `CHARACTERIZATION_RECORD` accepts these forms — bare values are the closed
@@ -344,7 +442,9 @@ defmodule TeslaMate.Characterization do
       selecting a mode (`record_mode/1`).
     * Effect-neutrality under terminal repetition — enforced at record time by
       the double-run diff: recording replays twice and refuses any golden in
-      which a whole table or topic collapses to ``"<volatile>"``.
+      which a whole table or topic collapses to ``"<volatile>"``, or which
+      holds ``"<volatile>"`` at any depth of the `import` section, since
+      nothing there derives from the wall clock (`refuse_unstable!/2`).
     * Values that differ between the two record runs (wall-clock derived) are
       masked as ``"<volatile>"``; comparison accepts masked positions only.
     * Goldens contain only canonical representations: JSON object/array
@@ -440,6 +540,19 @@ defmodule TeslaMate.Characterization do
       already reached raises statically (`check_clock_monotonic!/1`), a
       scenario cannot end in a clock event (`build_events/1`); the
       double-run diff proves the clock value at capture is deterministic.
+    * An import scenario takes only `description`, `csv_import`, which
+      names a directory under `test/fixtures/import` and a time zone, and an
+      `inject` of the closed set; anything else raises
+      (`Import.scenario!/1`).
+    * An import crash is never lost: the import is monitored before the run
+      call, its exit is pinned in `crash`, and an exit after the status
+      was read fails the replay (`Import.settle/3`,
+      `Import.assert_up!/2`); an import without a final status fails
+      within a real deadline.
+    * No process an import started that writes or holds a registered name
+      outlives the capture: each is awaited down after the import is
+      stopped, one that stays up fails with its process info
+      (`Import.await_descendants_down/1`).
 
   ## Limits — explicitly unenforced
 
@@ -456,6 +569,11 @@ defmodule TeslaMate.Characterization do
     * A delivery is only observable with a poll in flight; a handler that
       runs only without one (fetch_state's own result clauses) is outside
       the replay.
+    * An import mismatch names no event: the scenario has no event list, the
+      message gives the path and both values.
+    * The vehicle's position-storing timer runs on wall-clock time (five
+      minutes): an import replay ends long before it fires, a long import in
+      production does not.
   """
 
   import ExUnit.Assertions
@@ -463,7 +581,7 @@ defmodule TeslaMate.Characterization do
 
   alias TeslaMate.Mqtt.PubSub.VehicleSubscriber
   alias TeslaMate.Vehicles.Vehicle
-  alias TeslaMate.Characterization.{Clock, JsonNumber}
+  alias TeslaMate.Characterization.{Clock, Import, JsonNumber}
   alias TeslaMate.{Locations, Log, Repo}
 
   require Ecto.Query
@@ -474,7 +592,13 @@ defmodule TeslaMate.Characterization do
   @db_tables ~w(cars car_settings states positions drives charging_processes charges updates
                 addresses geofences)
 
+  # An import scenario captures the import's own tables next to them.
+  @import_tables ~w(import_runs import_file_checkpoints import_rejections)
+
   @singular %{
+    "import_runs" => "import_run",
+    "import_file_checkpoints" => "import_file_checkpoint",
+    "import_rejections" => "import_rejection",
     "cars" => "car",
     "car_settings" => "car_setting",
     "states" => "state",
@@ -600,19 +724,52 @@ defmodule TeslaMate.Characterization do
     reset_db()
     second = replay(input, :record_2)
     golden = mask_volatile(first, second)
-
-    for {section, kind} <- [{"database", "table"}, {"mqtt", "topic"}],
-        {key, value} <- golden[section],
-        value == @volatile do
-      raise "#{kind} #{key} differs structurally between the two record runs — " <>
-              "the scenario is not repeat-neutral (see moduledoc); refusing to record " <>
-              "a fully masked golden for #{pair.name}"
-    end
+    :ok = refuse_unstable!(golden, pair.name)
 
     File.mkdir_p!(Path.dirname(pair.golden_path))
     File.write!(pair.golden_path, encode_golden(golden))
     IO.puts("recorded #{pair.name}")
   end
+
+  # A whole table or topic that differs between the two record runs is not
+  # repeat-neutral. The import section derives nothing from the wall clock,
+  # so a difference at any depth in it is one, too.
+  @doc false
+  def refuse_unstable!(golden, name) do
+    for {section, kind} <- [{"database", "table"}, {"mqtt", "topic"}],
+        {key, value} <- Map.get(golden, section, %{}),
+        value == @volatile do
+      raise "#{kind} #{key} differs structurally between the two record runs — " <>
+              "the scenario is not repeat-neutral (see moduledoc); refusing to record " <>
+              "a fully masked golden for #{name}"
+    end
+
+    case volatile_paths(Map.get(golden, "import", %{}), "import") do
+      [] ->
+        :ok
+
+      paths ->
+        raise "#{Enum.join(paths, ", ")} differs between the two record runs — the import " <>
+                "outcome derives nothing from the wall clock, so the scenario is not " <>
+                "repeat-neutral (see moduledoc); refusing to record #{name}"
+    end
+  end
+
+  defp volatile_paths(@volatile, path), do: [path]
+
+  defp volatile_paths(map, path) when is_map(map) and not is_struct(map) do
+    map
+    |> Enum.sort()
+    |> Enum.flat_map(fn {key, value} -> volatile_paths(value, "#{path}.#{key}") end)
+  end
+
+  defp volatile_paths(list, path) when is_list(list) do
+    list
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {value, index} -> volatile_paths(value, "#{path}[#{index}]") end)
+  end
+
+  defp volatile_paths(_value, _path), do: []
 
   # Machinery-test seam: the vacuity refusal is exercised against a synthetic
   # pair outside the fixture trees, so the record path must be reachable
@@ -681,6 +838,17 @@ defmodule TeslaMate.Characterization do
   def encode_golden(golden), do: Jason.encode!(canonical_order(golden), pretty: true) <> "\n"
 
   ## Replay
+
+  defp replay(%{"csv_import" => _} = input, _run_id) do
+    %{car_id: car_id, source_key: source_key, outcome: outcome} = Import.replay(input)
+
+    database =
+      car_id
+      |> dump_db(@db_tables ++ @import_tables)
+      |> mask_import_values(source_key)
+
+    %{"database" => database, "import" => outcome}
+  end
 
   defp replay(input, run_id) do
     car = create_car(input)
@@ -873,7 +1041,7 @@ defmodule TeslaMate.Characterization do
     mqtt = drain_mqtt(%{}, car)
     flush_notifications()
 
-    capture = %{"database" => dump_db(car), "mqtt" => mqtt}
+    capture = %{"database" => dump_db(car.id, @db_tables), "mqtt" => mqtt}
 
     # The calls section exists only for scenarios that declare call events:
     # the diff unions the keys of both sides, so an always-present section
@@ -1720,9 +1888,11 @@ defmodule TeslaMate.Characterization do
     end
   end
 
-  defp dump_db(car) do
+  # car_id is the replay's car, pinned as "$car"; nil when the replay has
+  # none (an import that never got to create its car).
+  defp dump_db(car_id, tables) do
     raw =
-      Map.new(@db_tables, fn table ->
+      Map.new(tables, fn table ->
         %{columns: columns, rows: rows} = Repo.query!("SELECT * FROM #{table} ORDER BY id")
         {table, Enum.map(rows, fn row -> columns |> Enum.zip(row) |> Map.new() end)}
       end)
@@ -1730,7 +1900,23 @@ defmodule TeslaMate.Characterization do
     id_map = build_id_map(raw)
 
     Map.new(raw, fn {table, rows} ->
-      {table, Enum.map(rows, &canonicalize_row(&1, table, id_map, car.id))}
+      {table, Enum.map(rows, &canonicalize_row(&1, table, id_map, car_id))}
+    end)
+  end
+
+  # LineParser replaces the CSV id with a random number, which becomes the
+  # car's eid: two record runs may draw the same one, so the double-run diff
+  # cannot be relied on to mask it. The source key is a hash of the absolute
+  # directory path, which differs between checkouts; only the key of the
+  # scenario's own directory is masked, so a different one still diverges.
+  defp mask_import_values(database, source_key) do
+    database
+    |> Map.update!("cars", fn cars -> Enum.map(cars, &Map.put(&1, "eid", @volatile)) end)
+    |> Map.update!("import_runs", fn runs ->
+      Enum.map(runs, fn
+        %{"source_key" => ^source_key} = run -> %{run | "source_key" => "$source_key"}
+        run -> run
+      end)
     end)
   end
 
@@ -1752,7 +1938,8 @@ defmodule TeslaMate.Characterization do
     "address_id" => "addresses",
     "start_geofence_id" => "geofences",
     "end_geofence_id" => "geofences",
-    "geofence_id" => "geofences"
+    "geofence_id" => "geofences",
+    "run_id" => "import_runs"
   }
 
   defp canonicalize_row(row, table, id_map, car_id) do
@@ -1763,8 +1950,13 @@ defmodule TeslaMate.Characterization do
       {"id", id} ->
         {"id", Map.fetch!(id_map, {table, id})}
 
+      {"car_id", nil} ->
+        {"car_id", nil}
+
+      # Another car's id gets its row label: a raw id comes from a sequence
+      # the sandbox does not roll back.
       {"car_id", id} ->
-        {"car_id", if(id == car_id, do: "$car", else: id)}
+        {"car_id", if(id == car_id, do: "$car", else: Map.get(id_map, {"cars", id}, id))}
 
       {column, _value} when column in @always_volatile_columns ->
         {column, @volatile}
@@ -1786,7 +1978,7 @@ defmodule TeslaMate.Characterization do
   defp to_jsonable(value), do: value
 
   defp reset_db do
-    Repo.query!("TRUNCATE cars, car_settings, addresses, geofences CASCADE")
+    Repo.query!("TRUNCATE cars, car_settings, addresses, geofences, import_runs CASCADE")
   end
 
   # Golden files are written with sorted keys throughout, so a recorded file
@@ -1853,6 +2045,9 @@ defmodule TeslaMate.Characterization do
         """ <> attribution_lines(path, expected, actual, input)
     end
   end
+
+  # An import scenario has no event list to attribute a row to.
+  defp attribution_lines(_path, _expected, _actual, %{"csv_import" => _}), do: ""
 
   defp attribution_lines(
          ["database", table, "[" <> _ = position, column],

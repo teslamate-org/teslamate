@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "06_two_cars",
+    "timezone": "America/New_York"
+  },
+  "description": "Import of a file read in America/New_York time that switches to another car part way, with another VIN and vehicle id: the car is created from the first car's rows, and the import ends in the error vehicle_changed before any state or position is stored."
+}

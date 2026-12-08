@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "19_numeric_looking_strings",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6053: a numeric-looking value in a text field rejects the whole row; the golden changes when that is fixed. Import of a drive in which one row carries the trim badging 85, one an all-digit VIN and one the display name True: these three rows are rejected as invalid fields, and the drive lacks their positions. Every row reports the software version 2019.40, and no version is logged. The import completes."
+}

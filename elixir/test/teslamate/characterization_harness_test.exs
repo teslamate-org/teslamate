@@ -2,7 +2,8 @@ defmodule TeslaMate.CharacterizationHarnessTest do
   use ExUnit.Case, async: true
 
   alias TeslaMate.Characterization
-  alias TeslaMate.Characterization.JsonNumber
+  alias TeslaMate.Characterization.{Import, JsonNumber}
+  alias TeslaMate.Import.Status
 
   describe "record_mode/1" do
     test "absent, empty, 0 and false mean off" do
@@ -211,6 +212,189 @@ defmodule TeslaMate.CharacterizationHarnessTest do
     test "lists of equal length mask element-wise, unequal length collapses" do
       assert Characterization.mask_volatile([1, 2], [1, 3]) == [1, "<volatile>"]
       assert Characterization.mask_volatile([1], [1, 2]) == "<volatile>"
+    end
+  end
+
+  describe "refuse_unstable!/2" do
+    test "a table or a topic that differs as a whole refuses the recording, naming it" do
+      first = %{
+        "database" => %{"cars" => [%{"id" => "car_1"}]},
+        "mqtt" => %{"teslamate/cars/$car/state" => ["online"]}
+      }
+
+      table = %{first | "database" => %{"cars" => [%{"id" => "car_1"}, %{"id" => "car_2"}]}}
+      topic = %{first | "mqtt" => %{"teslamate/cars/$car/state" => ["online", "asleep"]}}
+
+      assert_raise RuntimeError,
+                   ~r/^table cars differs structurally between the two record runs/,
+                   fn ->
+                     Characterization.refuse_unstable!(
+                       Characterization.mask_volatile(first, table),
+                       "probe"
+                     )
+                   end
+
+      assert_raise RuntimeError,
+                   ~r/^topic teslamate\/cars\/\$car\/state differs structurally/,
+                   fn ->
+                     Characterization.refuse_unstable!(
+                       Characterization.mask_volatile(first, topic),
+                       "probe"
+                     )
+                   end
+    end
+
+    test "a nested difference in the import section refuses the recording, naming its path" do
+      run = fn state ->
+        %{
+          "database" => %{"cars" => []},
+          "import" => %{"crash" => nil, "run" => "ok", "status" => %{"state" => state}}
+        }
+      end
+
+      golden = Characterization.mask_volatile(run.("complete"), run.("error"))
+
+      assert_raise RuntimeError,
+                   ~r/^import\.status\.state differs between the two record runs/,
+                   fn ->
+                     Characterization.refuse_unstable!(golden, "probe")
+                   end
+    end
+  end
+
+  describe "Import.scenario!/1" do
+    test "takes a directory under test/fixtures/import and a time zone" do
+      assert %{path: path, timezone: "Etc/UTC"} =
+               Import.scenario!(%{
+                 "description" => "d",
+                 "csv_import" => %{"directory" => "08_resilient", "timezone" => "Etc/UTC"}
+               })
+
+      assert path == Path.join(Import.import_fixtures_dir(), "08_resilient")
+    end
+
+    test "refuses event-list keys next to csv_import" do
+      assert_raise ArgumentError, ~r/takes only description, csv_import and inject/, fn ->
+        Import.scenario!(%{
+          "csv_import" => %{"directory" => "08_resilient", "timezone" => "Etc/UTC"},
+          "events" => []
+        })
+      end
+    end
+
+    test "refuses a directory that is not one under test/fixtures/import" do
+      for directory <- [
+            "99_missing",
+            "../import/08_resilient",
+            "10_unstorable_session/012018.csv"
+          ] do
+        assert_raise ArgumentError, ~r/names a directory under test\/fixtures\/import/, fn ->
+          Import.scenario!(%{
+            "csv_import" => %{"directory" => directory, "timezone" => "Etc/UTC"}
+          })
+        end
+      end
+    end
+
+    test "takes the injected faults of its closed set and refuses others" do
+      spec = %{"directory" => "08_resilient", "timezone" => "Etc/UTC"}
+
+      assert %{inject: :car_insert_error} =
+               Import.scenario!(%{
+                 "csv_import" => spec,
+                 "inject" => "car_insert_error"
+               })
+
+      assert %{inject: nil} = Import.scenario!(%{"csv_import" => spec})
+
+      assert_raise ArgumentError,
+                   ~r/unsupported inject "kill" — allowed: "car_insert_error"/,
+                   fn ->
+                     Import.scenario!(%{"csv_import" => spec, "inject" => "kill"})
+                   end
+    end
+
+    test "refuses a missing time zone or an unknown key" do
+      for spec <- [
+            %{"directory" => "08_resilient"},
+            %{"directory" => "08_resilient", "timezone" => "Etc/UTC", "files" => []}
+          ] do
+        assert_raise ArgumentError, ~r/csv_import takes/, fn ->
+          Import.scenario!(%{"csv_import" => spec})
+        end
+      end
+    end
+  end
+
+  describe "Import.scenario!/1 on the fixture root" do
+    test "refuses an empty or a dot directory, which name the root itself" do
+      for directory <- ["", "."] do
+        assert_raise ArgumentError, ~r/names a directory under test\/fixtures\/import/, fn ->
+          Import.scenario!(%{
+            "csv_import" => %{"directory" => directory, "timezone" => "Etc/UTC"}
+          })
+        end
+      end
+    end
+  end
+
+  describe "Import.descendants/1" do
+    test "finds a process started by a registered import, which proc_lib records by name" do
+      name = :"characterization_probe_#{System.unique_integer([:positive])}"
+      test_pid = self()
+
+      parent =
+        spawn_link(fn ->
+          Process.register(self(), name)
+          {:ok, child} = Agent.start_link(fn -> nil end)
+          send(test_pid, {:probe_child, child})
+
+          receive do
+            :stop -> :ok
+          end
+        end)
+
+      assert_receive {:probe_child, child}
+      assert child in Import.descendants(Import.import_identities(parent))
+    end
+  end
+
+  describe "import replay invariants" do
+    test "a crash after the status was read fails the replay (Import.assert_up!/2)" do
+      import_pid = spawn(fn -> :ok end)
+      ref = Process.monitor(import_pid)
+      assert_receive {:DOWN, ^ref, :process, ^import_pid, _reason}
+
+      assert_raise ExUnit.AssertionError,
+                   ~r/the import went down after its status :complete was read/,
+                   fn -> Import.assert_up!(ref, %Status{state: :complete}) end
+    end
+  end
+
+  describe "Import.canonical_reason/1" do
+    test "pins atoms by name and nil as nil" do
+      assert Import.canonical_reason(:vehicle_changed) == "vehicle_changed"
+      assert Import.canonical_reason(nil) == nil
+    end
+
+    test "pins an exception as module and message" do
+      assert Import.canonical_reason(%RuntimeError{message: "Unsupported delimiter"}) ==
+               %{"exception" => "RuntimeError", "message" => "Unsupported delimiter"}
+    end
+
+    test "omits the stacktrace of an exit reason, whose line numbers are not behaviour" do
+      stacktrace = [{TeslaMate.Log, :close_drive, 1, [file: ~c"lib/teslamate/log.ex", line: 1]}]
+
+      assert Import.canonical_reason({%RuntimeError{message: "boom"}, stacktrace}) ==
+               %{"exception" => "RuntimeError", "message" => "boom", "stacktrace" => "<omitted>"}
+    end
+
+    test "refuses a reason outside its closed set, which could hold a pid or a reference" do
+      for reason <- [{:shutdown, self()}, make_ref(), "message"] do
+        assert_raise ArgumentError, ~r/outside the closed set canonical_reason\/1 pins/, fn ->
+          Import.canonical_reason(reason)
+        end
+      end
     end
   end
 

@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "12_out_of_range_numeric",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6052: an outside temperature the database cannot store aborts the import instead of rejecting the row; the golden changes when that is fixed. Import of a drive in which one row carries an outside temperature of 12345.6: no row is rejected, the import ends in a numeric field overflow error, and the drive stays open."
+}

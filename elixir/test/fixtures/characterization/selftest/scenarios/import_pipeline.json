@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "23_asleep_with_unreadable_date",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the csv_import kind end to end on an import that completes: asleep rows of one car, one of them with a date that cannot be read. The golden pins the car, its asleep state, the import's run, file and rejection rows, and the outcome: the reply to the run, the final status with the rejected row, and no crash."
+}
