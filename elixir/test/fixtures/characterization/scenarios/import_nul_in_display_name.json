@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "15_nul_in_display_name",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6052: a display name with a NUL byte crashes the import instead of rejecting the rows; the golden changes when that is fixed. Import of a car whose display name contains a NUL byte in every row: the import crashes and is restarted, and the restarted import is idle. No car is created."
+}

@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "03_empty",
+    "timezone": "Europe/Berlin"
+  },
+  "description": "Import of two monthly files read in Europe/Berlin time. The May file holds eight minutes of asleep rows on 1 May, and the next row is on 1 June, where the car is still asleep and then comes online without driving or charging. One asleep state from May until June and one online state are logged with the software version, and the import completes."
+}

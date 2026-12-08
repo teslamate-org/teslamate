@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "01_complete",
+    "timezone": "America/Los_Angeles"
+  },
+  "description": "Import of two monthly files of one car, June and July 2016, read in America/Los_Angeles time: two drives, a charge with its samples, the software version and the online and asleep states are logged, and the import completes."
+}

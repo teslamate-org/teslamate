@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "24_asleep_then_other_car",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the csv_import kind on an import that ends in an error: asleep rows of one car followed by rows of another car. The import stops with vehicle_changed, and that final status ends the replay with its reason pinned."
+}

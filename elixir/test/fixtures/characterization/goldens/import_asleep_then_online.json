@@ -1,0 +1,159 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [
+      {
+        "enabled": true,
+        "free_supercharging": false,
+        "id": "car_setting_1",
+        "lfp_battery": false,
+        "req_not_unlocked": false,
+        "suspend_after_idle_min": 15,
+        "suspend_min": 12,
+        "use_streaming_api": true
+      }
+    ],
+    "cars": [
+      {
+        "display_priority": 1,
+        "efficiency": null,
+        "eid": "<volatile>",
+        "exterior_color": "Black",
+        "id": "$car",
+        "inserted_at": "<volatile>",
+        "marketing_name": null,
+        "model": "S",
+        "name": "82420",
+        "settings_id": "car_setting_1",
+        "spoiler_type": null,
+        "trim_badging": null,
+        "updated_at": "<volatile>",
+        "vid": 1111111111,
+        "vin": "1YYSA1YYYFF08YYYY",
+        "wheel_type": "Base19"
+      }
+    ],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [
+      {
+        "completed_at": "<volatile>",
+        "file_fingerprint": "93c2c1655639c1e332e9c0ff52c11b124f0be71333fbbc5ee85d053be1e915bf",
+        "file_name": "TeslaFi52018.csv",
+        "id": "import_file_checkpoint_1",
+        "inserted_at": "<volatile>",
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "completed_at": "<volatile>",
+        "file_fingerprint": "4e8b0eab9b3851aa484d80ff1e94c57181df8408d4589088d48766f432ba4d19",
+        "file_name": "TeslaFi62018.csv",
+        "id": "import_file_checkpoint_2",
+        "inserted_at": "<volatile>",
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_rejections": [],
+    "import_runs": [
+      {
+        "car_id": "$car",
+        "date_limit": null,
+        "date_limit_captured": true,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "complete",
+        "timezone": "Europe/Berlin",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [
+      {
+        "battery_heater": null,
+        "battery_heater_no_power": null,
+        "battery_heater_on": false,
+        "battery_level": 70,
+        "car_id": "$car",
+        "date": "2018-06-01T05:27:14.000000",
+        "drive_id": null,
+        "driver_temp_setting": "20.0",
+        "elevation": null,
+        "est_battery_range_km": "261.87",
+        "fan_status": 0,
+        "id": "position_1",
+        "ideal_battery_range_km": "375.35",
+        "inside_temp": "19.6",
+        "is_climate_on": false,
+        "is_front_defroster_on": false,
+        "is_rear_defroster_on": false,
+        "latitude": "0.000000",
+        "longitude": "0.000000",
+        "odometer": 48983.208796,
+        "outside_temp": "17.0",
+        "passenger_temp_setting": "20.0",
+        "power": 0,
+        "rated_battery_range_km": "297.70",
+        "speed": null,
+        "tpms_pressure_fl": null,
+        "tpms_pressure_fr": null,
+        "tpms_pressure_rl": null,
+        "tpms_pressure_rr": null,
+        "usable_battery_level": 70
+      }
+    ],
+    "states": [
+      {
+        "car_id": "$car",
+        "end_date": "2018-06-01T05:27:14.000000",
+        "id": "state_1",
+        "start_date": "2018-04-30T22:00:14.000000",
+        "state": "asleep"
+      },
+      {
+        "car_id": "$car",
+        "end_date": null,
+        "id": "state_2",
+        "start_date": "2018-06-01T05:27:14.000000",
+        "state": "online"
+      }
+    ],
+    "updates": [
+      {
+        "car_id": "$car",
+        "end_date": "2018-06-01T05:27:14.000000",
+        "id": "update_1",
+        "start_date": "2018-06-01T05:27:14.000000",
+        "version": "2018.16 eac88a7"
+      }
+    ]
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": true,
+          "date": [2018, 5],
+          "file": "TeslaFi52018.csv"
+        },
+        {
+          "complete": true,
+          "date": [2018, 6],
+          "file": "TeslaFi62018.csv"
+        }
+      ],
+      "message": null,
+      "rejected_rows": 0,
+      "rejection_example_limit": 100,
+      "rejection_examples": [],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Europe/Berlin",
+      "state": "complete"
+    }
+  }
+}

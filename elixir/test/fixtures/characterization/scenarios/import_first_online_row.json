@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "20_first_online_row",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6054: the first row after the car comes online is never stored; the golden changes when that is fixed. Import of a car that is parked online, falls asleep, then wakes up and drives a short way: in both online periods the first row is not stored, so the online state, and after waking up the drive, start one row later. The import completes."
+}

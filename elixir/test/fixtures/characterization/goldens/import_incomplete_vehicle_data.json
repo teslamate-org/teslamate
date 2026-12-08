@@ -1,0 +1,165 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [],
+    "cars": [],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [],
+    "import_rejections": [
+      {
+        "fields": [
+          "charge_state.charge_energy_added",
+          "drive_state.latitude",
+          "drive_state.longitude"
+        ],
+        "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+        "file_name": "TeslaFi122017.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 2,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": [
+          "charge_state.charge_energy_added",
+          "drive_state.latitude",
+          "drive_state.longitude"
+        ],
+        "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+        "file_name": "TeslaFi122017.csv",
+        "id": "import_rejection_2",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 3,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": [
+          "charge_state.charge_energy_added",
+          "drive_state.latitude",
+          "drive_state.longitude"
+        ],
+        "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+        "file_name": "TeslaFi122017.csv",
+        "id": "import_rejection_3",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 4,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": [
+          "charge_state.charge_energy_added",
+          "drive_state.latitude",
+          "drive_state.longitude"
+        ],
+        "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+        "file_name": "TeslaFi122017.csv",
+        "id": "import_rejection_4",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 5,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_runs": [
+      {
+        "car_id": null,
+        "date_limit": null,
+        "date_limit_captured": false,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "running",
+        "timezone": "Europe/Berlin",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [],
+    "states": [],
+    "updates": []
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": false,
+          "date": [17, 11],
+          "file": "TeslaFi110017.csv"
+        },
+        {
+          "complete": false,
+          "date": [2017, 11],
+          "file": "TeslaFi112017.csv"
+        },
+        {
+          "complete": false,
+          "date": [2017, 12],
+          "file": "TeslaFi122017.csv"
+        }
+      ],
+      "message": "vehicle_data_incomplete",
+      "rejected_rows": 4,
+      "rejection_example_limit": 100,
+      "rejection_examples": [
+        {
+          "fields": [
+            "charge_state.charge_energy_added",
+            "drive_state.latitude",
+            "drive_state.longitude"
+          ],
+          "file": "TeslaFi122017.csv",
+          "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+          "reason": "invalid_fields",
+          "row": 2
+        },
+        {
+          "fields": [
+            "charge_state.charge_energy_added",
+            "drive_state.latitude",
+            "drive_state.longitude"
+          ],
+          "file": "TeslaFi122017.csv",
+          "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+          "reason": "invalid_fields",
+          "row": 3
+        },
+        {
+          "fields": [
+            "charge_state.charge_energy_added",
+            "drive_state.latitude",
+            "drive_state.longitude"
+          ],
+          "file": "TeslaFi122017.csv",
+          "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+          "reason": "invalid_fields",
+          "row": 4
+        },
+        {
+          "fields": [
+            "charge_state.charge_energy_added",
+            "drive_state.latitude",
+            "drive_state.longitude"
+          ],
+          "file": "TeslaFi122017.csv",
+          "file_fingerprint": "849d5d53fc204e1fc3cc4511581b028ddb44b67304324e158abbaacb9dbea52e",
+          "reason": "invalid_fields",
+          "row": 5
+        }
+      ],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Europe/Berlin",
+      "state": "error"
+    }
+  }
+}

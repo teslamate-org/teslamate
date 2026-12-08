@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "02_timezone",
+    "timezone": "America/Los_Angeles"
+  },
+  "description": "Import of one file of September 2019 read in America/Los_Angeles time: the states are stored in UTC, converted from that zone, and the import completes."
+}

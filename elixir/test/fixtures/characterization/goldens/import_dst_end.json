@@ -1,0 +1,2167 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [
+      {
+        "enabled": true,
+        "free_supercharging": false,
+        "id": "car_setting_1",
+        "lfp_battery": false,
+        "req_not_unlocked": false,
+        "suspend_after_idle_min": 15,
+        "suspend_min": 21,
+        "use_streaming_api": true
+      }
+    ],
+    "cars": [
+      {
+        "display_priority": 1,
+        "efficiency": null,
+        "eid": "<volatile>",
+        "exterior_color": "SteelGrey",
+        "id": "$car",
+        "inserted_at": "<volatile>",
+        "marketing_name": null,
+        "model": null,
+        "name": "foo",
+        "settings_id": "car_setting_1",
+        "spoiler_type": null,
+        "trim_badging": null,
+        "updated_at": "<volatile>",
+        "vid": 1111111111,
+        "vin": "1YYSA1YYYFF08YYYY",
+        "wheel_type": "Base19"
+      }
+    ],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [
+      {
+        "completed_at": "<volatile>",
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_file_checkpoint_1",
+        "inserted_at": "<volatile>",
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_rejections": [
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 40,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_2",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 41,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_3",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 42,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_4",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 43,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_5",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 44,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_6",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 45,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_7",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 46,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_8",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 47,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_9",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 48,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_10",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 49,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_11",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 50,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_12",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 51,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_13",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 52,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_14",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 53,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_15",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 54,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_16",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 55,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_17",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 56,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_18",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 57,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_19",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 58,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_20",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 59,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_21",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 60,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_22",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 61,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_23",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 62,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_24",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 63,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_25",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 64,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_26",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 65,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_27",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 66,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_28",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 67,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_29",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 68,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_30",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 69,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_31",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 70,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_32",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 71,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_33",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 72,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_34",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 73,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_35",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 74,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_36",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 75,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_37",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 76,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_38",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 77,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_39",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 78,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_40",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 79,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_41",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 80,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_42",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 81,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_43",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 82,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_44",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 83,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_45",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 84,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_46",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 85,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_47",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 86,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_48",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 87,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_49",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 88,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_50",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 89,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_51",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 90,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_52",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 91,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_53",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 92,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_54",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 93,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_55",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 94,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_56",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 95,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_57",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 96,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_58",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 97,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_59",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 98,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_60",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 99,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_61",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 100,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_62",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 101,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_63",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 102,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_64",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 103,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_65",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 104,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_66",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 105,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_67",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 106,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_68",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 107,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_69",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 108,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_70",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 109,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_71",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 110,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_72",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 111,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_73",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 112,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_74",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 113,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_75",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 114,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_76",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 115,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_77",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 116,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_78",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 117,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_79",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 118,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_80",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 119,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_81",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 120,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_82",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 121,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_83",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 122,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_84",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 123,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_85",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 124,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_86",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 125,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_87",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 126,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_88",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 127,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_89",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 128,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_90",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 129,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_91",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 130,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_92",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 131,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_93",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 132,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_94",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 133,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_95",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 134,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_96",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 135,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_97",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 136,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_98",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 137,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_99",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 138,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_100",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 139,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_101",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 140,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_102",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 141,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_103",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 142,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_104",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 143,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_105",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 144,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_106",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 145,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_107",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 146,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_108",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 147,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_109",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 148,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_110",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 149,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_111",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 150,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_112",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 151,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_113",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 152,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_114",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 153,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_115",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 154,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_116",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 155,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_117",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 156,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_118",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 157,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_119",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 158,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["Date"],
+        "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+        "file_name": "TeslaFi102019.csv",
+        "id": "import_rejection_120",
+        "inserted_at": "<volatile>",
+        "reason": "ambiguous_local_time",
+        "row": 159,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_runs": [
+      {
+        "car_id": "$car",
+        "date_limit": null,
+        "date_limit_captured": true,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "complete",
+        "timezone": "Europe/Berlin",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [
+      {
+        "battery_heater": null,
+        "battery_heater_no_power": null,
+        "battery_heater_on": false,
+        "battery_level": 87,
+        "car_id": "$car",
+        "date": "2019-10-27T02:14:44.000000",
+        "drive_id": null,
+        "driver_temp_setting": "25.0",
+        "elevation": null,
+        "est_battery_range_km": "287.40",
+        "fan_status": 0,
+        "id": "position_1",
+        "ideal_battery_range_km": "322.16",
+        "inside_temp": null,
+        "is_climate_on": false,
+        "is_front_defroster_on": false,
+        "is_rear_defroster_on": false,
+        "latitude": "0.000000",
+        "longitude": "0.000000",
+        "odometer": 120825.409625,
+        "outside_temp": null,
+        "passenger_temp_setting": "25.0",
+        "power": 0,
+        "rated_battery_range_km": "402.71",
+        "speed": null,
+        "tpms_pressure_fl": null,
+        "tpms_pressure_fr": null,
+        "tpms_pressure_rl": null,
+        "tpms_pressure_rr": null,
+        "usable_battery_level": 86
+      }
+    ],
+    "states": [
+      {
+        "car_id": "$car",
+        "end_date": "2019-10-27T02:14:44.000000",
+        "id": "state_1",
+        "start_date": "2019-10-26T23:30:40.000000",
+        "state": "asleep"
+      },
+      {
+        "car_id": "$car",
+        "end_date": null,
+        "id": "state_2",
+        "start_date": "2019-10-27T02:14:44.000000",
+        "state": "online"
+      }
+    ],
+    "updates": [
+      {
+        "car_id": "$car",
+        "end_date": "2019-10-27T02:14:44.000000",
+        "id": "update_1",
+        "start_date": "2019-10-27T02:14:44.000000",
+        "version": "2019.32.12.2 58f3b76"
+      }
+    ]
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "files": [
+        {
+          "complete": true,
+          "date": [2019, 10],
+          "file": "TeslaFi102019.csv"
+        }
+      ],
+      "message": null,
+      "rejected_rows": 120,
+      "rejection_example_limit": 100,
+      "rejection_examples": [
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 40
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 41
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 42
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 43
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 44
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 45
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 46
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 47
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 48
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 49
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 50
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 51
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 52
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 53
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 54
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 55
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 56
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 57
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 58
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 59
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 60
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 61
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 62
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 63
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 64
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 65
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 66
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 67
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 68
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 69
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 70
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 71
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 72
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 73
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 74
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 75
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 76
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 77
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 78
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 79
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 80
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 81
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 82
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 83
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 84
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 85
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 86
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 87
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 88
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 89
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 90
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 91
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 92
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 93
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 94
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 95
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 96
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 97
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 98
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 99
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 100
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 101
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 102
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 103
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 104
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 105
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 106
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 107
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 108
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 109
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 110
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 111
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 112
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 113
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 114
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 115
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 116
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 117
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 118
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 119
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 120
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 121
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 122
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 123
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 124
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 125
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 126
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 127
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 128
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 129
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 130
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 131
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 132
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 133
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 134
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 135
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 136
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 137
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 138
+        },
+        {
+          "fields": ["Date"],
+          "file": "TeslaFi102019.csv",
+          "file_fingerprint": "80e8b38db118d91abc7b829034d5a5987e9f1ee87628b808f54f87fcec9f5874",
+          "reason": "ambiguous_local_time",
+          "row": 139
+        }
+      ],
+      "rejection_examples_truncated": true,
+      "resume_timezone": "Europe/Berlin",
+      "state": "complete"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "05_dst",
+    "timezone": "Europe/Berlin"
+  },
+  "description": "Import of a file across the end of daylight saving time in October 2019, read in Europe/Berlin time: the rows of the hour that occurs twice are rejected as ambiguous local time, and the import completes."
+}

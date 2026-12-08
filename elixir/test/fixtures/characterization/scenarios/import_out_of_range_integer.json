@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "11_out_of_range_integer",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Pins #6052: a value the database cannot store aborts the import instead of rejecting the row; the golden changes when that is fixed. Import of a drive in which one row carries a power too large for the database: no row is rejected, the import ends in an error, and the drive stays open."
+}

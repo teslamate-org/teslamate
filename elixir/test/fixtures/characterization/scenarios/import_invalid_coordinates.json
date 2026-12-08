@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "08_resilient",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a drive in which one row carries coordinates that are not numbers: that row is rejected as invalid fields, the import completes, and the drive stays open because the file ends while driving."
+}
