@@ -9,6 +9,7 @@ defmodule TeslaMate.Import.FakeApi do
   defmodule State do
     defstruct pid: nil,
               waiters: :queue.new(),
+              online_check: nil,
               events: [],
               event_chunks: {%{}, _idx = nil, _max_idx = nil},
               event_streams: [],
@@ -57,8 +58,8 @@ defmodule TeslaMate.Import.FakeApi do
     {:reply, {:error, :import_complete}, state}
   end
 
-  def handle_call(_action, from, %State{} = state) do
-    state = %State{state | waiters: :queue.in(from, state.waiters)}
+  def handle_call(action, from, %State{} = state) do
+    state = %State{state | waiters: :queue.in({action, from}, state.waiters)}
     {:noreply, serve_waiters(state)}
   end
 
@@ -174,29 +175,43 @@ defmodule TeslaMate.Import.FakeApi do
 
   defp serve_waiters(%State{waiters: waiters} = state) do
     case :queue.peek(waiters) do
-      :empty ->
-        state
-
-      {:value, from} ->
-        case pop(state) do
-          {:done, %State{} = state} ->
-            processing_complete(state)
-
-          {:event, %Vehicle{} = vehicle, %State{} = state}
-          when vehicle.drive_state.timestamp >= state.date_limit ->
-            processing_complete(state)
-
-          {:event, %Vehicle{} = vehicle, %State{} = state} ->
-            GenServer.reply(from, {:ok, vehicle})
-
-            state = %State{state | waiters: :queue.drop(state.waiters)}
-            serve_waiters(state)
-
-          {:error, :chunk_not_yet_received, %State{} = state} ->
-            state
-        end
+      :empty -> state
+      {:value, {action, from}} -> serve(action, from, state)
     end
   end
+
+  # One CSV row is one observation. Live, the online check (`get_vehicle`) and
+  # the data fetch that follows it (`get_vehicle_with_state`) observe the same
+  # moment, so the data fetch right after a check that read an online row reads
+  # that row again. Any other call takes the next row.
+  defp serve(:get_vehicle_with_state, from, %State{online_check: %Vehicle{} = vehicle} = state) do
+    reply(from, vehicle, %State{state | online_check: nil})
+  end
+
+  defp serve(action, from, %State{} = state) do
+    case pop(%State{state | online_check: nil}) do
+      {:done, %State{} = state} ->
+        processing_complete(state)
+
+      {:event, %Vehicle{} = vehicle, %State{} = state}
+      when vehicle.drive_state.timestamp >= state.date_limit ->
+        processing_complete(state)
+
+      {:event, %Vehicle{} = vehicle, %State{} = state} ->
+        reply(from, vehicle, %State{state | online_check: online_check(action, vehicle)})
+
+      {:error, :chunk_not_yet_received, %State{} = state} ->
+        state
+    end
+  end
+
+  defp reply(from, %Vehicle{} = vehicle, %State{} = state) do
+    GenServer.reply(from, {:ok, vehicle})
+    serve_waiters(%State{state | waiters: :queue.drop(state.waiters)})
+  end
+
+  defp online_check(:get_vehicle, %Vehicle{state: "online"} = vehicle), do: vehicle
+  defp online_check(_action, %Vehicle{}), do: nil
 
   defp processing_complete(%State{abort_reason: reason} = state) when not is_nil(reason) do
     send(state.pid, {:import_aborted, reason})
@@ -210,7 +225,10 @@ defmodule TeslaMate.Import.FakeApi do
   end
 
   defp finish_processing(%State{waiters: waiters} = state) do
-    Enum.each(:queue.to_list(waiters), &GenServer.reply(&1, {:error, :import_complete}))
+    Enum.each(:queue.to_list(waiters), fn {_action, from} ->
+      GenServer.reply(from, {:error, :import_complete})
+    end)
+
     %State{state | waiters: :queue.new(), finished?: true}
   end
 end

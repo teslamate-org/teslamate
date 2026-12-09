@@ -146,8 +146,8 @@ defmodule TeslaMate.ImportTest do
     assert [
              %Update{
                car_id: ^car_id,
-               start_date: ~U[2016-06-26 14:59:31.000000Z],
-               end_date: ~U[2016-06-26 14:59:31.000000Z],
+               start_date: ~U[2016-06-26 14:58:31.000000Z],
+               end_date: ~U[2016-06-26 14:58:31.000000Z],
                version: "2.20.30"
              }
            ] = all(Update)
@@ -155,7 +155,7 @@ defmodule TeslaMate.ImportTest do
     assert [
              %State{
                car_id: ^car_id,
-               start_date: ~U[2016-06-26 14:59:31.000000Z],
+               start_date: ~U[2016-06-26 14:58:31.000000Z],
                end_date: ~U[2016-07-01 07:25:33.000000Z],
                state: :online
              },
@@ -223,8 +223,8 @@ defmodule TeslaMate.ImportTest do
     assert [
              %Update{
                car_id: ^car_id,
-               start_date: ~U[2016-06-26 14:59:31.000000Z],
-               end_date: ~U[2016-06-26 14:59:31.000000Z],
+               start_date: ~U[2016-06-26 14:58:31.000000Z],
+               end_date: ~U[2016-06-26 14:58:31.000000Z],
                version: "2.20.30"
              }
            ] = all(Update)
@@ -244,7 +244,7 @@ defmodule TeslaMate.ImportTest do
              },
              %State{
                car_id: ^car_id,
-               start_date: ~U[2016-06-26 14:59:31.000000Z],
+               start_date: ~U[2016-06-26 14:58:31.000000Z],
                end_date: ~U[2016-06-26 19:22:28.000000Z],
                state: :online
              }
@@ -282,24 +282,24 @@ defmodule TeslaMate.ImportTest do
                %State{
                  car_id: car_id,
                  start_date: ~U[2019-09-01 10:18:11.000000Z],
-                 end_date: ~U[2019-09-01 15:55:12.000000Z],
+                 end_date: ~U[2019-09-01 15:54:12.000000Z],
                  state: :asleep
                },
                %State{
                  car_id: car_id,
-                 start_date: ~U[2019-09-01 15:55:12.000000Z],
+                 start_date: ~U[2019-09-01 15:54:12.000000Z],
                  end_date: ~U[2019-09-01 22:49:11.000000Z],
                  state: :online
                },
                %State{
                  car_id: car_id,
                  start_date: ~U[2019-09-01 22:49:11.000000Z],
-                 end_date: ~U[2019-09-01 23:34:12.000000Z],
+                 end_date: ~U[2019-09-01 23:33:12.000000Z],
                  state: :asleep
                },
                %State{
                  car_id: car_id,
-                 start_date: ~U[2019-09-01 23:34:12.000000Z],
+                 start_date: ~U[2019-09-01 23:33:12.000000Z],
                  end_date: nil,
                  state: :online
                }
@@ -339,24 +339,24 @@ defmodule TeslaMate.ImportTest do
                %State{
                  car_id: car_id,
                  start_date: ~U[2019-09-01 01:18:11.000000Z],
-                 end_date: ~U[2019-09-01 06:55:12.000000Z],
+                 end_date: ~U[2019-09-01 06:54:12.000000Z],
                  state: :asleep
                },
                %State{
                  car_id: car_id,
-                 start_date: ~U[2019-09-01 06:55:12.000000Z],
+                 start_date: ~U[2019-09-01 06:54:12.000000Z],
                  end_date: ~U[2019-09-01 13:49:11.000000Z],
                  state: :online
                },
                %State{
                  car_id: car_id,
                  start_date: ~U[2019-09-01 13:49:11.000000Z],
-                 end_date: ~U[2019-09-01 14:34:12.000000Z],
+                 end_date: ~U[2019-09-01 14:33:12.000000Z],
                  state: :asleep
                },
                %State{
                  car_id: car_id,
-                 start_date: ~U[2019-09-01 14:34:12.000000Z],
+                 start_date: ~U[2019-09-01 14:33:12.000000Z],
                  end_date: nil,
                  state: :online
                }
@@ -396,12 +396,12 @@ defmodule TeslaMate.ImportTest do
                %TeslaMate.Log.State{
                  car_id: car_id,
                  start_date: ~U[2019-10-26 23:30:40.000000Z],
-                 end_date: ~U[2019-10-27 02:14:44.000000Z],
+                 end_date: ~U[2019-10-27 02:13:46.000000Z],
                  state: :asleep
                },
                %TeslaMate.Log.State{
                  car_id: car_id,
-                 start_date: ~U[2019-10-27 02:14:44.000000Z],
+                 start_date: ~U[2019-10-27 02:13:46.000000Z],
                  end_date: nil,
                  state: :online
                }
@@ -440,13 +440,13 @@ defmodule TeslaMate.ImportTest do
     assert [
              %State{
                car_id: car_id,
-               end_date: ~U[2018-06-01 05:27:14.000000Z],
+               end_date: ~U[2018-06-01 05:26:13.000000Z],
                start_date: ~U[2018-04-30 22:00:14.000000Z],
                state: :asleep
              },
              %State{
                car_id: car_id,
-               start_date: ~U[2018-06-01 05:27:14.000000Z],
+               start_date: ~U[2018-06-01 05:26:13.000000Z],
                end_date: nil,
                state: :online
              }

@@ -1390,7 +1390,7 @@
         "battery_heater_on": false,
         "battery_level": 87,
         "car_id": "$car",
-        "date": "2019-10-27T02:14:44.000000",
+        "date": "2019-10-27T02:13:46.000000",
         "drive_id": null,
         "driver_temp_setting": "25.0",
         "elevation": null,
@@ -1420,7 +1420,7 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2019-10-27T02:14:44.000000",
+        "end_date": "2019-10-27T02:13:46.000000",
         "id": "state_1",
         "start_date": "2019-10-26T23:30:40.000000",
         "state": "asleep"
@@ -1429,16 +1429,16 @@
         "car_id": "$car",
         "end_date": null,
         "id": "state_2",
-        "start_date": "2019-10-27T02:14:44.000000",
+        "start_date": "2019-10-27T02:13:46.000000",
         "state": "online"
       }
     ],
     "updates": [
       {
         "car_id": "$car",
-        "end_date": "2019-10-27T02:14:44.000000",
+        "end_date": "2019-10-27T02:13:46.000000",
         "id": "update_1",
-        "start_date": "2019-10-27T02:14:44.000000",
+        "start_date": "2019-10-27T02:13:46.000000",
         "version": "2019.32.12.2 58f3b76"
       }
     ]

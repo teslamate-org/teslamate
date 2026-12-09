@@ -87,7 +87,7 @@
         "battery_heater_on": null,
         "battery_level": 60,
         "car_id": "$car",
-        "date": "2018-01-01T09:59:00.000000",
+        "date": "2018-01-01T09:58:00.000000",
         "drive_id": null,
         "driver_temp_setting": "21.0",
         "elevation": null,
@@ -215,7 +215,7 @@
         "car_id": "$car",
         "end_date": null,
         "id": "state_1",
-        "start_date": "2018-01-01T09:59:00.000000",
+        "start_date": "2018-01-01T09:58:00.000000",
         "state": "online"
       }
     ],

@@ -145,6 +145,67 @@ defmodule TeslaMate.Import.FakeApiTest do
     assert {:error, :import_complete} = FakeApi.get_vehicle(name, 1)
   end
 
+  test "the data fetch after an online check reads the checked row, and only once" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    checked = %Vehicle{state: "online", drive_state: %Drive{timestamp: 1}}
+    next = %Vehicle{state: "online", drive_state: %Drive{timestamp: 2}}
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [
+         {"012018.csv", Stream.map([{:vehicle, checked}, {:vehicle, next}], & &1)}
+       ],
+       date_limit: ~U[2100-01-01 00:00:00Z],
+       pid: self()}
+    )
+
+    assert {:ok, ^checked} = FakeApi.get_vehicle(name, 1)
+    assert {:ok, ^checked} = FakeApi.get_vehicle_with_state(name, 1)
+    assert {:ok, ^next} = FakeApi.get_vehicle_with_state(name, 1)
+  end
+
+  test "an asleep check takes its row, and the wake-up's check and data fetch share the next" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    asleep = %Vehicle{state: "asleep", drive_state: %Drive{timestamp: 1}}
+    woken = %Vehicle{state: "online", drive_state: %Drive{timestamp: 2}}
+    next = %Vehicle{state: "online", drive_state: %Drive{timestamp: 3}}
+    rows = [{:vehicle, asleep}, {:vehicle, woken}, {:vehicle, next}]
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [{"012018.csv", Stream.map(rows, & &1)}],
+       date_limit: ~U[2100-01-01 00:00:00Z],
+       pid: self()}
+    )
+
+    assert {:ok, ^asleep} = FakeApi.get_vehicle(name, 1)
+    assert {:ok, ^woken} = FakeApi.get_vehicle(name, 1)
+    assert {:ok, ^woken} = FakeApi.get_vehicle_with_state(name, 1)
+    assert {:ok, ^next} = FakeApi.get_vehicle(name, 1)
+  end
+
+  test "a data fetch reads only the online check right before it" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    superseded = %Vehicle{state: "online", drive_state: %Drive{timestamp: 1}}
+    checked = %Vehicle{state: "online", drive_state: %Drive{timestamp: 2}}
+    rows = [{:vehicle, superseded}, {:vehicle, checked}]
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [{"012018.csv", Stream.map(rows, & &1)}],
+       date_limit: ~U[2100-01-01 00:00:00Z],
+       pid: self()}
+    )
+
+    assert {:ok, ^superseded} = FakeApi.get_vehicle(name, 1)
+    assert {:ok, ^checked} = FakeApi.get_vehicle(name, 1)
+    assert {:ok, ^checked} = FakeApi.get_vehicle_with_state(name, 1)
+    assert {:error, :import_complete} = FakeApi.get_vehicle_with_state(name, 1)
+  end
+
   test "releases queued callers when the import aborts" do
     name = :"fake_api_#{System.unique_integer([:positive])}"
 
