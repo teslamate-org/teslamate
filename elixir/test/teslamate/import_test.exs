@@ -1175,8 +1175,9 @@ defmodule TeslaMate.ImportTest do
 
     test "aborts when no open session of the import can be removed" do
       {:ok, import} = start_supervised({Import, directory: "#{@dir}/10_unstorable_session"})
+      test = self()
 
-      with_mock Repair, trigger_run: fn -> :ok end do
+      with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
         with_mock Log, [:passthrough],
           insert_position: fn
             %Car{}, _attrs ->
@@ -1207,6 +1208,7 @@ defmodule TeslaMate.ImportTest do
       end
 
       assert Repo.all(Rejection) == []
+      refute_received :trigger_run
     end
 
     test "aborts when the same row fails to be stored a second time" do
@@ -1251,6 +1253,556 @@ defmodule TeslaMate.ImportTest do
       end
     end
   end
+
+  describe "a session still open when the import ends" do
+    @describetag :capture_log
+
+    test "is closed with the dates of its first and last position when the import completes" do
+      {:ok, car} = create_car("OpenDrive")
+      native = native_sessions(car)
+
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/22_open_drive_at_end"})
+      import!("Etc/UTC", :complete)
+
+      assert [
+               %Drive{id: native_drive_id, end_date: nil},
+               %Drive{
+                 car_id: car_id,
+                 start_date: ~U[2018-01-01 10:02:00.000000Z],
+                 end_date: ~U[2018-01-01 10:03:00.000000Z],
+                 duration_min: 1,
+                 start_km: 1609.504934,
+                 end_km: 1609.826803
+               }
+             ] = all(Drive)
+
+      assert car_id == car.id
+      assert native_drive_id == native.drive.id
+      assert_untouched(native)
+    end
+
+    test "is completed with the dates of its first and last charge when the import completes" do
+      {:ok, car} = create_car("OpenCharge")
+      native = native_sessions(car)
+
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/25_open_charge_at_end"})
+      import!("Etc/UTC", :complete)
+
+      assert [
+               %ChargingProcess{id: native_cproc_id, end_date: nil},
+               %ChargingProcess{
+                 car_id: car_id,
+                 start_date: ~U[2018-01-01 10:02:00.000000Z],
+                 end_date: ~U[2018-01-01 10:04:00.000000Z],
+                 duration_min: 2,
+                 charge_energy_added: charge_energy_added,
+                 start_battery_level: 60,
+                 end_battery_level: 61
+               }
+             ] = all(ChargingProcess)
+
+      assert car_id == car.id
+      assert native_cproc_id == native.charging_process.id
+      assert Decimal.equal?(charge_energy_added, decimal(0.4))
+      assert_untouched(native)
+    end
+
+    test "is closed when the vehicle process fails" do
+      {:ok, car} = create_car("OpenDrive")
+      native = native_sessions(car)
+
+      {:ok, import} = start_supervised({Import, directory: driving_import_dir!()})
+      test = self()
+
+      with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
+        with_mock Log, [:passthrough],
+          insert_position: fn drive_or_car, attrs ->
+            if drive_position_at?(drive_or_car, attrs, ~U[2018-01-01 10:05:00Z]) do
+              raise "injected position insert failure"
+            else
+              passthrough([drive_or_car, attrs])
+            end
+          end do
+          assert :ok = Import.run("Etc/UTC")
+
+          TestHelper.eventually(
+            fn ->
+              assert %Status{state: :error, message: message} = Import.get_status()
+              assert inspect(message) =~ "injected position insert failure"
+              assert Process.alive?(import)
+            end,
+            delay: 50,
+            attempts: 100
+          )
+        end
+      end
+
+      assert_driving_import_closed()
+      assert_untouched(native)
+      assert_received :trigger_run
+    end
+
+    for {trigger, abort, reason} <- [
+          {"the import aborts", &__MODULE__.abort_import/1, :vehicle_changed},
+          {"the FakeApi fails", &__MODULE__.fail_api/1, :injected_failure}
+        ] do
+      test "is closed once the vehicle process is down when #{trigger}" do
+        {:ok, car} = create_car("OpenDrive")
+        native = native_sessions(car)
+
+        {:ok, import} = start_supervised({Import, directory: driving_import_dir!()})
+        test = self()
+
+        with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
+          with_blocked_drive_position_at(~U[2018-01-01 10:05:00Z], fn veh ->
+            vehicle_ref = Process.monitor(veh)
+            unquote(abort).(import)
+
+            assert_receive {:DOWN, ^vehicle_ref, :process, ^veh, :killed}, 1000
+            assert_receive :trigger_run, 1000
+          end)
+        end
+
+        # The abort reason stays the one of the abort.
+        assert %Status{state: :error, message: unquote(reason)} = Import.get_status()
+        assert Process.alive?(import)
+        assert_driving_import_closed()
+        assert_untouched(native)
+      end
+    end
+
+    test "is closed when the import restarts after it went down" do
+      {:ok, import} = start_supervised({Import, directory: driving_import_dir!()})
+      test = self()
+
+      with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
+        with_blocked_drive_position_at(~U[2018-01-01 10:05:00Z], fn veh ->
+          vehicle_ref = Process.monitor(veh)
+          Process.exit(import, :kill)
+          assert_receive {:DOWN, ^vehicle_ref, :process, ^veh, :killed}, 1000
+
+          TestHelper.eventually(
+            fn ->
+              restarted = Process.whereis(Import)
+              assert is_pid(restarted) and restarted != import
+              assert %Status{state: :idle, resume_timezone: "Etc/UTC"} = Import.get_status()
+            end,
+            delay: 50,
+            attempts: 100
+          )
+        end)
+      end
+
+      assert_driving_import_closed()
+      assert_received :trigger_run
+    end
+
+    test "is closed when an interrupted run is restored, once its vehicle process is down" do
+      directory = tmp_import_dir!()
+      File.cp!("#{@dir}/22_open_drive_at_end/012018.csv", Path.join(directory, "012018.csv"))
+
+      {:ok, car} = create_car("OpenDrive")
+      native = native_sessions(car)
+      date_limit = native.date_limit
+
+      {:ok, run} = Checkpoint.start_run(Checkpoint.source_key(directory), "Etc/UTC")
+      :ok = Checkpoint.set_car(run.id, car.id)
+      :ok = Checkpoint.capture_date_limit(run.id, date_limit)
+
+      drive =
+        open_drive(car, [
+          ~U[2018-01-01 10:02:00Z],
+          {~U[2018-01-01 10:03:00Z], 1.5},
+          {~U[2018-01-01 10:04:00Z], 3.0}
+        ])
+
+      cproc = open_charging_process(car, [~U[2018-01-02 10:00:00Z], ~U[2018-01-02 10:30:00Z]])
+
+      orphan = spawn(fn -> Process.sleep(:infinity) end)
+      true = Process.register(orphan, :import_OpenDrive)
+      orphan_ref = Process.monitor(orphan)
+
+      test = self()
+
+      with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
+        {:ok, _pid} = start_supervised({Import, directory: directory})
+        assert %Status{state: :idle, resume_timezone: "Etc/UTC"} = Import.get_status()
+      end
+
+      assert_receive {:DOWN, ^orphan_ref, :process, ^orphan, :killed}, 1000
+      assert_received :trigger_run
+
+      assert %Drive{
+               start_date: ~U[2018-01-01 10:02:00.000000Z],
+               end_date: ~U[2018-01-01 10:04:00.000000Z],
+               duration_min: 2,
+               distance: 3.0
+             } = Repo.get!(Drive, drive.id)
+
+      assert %ChargingProcess{
+               start_date: ~U[2018-01-02 10:00:00.000000Z],
+               end_date: ~U[2018-01-02 10:30:00.000000Z],
+               duration_min: 30
+             } = Repo.get!(ChargingProcess, cproc.id)
+
+      assert_untouched(native)
+    end
+
+    test "is removed when the database cannot store it closed, and the import completes" do
+      directory = tmp_import_dir!()
+
+      File.write!(Path.join(directory, "012018.csv"), unstorable_drive_rows())
+
+      {:ok, import} = start_supervised({Import, directory: directory})
+      import!("Etc/UTC", :complete)
+
+      # Reported under the row the FakeApi served last: the last one.
+      assert %Status{
+               rejected_rows: 1,
+               rejection_examples: [
+                 %RejectedRow{file: "012018.csv", row: 6, reason: :unstorable_session}
+               ]
+             } = Import.get_status()
+
+      assert %Rejection{file_name: "012018.csv", row: 6, reason: :unstorable_session} =
+               Repo.one!(Rejection)
+
+      assert Process.alive?(import)
+      assert all(Drive) == []
+
+      position_dates = Enum.map(all(Position), & &1.date)
+
+      for date <- [
+            ~U[2018-01-01 10:00:00.000000Z],
+            ~U[2018-01-01 10:01:00.000000Z],
+            ~U[2018-01-31 10:02:00.000000Z]
+          ] do
+        refute date in position_dates
+      end
+    end
+
+    test "stays open and keeps the run active when the database rejects closing it otherwise" do
+      {:ok, import} = start_supervised({Import, directory: "#{@dir}/22_open_drive_at_end"})
+
+      with_mock Log, [:passthrough],
+        close_drive: fn _drive -> raise Postgrex.Error, message: "injected close failure" end do
+        import!("Etc/UTC", {:error, :sessions_left_open})
+      end
+
+      assert Process.alive?(import)
+      assert [%Drive{end_date: nil, duration_min: nil}] = all(Drive)
+      assert [%Run{status: :running}] = Repo.all(Run)
+    end
+
+    test "stays open, and the import leaves no process behind, so a new run starts" do
+      {:ok, import} = start_supervised({Import, directory: "#{@dir}/22_open_drive_at_end"})
+
+      with_mock Log, [:passthrough],
+        close_drive: fn _drive -> raise Postgrex.Error, message: "injected close failure" end do
+        import!("Etc/UTC", {:error, :sessions_left_open})
+      end
+
+      refute Process.whereis(:api_OpenDrive)
+      refute Process.whereis(:import_OpenDrive)
+
+      assert :ok = Import.discard_interrupted_run()
+      import!("Etc/UTC", :complete)
+
+      assert Process.whereis(Import) == import
+    end
+
+    test "stays open and keeps the run active when removing it fails" do
+      {:ok, import} = start_supervised({Import, directory: "#{@dir}/22_open_drive_at_end"})
+
+      with_mock Log, [:passthrough],
+        close_drive: fn _drive -> raise DBConnection.EncodeError, "injected encode error" end,
+        delete_open_session: fn _drive -> {:error, :injected_failure} end do
+        import!("Etc/UTC", {:error, :sessions_left_open})
+      end
+
+      assert Process.alive?(import)
+      assert [%Drive{end_date: nil, duration_min: nil}] = all(Drive)
+      assert [%Run{status: :running}] = Repo.all(Run)
+      assert Repo.all(Rejection) == []
+    end
+
+    # Abort reads the row the FakeApi served last while it runs; without the
+    # FakeApi there is no row to report a removal under.
+    for {trigger, abort, reason, removed?} <- [
+          {"the import aborts", &__MODULE__.abort_import/1, :vehicle_changed, true},
+          {"the FakeApi fails", &__MODULE__.fail_unstorable_api/1, :injected_failure, false}
+        ] do
+      test "#{if removed?, do: "is removed and reported", else: "stays open"} when the database cannot store it closed, and #{trigger}" do
+        directory = tmp_import_dir!()
+
+        File.write!(
+          Path.join(directory, "012018.csv"),
+          unstorable_drive_rows() <>
+            "2018-01-31 10:03:00,1111111111,Unstorable,1YYSA1YYYFF08YYYY,42,online," <>
+            "51.5040,-0.1240,D,20,8,1000.6,59,59,199.4,194.4,197.4,8.0,20.0,1,21.0,21.0," <>
+            "model3,74D,AeroTurbine19\n"
+        )
+
+        {:ok, import} = start_supervised({Import, directory: directory})
+
+        with_mock Repair, trigger_run: fn -> :ok end do
+          with_blocked_drive_position_at(~U[2018-01-31 10:03:00Z], fn veh ->
+            vehicle_ref = Process.monitor(veh)
+            unquote(abort).(import)
+            assert_receive {:DOWN, ^vehicle_ref, :process, ^veh, :killed}, 1000
+
+            TestHelper.eventually(
+              fn -> assert %Status{state: :error} = Import.get_status() end,
+              delay: 50,
+              attempts: 100
+            )
+          end)
+        end
+
+        assert %Status{state: :error, message: unquote(reason)} = status = Import.get_status()
+        assert Process.alive?(import)
+        assert [%Run{status: :running}] = Repo.all(Run)
+
+        if unquote(removed?) do
+          # Row 7, 10:03 on 31 January, is the row the FakeApi served last.
+          assert %Status{
+                   rejected_rows: 1,
+                   rejection_examples: [%RejectedRow{row: 7, reason: :unstorable_session}]
+                 } = status
+
+          assert all(Drive) == []
+        else
+          assert %Status{rejected_rows: 0} = status
+          assert [%Drive{end_date: nil}] = all(Drive)
+        end
+      end
+    end
+
+    test "stays open when the database cannot store it closed, and an interrupted run is restored" do
+      %{directory: directory, run: run, drive: drive} = interrupted_unstorable_run!()
+
+      with_mock Repair, trigger_run: fn -> :ok end do
+        {:ok, import} = start_supervised({Import, directory: directory})
+        assert %Status{state: :idle, rejected_rows: 0} = Import.get_status()
+        assert Process.alive?(import)
+      end
+
+      assert %Drive{end_date: nil} = Repo.get!(Drive, drive.id)
+      assert Repo.aggregate(from(p in Position, where: p.drive_id == ^drive.id), :count) == 2
+      assert %Run{status: :running} = Repo.get!(Run, run.id)
+      assert Repo.all(Rejection) == []
+    end
+
+    test "keeps a run active whose files are all imported" do
+      %{directory: directory, run: run, drive: drive} = interrupted_unstorable_run!()
+
+      {:ok, import} = start_supervised({Import, directory: directory})
+      import!("Etc/UTC", {:error, :sessions_left_open})
+
+      assert Process.alive?(import)
+      assert %Drive{end_date: nil} = Repo.get!(Drive, drive.id)
+      assert %Run{status: :running} = Repo.get!(Run, run.id)
+      assert Repo.all(Rejection) == []
+    end
+
+    test "stays completed when the database fails after storing it" do
+      {:ok, import} = start_supervised({Import, directory: "#{@dir}/25_open_charge_at_end"})
+
+      with_mock Log, [:passthrough],
+        complete_charging_process: fn cproc ->
+          {:ok, _cproc} = passthrough([cproc])
+          raise DBConnection.EncodeError, "injected encode error"
+        end do
+        import!("Etc/UTC", :complete)
+      end
+
+      assert Process.alive?(import)
+
+      assert [
+               %ChargingProcess{
+                 start_date: ~U[2018-01-01 10:02:00.000000Z],
+                 end_date: ~U[2018-01-01 10:04:00.000000Z]
+               }
+             ] = all(ChargingProcess)
+    end
+  end
+
+  def abort_import(import), do: send(import, {:import_aborted, :vehicle_changed})
+
+  def fail_api(_import) do
+    true = :api_OpenDrive |> Process.whereis() |> Process.exit(:injected_failure)
+  end
+
+  def fail_unstorable_api(_import) do
+    true = :api_Unstorable |> Process.whereis() |> Process.exit(:injected_failure)
+  end
+
+  # The car parks and drives from 10:00 on 1 January; the file ends while it
+  # drives on 31 January, at row 6. Closed, the drive would last longer than
+  # its duration_min column holds.
+  defp unstorable_drive_rows do
+    "#{@dir}/10_unstorable_session/012018.csv"
+    |> File.stream!()
+    |> Enum.take(6)
+    |> Enum.join()
+  end
+
+  # A run whose only file is imported, interrupted before it completed, that
+  # left a drive open that the database cannot store closed.
+  defp interrupted_unstorable_run! do
+    directory = tmp_import_dir!()
+    path = Path.join(directory, "012018.csv")
+    File.write!(path, unstorable_drive_rows())
+
+    {:ok, car} = create_car("Unstorable")
+    {:ok, fingerprint} = Checkpoint.file_fingerprint(path)
+    {:ok, run} = Checkpoint.start_run(Checkpoint.source_key(directory), "Etc/UTC")
+    :ok = Checkpoint.set_car(run.id, car.id)
+    :ok = Checkpoint.capture_date_limit(run.id, nil)
+    :ok = Checkpoint.complete_file(run.id, {"012018.csv", fingerprint})
+
+    drive = open_drive(car, [~U[2018-01-01 10:00:00Z], {~U[2018-01-31 10:02:00Z], 0.5}])
+
+    %{directory: directory, run: run, drive: drive}
+  end
+
+  defp import!(timezone, final_state) do
+    with_mock Repair, trigger_run: fn -> :ok end do
+      assert :ok = Import.run(timezone)
+
+      TestHelper.eventually(
+        fn -> assert final_state == status_state(Import.get_status()) end,
+        delay: 50,
+        attempts: 100
+      )
+    end
+  end
+
+  defp status_state(%Status{state: :error, message: message}), do: {:error, message}
+  defp status_state(%Status{state: state}), do: state
+
+  defp create_car(name) do
+    Log.create_car(%{name: name, eid: 42, vid: 1_111_111_111, vin: "1YYSA1YYYFF08YYYY"})
+  end
+
+  # Sessions TeslaMate logged itself, open since it went down while the car
+  # drove and charged, after the earliest state it logged: the date_limit of
+  # an import.
+  defp native_sessions(car) do
+    date_limit = ~U[2018-03-01 09:00:00.000000Z]
+    {:ok, _} = Log.start_state(car, :online, date: date_limit)
+
+    drive = open_drive(car, [~U[2018-03-01 09:10:00Z], {~U[2018-03-01 09:20:00Z], 5.0}])
+    cproc = open_charging_process(car, [~U[2018-03-01 10:00:00Z], ~U[2018-03-01 10:30:00Z]])
+
+    %{date_limit: date_limit, drive: drive, charging_process: cproc}
+  end
+
+  defp assert_untouched(%{drive: drive, charging_process: cproc}) do
+    assert Repo.get!(Drive, drive.id) == drive
+    assert Repo.get!(ChargingProcess, cproc.id) == cproc
+    assert Repo.aggregate(from(p in Position, where: p.drive_id == ^drive.id), :count) == 2
+  end
+
+  # A position is a date or a {date, odometer} pair.
+  defp open_drive(car, positions) do
+    {:ok, drive} = Log.start_drive(car)
+
+    for position <- positions do
+      {date, odometer} =
+        case position do
+          {%DateTime{} = date, odometer} -> {date, odometer}
+          %DateTime{} = date -> {date, 0.0}
+        end
+
+      {:ok, _} =
+        Log.insert_position(drive, %{
+          date: date,
+          latitude: 52.0,
+          longitude: 13.0,
+          odometer: odometer,
+          ideal_battery_range_km: 250,
+          rated_battery_range_km: 240
+        })
+    end
+
+    Repo.get!(Drive, drive.id)
+  end
+
+  defp open_charging_process(car, [first | _] = dates) do
+    {:ok, cproc} =
+      Log.start_charging_process(car, %{date: first, latitude: 52.0, longitude: 13.0})
+
+    for {date, i} <- Enum.with_index(dates) do
+      {:ok, _} =
+        Log.insert_charge(cproc, %{
+          date: date,
+          battery_level: 50 + i,
+          charge_energy_added: 0.5 * i,
+          charger_power: 11,
+          ideal_battery_range_km: 250 + i
+        })
+    end
+
+    Repo.get!(ChargingProcess, cproc.id)
+  end
+
+  # The car of 22_open_drive_at_end parks and then drives from 10:02 until
+  # the file ends at 10:05.
+  defp driving_import_dir! do
+    directory = tmp_import_dir!()
+    fixture = File.read!("#{@dir}/22_open_drive_at_end/012018.csv")
+
+    rows = """
+    2018-01-01 10:04:00,1111111111,OpenDrive,1YYSA1YYYFF08YYYY,42,online,51.5030,-0.1230,D,20,8,1000.5,59,59,199.5,194.5,197.5,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19
+    2018-01-01 10:05:00,1111111111,OpenDrive,1YYSA1YYYFF08YYYY,42,online,51.5040,-0.1240,D,20,8,1000.7,59,59,199.3,194.3,197.3,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19
+    """
+
+    File.write!(Path.join(directory, "012018.csv"), fixture <> rows)
+    directory
+  end
+
+  # The drive of driving_import_dir!/0 as the vehicle process left it when
+  # it stopped before storing the position at 10:05.
+  defp assert_driving_import_closed do
+    drive_id =
+      Repo.one!(
+        from p in Position,
+          where: p.date == ^~U[2018-01-01 10:02:00.000000Z],
+          select: p.drive_id
+      )
+
+    assert %Drive{
+             start_date: ~U[2018-01-01 10:02:00.000000Z],
+             end_date: ~U[2018-01-01 10:04:00.000000Z],
+             duration_min: 2,
+             start_km: 1609.504934,
+             end_km: 1610.148672
+           } = Repo.get!(Drive, drive_id)
+  end
+
+  # Runs the import until its vehicle process blocks storing the drive
+  # position at date and hands that process to fun.
+  defp with_blocked_drive_position_at(date, fun) do
+    test = self()
+
+    with_mock Log, [:passthrough],
+      insert_position: fn drive_or_car, attrs ->
+        if drive_position_at?(drive_or_car, attrs, date) do
+          send(test, {:blocked, self()})
+          Process.sleep(:infinity)
+        else
+          passthrough([drive_or_car, attrs])
+        end
+      end do
+      assert :ok = Import.run("Etc/UTC")
+      assert_receive {:blocked, veh}, 5000
+      fun.(veh)
+    end
+  end
+
+  defp drive_position_at?(%Drive{}, %{date: date}, at), do: DateTime.compare(date, at) == :eq
+  defp drive_position_at?(_car, _attrs, _at), do: false
 
   defp ok_fn(name, pid) do
     send(pid, name)

@@ -931,6 +931,17 @@ defmodule TeslaMate.Log do
 
   ## Open sessions
 
+  # The open drives and then the open charging processes of the car that
+  # delete_open_sessions_before/2 takes, each kind in the order of its ids.
+  def list_open_sessions_before(%Car{id: car_id}, date_limit) do
+    drives = open_drives_before(car_id, date_limit) |> order_by(:id) |> Repo.all()
+
+    charging_processes =
+      open_charging_processes_before(car_id, date_limit) |> order_by(:id) |> Repo.all()
+
+    drives ++ charging_processes
+  end
+
   # Deletes the open drives of the car with their positions and the open
   # charging processes with their charges and their position, all or nothing.
   # Takes only sessions whose positions (drive) or charges (charging process)
@@ -941,29 +952,64 @@ defmodule TeslaMate.Log do
   def delete_open_sessions_before(%Car{id: car_id}, date_limit) do
     Repo.transaction(fn ->
       drives =
-        from(d in Drive,
-          as: :drive,
-          where: d.car_id == ^car_id and is_nil(d.end_date),
-          select: d.id,
-          lock: "FOR UPDATE"
-        )
-        |> drives_dated_before(date_limit)
+        open_drives_before(car_id, date_limit)
+        |> select([d], d.id)
+        |> lock("FOR UPDATE")
         |> Repo.all()
         |> Enum.map(&delete_open_drive/1)
 
       charging_processes =
-        from(c in ChargingProcess,
-          as: :charging_process,
-          where: c.car_id == ^car_id and is_nil(c.end_date),
-          select: {c.id, c.position_id},
-          lock: "FOR UPDATE"
-        )
-        |> charging_processes_dated_before(date_limit)
+        open_charging_processes_before(car_id, date_limit)
+        |> select([c], {c.id, c.position_id})
+        |> lock("FOR UPDATE")
         |> Repo.all()
         |> Enum.map(&delete_open_charging_process/1)
 
       drives ++ charging_processes
     end)
+  end
+
+  # Deletes one session as delete_open_sessions_before/2 does, if it is still
+  # open: a closed session is kept. Hands back {kind, id, deleted rows}, or nil
+  # for a kept session.
+  def delete_open_session(%Drive{id: id}) do
+    Repo.transaction(fn ->
+      from(d in Drive, where: d.id == ^id and is_nil(d.end_date), select: d.id)
+      |> lock("FOR UPDATE")
+      |> Repo.one()
+      |> case do
+        nil -> nil
+        id -> delete_open_drive(id)
+      end
+    end)
+  end
+
+  def delete_open_session(%ChargingProcess{id: id}) do
+    Repo.transaction(fn ->
+      from(c in ChargingProcess,
+        where: c.id == ^id and is_nil(c.end_date),
+        select: {c.id, c.position_id}
+      )
+      |> lock("FOR UPDATE")
+      |> Repo.one()
+      |> case do
+        nil -> nil
+        session -> delete_open_charging_process(session)
+      end
+    end)
+  end
+
+  defp open_drives_before(car_id, date_limit) do
+    from(d in Drive, as: :drive, where: d.car_id == ^car_id and is_nil(d.end_date))
+    |> drives_dated_before(date_limit)
+  end
+
+  defp open_charging_processes_before(car_id, date_limit) do
+    from(c in ChargingProcess,
+      as: :charging_process,
+      where: c.car_id == ^car_id and is_nil(c.end_date)
+    )
+    |> charging_processes_dated_before(date_limit)
   end
 
   defp drives_dated_before(query, nil), do: query

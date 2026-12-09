@@ -806,7 +806,7 @@ msgstr "Přerušený import byl zahozen."
 msgid "No complete vehicle data was found in the import files."
 msgstr "V importovaných souborech nebyla nalezena úplná data vozidla."
 
-#: lib/teslamate_web/live/import_live/index.ex:143
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "Nebyly nalezeny žádné soubory k importu."
@@ -816,7 +816,7 @@ msgstr "Nebyly nalezeny žádné soubory k importu."
 msgid "The import can no longer be discarded."
 msgstr "Import už nelze zahodit."
 
-#: lib/teslamate_web/live/import_live/index.ex:149
+#: lib/teslamate_web/live/import_live/index.ex:155
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "Import nelze spustit."
@@ -826,7 +826,7 @@ msgstr "Import nelze spustit."
 msgid "The import files contain data for more than one vehicle."
 msgstr "Importované soubory obsahují data více než jednoho vozidla."
 
-#: lib/teslamate_web/live/import_live/index.ex:146
+#: lib/teslamate_web/live/import_live/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "Import už není nečinný. Obnovte stránku a zkuste to znovu."
@@ -965,3 +965,8 @@ msgid_plural "Skipped %{count} rows. Valid rows continued."
 msgstr[0] "Přeskočen %{count} řádek. Platné řádky se importovaly dál."
 msgstr[1] "Přeskočeny %{count} řádky. Platné řádky se importovaly dál."
 msgstr[2] "Přeskočeno %{count} řádků. Platné řádky se importovaly dál."
+
+#: lib/teslamate_web/live/import_live/index.ex:142
+#, elixir-autogen, elixir-format
+msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
+msgstr ""

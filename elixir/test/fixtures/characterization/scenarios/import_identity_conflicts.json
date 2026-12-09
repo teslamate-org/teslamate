@@ -3,5 +3,5 @@
     "directory": "09_identity_conflicts",
     "timezone": "Etc/UTC"
   },
-  "description": "Import of a drive in which one row carries the car's VIN with another vehicle id, one carries no VIN and another vehicle id, and one carries another VIN with the car's vehicle id. The first two rows are kept, the third is rejected as a vehicle conflict, and the import completes; the drive stays open because the file ends while driving."
+  "description": "Import of a drive in which one row carries the car's VIN with another vehicle id, one carries no VIN and another vehicle id, and one carries another VIN with the car's vehicle id. The first two rows are kept, the third is rejected as a vehicle conflict, and the import completes; the drive the file ends in is closed with the dates of its first and last position."
 }

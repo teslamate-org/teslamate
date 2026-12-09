@@ -74,6 +74,87 @@ defmodule TeslaMate.LogOpenSessionsTest do
     end
   end
 
+  describe "list_open_sessions_before/2" do
+    test "lists the open sessions dated before the limit, drives first" do
+      car = car_fixture()
+      other_car = car_fixture(eid: 43, vid: 43, vin: "yyyyy")
+
+      drive = open_drive(car, [~U[2018-01-01 10:00:00Z], ~U[2018-01-01 10:05:00Z]])
+      cproc = open_charging_process(car, [~U[2018-01-02 10:00:00Z]])
+      later_drive = open_drive(car, [~U[2018-01-03 10:00:00Z]])
+
+      closed = open_drive(car, [~U[2018-01-01 11:00:00Z], ~U[2018-01-01 11:05:00Z]])
+      {:ok, _closed} = Log.update_drive(closed, %{end_date: ~U[2018-01-01 11:05:00Z]})
+
+      _native_drive = open_drive(car, [~U[2018-03-01 10:00:00Z]])
+      _straddling_drive = open_drive(car, [~U[2018-02-28 23:59:00Z], ~U[2018-03-01 00:00:00Z]])
+      {:ok, _empty_drive} = Log.start_drive(car)
+      _native_cproc = open_charging_process(car, [~U[2018-03-02 10:00:00Z]])
+      _other_drive = open_drive(other_car, [~U[2018-01-01 10:00:00Z]])
+
+      assert [%Drive{id: drive_id}, %Drive{id: later_drive_id}, %ChargingProcess{id: cproc_id}] =
+               Log.list_open_sessions_before(car, @date_limit)
+
+      assert {drive_id, later_drive_id, cproc_id} == {drive.id, later_drive.id, cproc.id}
+    end
+
+    test "lists every open session of the car without a limit" do
+      car = car_fixture()
+
+      drive = open_drive(car, [~U[2018-03-01 10:00:00Z]])
+      {:ok, empty_drive} = Log.start_drive(car)
+      cproc = open_charging_process(car, [])
+
+      assert Enum.map(Log.list_open_sessions_before(car, nil), & &1.id) ==
+               [drive.id, empty_drive.id, cproc.id]
+    end
+  end
+
+  describe "delete_open_session/1" do
+    test "deletes an open drive with its positions" do
+      car = car_fixture()
+      drive = open_drive(car, [~U[2018-01-01 10:00:00Z], ~U[2018-01-01 10:05:00Z]])
+      other = open_drive(car, [~U[2018-01-01 11:00:00Z]])
+
+      assert {:ok, {:drive, drive.id, 2}} == Log.delete_open_session(drive)
+
+      assert Repo.get(Drive, drive.id) == nil
+      assert Repo.all(from p in Position, where: p.drive_id == ^drive.id) == []
+      assert Repo.get(Drive, other.id)
+    end
+
+    test "deletes an open charging process with its charges and its position" do
+      car = car_fixture()
+      cproc = open_charging_process(car, [~U[2018-01-02 10:00:00Z], ~U[2018-01-02 10:05:00Z]])
+
+      assert {:ok, {:charging_process, cproc.id, 2}} == Log.delete_open_session(cproc)
+
+      assert Repo.get(ChargingProcess, cproc.id) == nil
+      assert Repo.get(Position, cproc.position_id) == nil
+      assert Repo.all(from c in Charge, where: c.charging_process_id == ^cproc.id) == []
+    end
+
+    test "keeps a session that is closed" do
+      car = car_fixture()
+
+      drive = open_drive(car, [~U[2018-01-01 10:00:00Z], ~U[2018-01-01 10:05:00Z]])
+      {:ok, _closed} = Log.update_drive(drive, %{end_date: ~U[2018-01-01 10:05:00Z]})
+
+      cproc = open_charging_process(car, [~U[2018-01-02 10:00:00Z]])
+
+      {:ok, _closed} =
+        Log.update_charging_process(cproc, %{end_date: ~U[2018-01-02 10:00:00Z]})
+
+      assert {:ok, nil} == Log.delete_open_session(drive)
+      assert {:ok, nil} == Log.delete_open_session(cproc)
+
+      assert Repo.aggregate(from(p in Position, where: p.drive_id == ^drive.id), :count) == 2
+
+      assert Repo.aggregate(from(c in Charge, where: c.charging_process_id == ^cproc.id), :count) ==
+               1
+    end
+  end
+
   defp car_fixture(attrs \\ []) do
     {:ok, car} =
       attrs
