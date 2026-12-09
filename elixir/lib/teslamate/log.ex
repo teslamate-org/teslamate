@@ -929,6 +929,99 @@ defmodule TeslaMate.Log do
     end
   end
 
+  ## Open sessions
+
+  # Deletes the open drives of the car with their positions and the open
+  # charging processes with their charges and their position, all or nothing.
+  # Takes only sessions whose positions (drive) or charges (charging process)
+  # all lie before date_limit; a nil date_limit takes every open session of
+  # the car. An open session's start_date is the wall-clock time it was
+  # created, so only its positions or charges date it: one without any is kept
+  # unless date_limit is nil. Hands back {kind, id, deleted rows} per session.
+  def delete_open_sessions_before(%Car{id: car_id}, date_limit) do
+    Repo.transaction(fn ->
+      drives =
+        from(d in Drive,
+          as: :drive,
+          where: d.car_id == ^car_id and is_nil(d.end_date),
+          select: d.id,
+          lock: "FOR UPDATE"
+        )
+        |> drives_dated_before(date_limit)
+        |> Repo.all()
+        |> Enum.map(&delete_open_drive/1)
+
+      charging_processes =
+        from(c in ChargingProcess,
+          as: :charging_process,
+          where: c.car_id == ^car_id and is_nil(c.end_date),
+          select: {c.id, c.position_id},
+          lock: "FOR UPDATE"
+        )
+        |> charging_processes_dated_before(date_limit)
+        |> Repo.all()
+        |> Enum.map(&delete_open_charging_process/1)
+
+      drives ++ charging_processes
+    end)
+  end
+
+  defp drives_dated_before(query, nil), do: query
+
+  defp drives_dated_before(query, %DateTime{} = date_limit) do
+    from d in query,
+      where:
+        exists(
+          from p in Position,
+            where: p.drive_id == parent_as(:drive).id and p.date < ^date_limit,
+            select: 1
+        ),
+      where:
+        not exists(
+          from p in Position,
+            where: p.drive_id == parent_as(:drive).id and p.date >= ^date_limit,
+            select: 1
+        )
+  end
+
+  defp charging_processes_dated_before(query, nil), do: query
+
+  defp charging_processes_dated_before(query, %DateTime{} = date_limit) do
+    from c in query,
+      where:
+        exists(
+          from ch in Charge,
+            where:
+              ch.charging_process_id == parent_as(:charging_process).id and
+                ch.date < ^date_limit,
+            select: 1
+        ),
+      where:
+        not exists(
+          from ch in Charge,
+            where:
+              ch.charging_process_id == parent_as(:charging_process).id and
+                ch.date >= ^date_limit,
+            select: 1
+        )
+  end
+
+  # The positions' drive_id would only be set to NULL on delete; the terrain
+  # elevation queue entry goes with the drive.
+  defp delete_open_drive(id) do
+    {positions, _} = Repo.delete_all(from p in Position, where: p.drive_id == ^id)
+    {1, _} = Repo.delete_all(from d in Drive, where: d.id == ^id)
+    {:drive, id, positions}
+  end
+
+  # The position is deleted after the charging process, which references it.
+  defp delete_open_charging_process({id, position_id}) do
+    {charges, _} = Repo.delete_all(from c in Charge, where: c.charging_process_id == ^id)
+    {1, _} = Repo.delete_all(from c in ChargingProcess, where: c.id == ^id)
+    {1, _} = Repo.delete_all(from p in Position, where: p.id == ^position_id)
+    {:charging_process, id, charges}
+  end
+
   ## Update
 
   def start_update(%Car{id: id}, opts \\ []) do

@@ -3,5 +3,5 @@
     "directory": "16_invalid_utf8_in_display_name",
     "timezone": "Etc/UTC"
   },
-  "description": "Pins #6052: a display name that is not valid UTF-8 crashes the import instead of rejecting the rows; the golden changes when that is fixed. Import of a car whose display name is not valid UTF-8 in every row: the import crashes and is restarted, and the restarted import is idle. No car is created."
+  "description": "Import of a car whose display name is not valid UTF-8 in every row: every row is rejected as invalid fields, no car is created, and the import ends in the error vehicle_data_incomplete."
 }

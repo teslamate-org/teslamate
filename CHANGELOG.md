@@ -20,6 +20,8 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(mqtt): let Home Assistant name the discovered entities (#6000 - @nebhale)
 - fix(nix): install Grafana's PostgreSQL data source plugin declaratively, as Grafana no longer bundles it since 13.2 and every dashboard failed with "Datasource TeslaMate was not found" on NixOS 26.11 (#6044 - @JakobLichterfeld)
 - fix(import): keep the first data point of an import and after every wake-up, so imported drives and states no longer start late (#6060 - @JakobLichterfeld)
+- fix(import): skip and list a row, drive or charge with a value TeslaMate cannot save instead of stopping the import (#6062 - @JakobLichterfeld)
+- fix(import): no longer skip rows whose text looks like a number, such as a trim badging of 85 (#6062 - @JakobLichterfeld)
 
 #### Build, CI, internal
 

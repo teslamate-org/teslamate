@@ -14,7 +14,7 @@ defmodule TeslaMate.Import.FakeApiTest do
       end)
 
     vehicle = %Vehicle{drive_state: %Drive{timestamp: 1}}
-    stream = Stream.map(rejections ++ [{:vehicle, vehicle}], & &1)
+    stream = Stream.map(rejections ++ [{:vehicle, vehicle, :row_1001}], & &1)
 
     start_supervised!(
       {FakeApi,
@@ -52,7 +52,8 @@ defmodule TeslaMate.Import.FakeApiTest do
           send(parent, {:tail_waiting, self()})
 
           receive do
-            :release_tail -> [{:vehicle, first_vehicle}, {:vehicle, second_vehicle}]
+            :release_tail ->
+              [{:vehicle, first_vehicle, :row_501}, {:vehicle, second_vehicle, :row_502}]
           end
         end,
         fn
@@ -94,6 +95,62 @@ defmodule TeslaMate.Import.FakeApiTest do
     assert {:ok, ^second_vehicle} = Task.await(second_caller, 1000)
   end
 
+  test "reports the source row of the vehicle event it served last" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    first_vehicle = %Vehicle{drive_state: %Drive{timestamp: 1}}
+    second_vehicle = %Vehicle{drive_state: %Drive{timestamp: 2}}
+
+    stream =
+      Stream.map(
+        [
+          {:vehicle, first_vehicle, :row_2},
+          {:reject, RejectedRow.new("012018.csv", 3, :parse_error)},
+          {:vehicle, second_vehicle, :row_4}
+        ],
+        & &1
+      )
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [{"012018.csv", stream}],
+       date_limit: ~U[2100-01-01 00:00:00Z],
+       pid: self()}
+    )
+
+    assert FakeApi.last_served_row(name) == nil
+    assert {:ok, ^first_vehicle} = FakeApi.get_vehicle(name, 1)
+    assert FakeApi.last_served_row(name) == :row_2
+    assert {:ok, ^second_vehicle} = FakeApi.get_vehicle_with_state(name, 1)
+    assert_receive {:rejected_row, %RejectedRow{row: 3}}
+    assert FakeApi.last_served_row(name) == :row_4
+
+    assert {:error, :import_complete} = FakeApi.get_vehicle(name, 1)
+    assert FakeApi.last_served_row(name) == :row_4
+  end
+
+  test "the data fetch that reads the checked row again reports that row as served last" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    checked = %Vehicle{state: "online", drive_state: %Drive{timestamp: 1}}
+    next = %Vehicle{state: "online", drive_state: %Drive{timestamp: 2}}
+    rows = [{:vehicle, checked, :row_2}, {:vehicle, next, :row_3}]
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [{"012018.csv", Stream.map(rows, & &1)}],
+       date_limit: ~U[2100-01-01 00:00:00Z],
+       pid: self()}
+    )
+
+    assert {:ok, ^checked} = FakeApi.get_vehicle(name, 1)
+    assert FakeApi.last_served_row(name) == :row_2
+    assert {:ok, ^checked} = FakeApi.get_vehicle_with_state(name, 1)
+    assert FakeApi.last_served_row(name) == :row_2
+    assert {:ok, ^next} = FakeApi.get_vehicle_with_state(name, 1)
+    assert FakeApi.last_served_row(name) == :row_3
+  end
+
   test "marks the final file complete only after the next fetch boundary" do
     name = :"fake_api_#{System.unique_integer([:positive])}"
     file_id = {"TeslaFi12018.csv", "fingerprint"}
@@ -102,7 +159,7 @@ defmodule TeslaMate.Import.FakeApiTest do
     start_supervised!(
       {FakeApi,
        name: name,
-       event_streams: [{file_id, Stream.map([{:vehicle, vehicle}], & &1)}],
+       event_streams: [{file_id, Stream.map([{:vehicle, vehicle, :row_2}], & &1)}],
        date_limit: ~U[2100-01-01 00:00:00Z],
        pid: self()}
     )
@@ -154,7 +211,7 @@ defmodule TeslaMate.Import.FakeApiTest do
       {FakeApi,
        name: name,
        event_streams: [
-         {"012018.csv", Stream.map([{:vehicle, checked}, {:vehicle, next}], & &1)}
+         {"012018.csv", Stream.map([{:vehicle, checked, :row_2}, {:vehicle, next, :row_3}], & &1)}
        ],
        date_limit: ~U[2100-01-01 00:00:00Z],
        pid: self()}
@@ -170,7 +227,7 @@ defmodule TeslaMate.Import.FakeApiTest do
     asleep = %Vehicle{state: "asleep", drive_state: %Drive{timestamp: 1}}
     woken = %Vehicle{state: "online", drive_state: %Drive{timestamp: 2}}
     next = %Vehicle{state: "online", drive_state: %Drive{timestamp: 3}}
-    rows = [{:vehicle, asleep}, {:vehicle, woken}, {:vehicle, next}]
+    rows = [{:vehicle, asleep, :row_2}, {:vehicle, woken, :row_3}, {:vehicle, next, :row_4}]
 
     start_supervised!(
       {FakeApi,
@@ -190,7 +247,7 @@ defmodule TeslaMate.Import.FakeApiTest do
     name = :"fake_api_#{System.unique_integer([:positive])}"
     superseded = %Vehicle{state: "online", drive_state: %Drive{timestamp: 1}}
     checked = %Vehicle{state: "online", drive_state: %Drive{timestamp: 2}}
-    rows = [{:vehicle, superseded}, {:vehicle, checked}]
+    rows = [{:vehicle, superseded, :row_2}, {:vehicle, checked, :row_3}]
 
     start_supervised!(
       {FakeApi,

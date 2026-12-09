@@ -84,8 +84,8 @@
     <div class="message-body">
       <p class="has-text-weight-semibold">
         {ngettext(
-          "Skipped %{count} malformed row. Valid rows continued.",
-          "Skipped %{count} malformed rows. Valid rows continued.",
+          "Skipped %{count} row. Valid rows continued.",
+          "Skipped %{count} rows. Valid rows continued.",
           @status.rejected_rows,
           count: @status.rejected_rows
         )}
@@ -113,7 +113,7 @@
       </ul>
       <%= if @status.rejection_examples_truncated do %>
         <p class="mt-2">
-          {gettext("Showing the first %{count} malformed rows.",
+          {gettext("Showing the first %{count} skipped rows.",
             count: @status.rejection_example_limit
           )}
         </p>

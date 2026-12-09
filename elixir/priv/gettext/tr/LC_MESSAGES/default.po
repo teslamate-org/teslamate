@@ -734,17 +734,10 @@ msgstr "Haritayı küçült"
 msgid "invalid values for %{fields}"
 msgstr "%{fields} için geçersiz değerler"
 
-#: lib/teslamate_web/live/import_live/index.ex:126
+#: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
 msgstr "satır ayrıştırılamadı"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:86
-#, elixir-autogen, elixir-format
-msgid "Skipped %{count} malformed row. Valid rows continued."
-msgid_plural "Skipped %{count} malformed rows. Valid rows continued."
-msgstr[0] "Hatalı biçimli %{count} satır atlandı. Geçerli satırlar işlenmeye devam etti."
-msgstr[1] "Hatalı biçimli %{count} satır atlandı. Geçerli satırlar işlenmeye devam etti."
 
 #: lib/teslamate_web/live/import_live/index.html.heex:94
 #, elixir-autogen, elixir-format
@@ -806,37 +799,32 @@ msgstr "Yarıda kalan bu içe aktarmadan vazgeçilsin mi? Tamamlanan dosyaların
 msgid "Interrupted import discarded."
 msgstr "Yarıda kalan içe aktarmadan vazgeçildi."
 
-#: lib/teslamate_web/live/import_live/index.ex:130
+#: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
 msgstr "İçe aktarma dosyalarında eksiksiz araç verisi bulunamadı."
 
-#: lib/teslamate_web/live/import_live/index.ex:139
+#: lib/teslamate_web/live/import_live/index.ex:143
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "İçe aktarılacak dosya bulunamadı."
-
-#: lib/teslamate_web/live/import_live/index.html.heex:116
-#, elixir-autogen, elixir-format
-msgid "Showing the first %{count} malformed rows."
-msgstr "Hatalı biçimli ilk %{count} satır gösteriliyor."
 
 #: lib/teslamate_web/live/import_live/index.ex:81
 #, elixir-autogen, elixir-format
 msgid "The import can no longer be discarded."
 msgstr "Bu içe aktarmadan artık vazgeçilemez."
 
-#: lib/teslamate_web/live/import_live/index.ex:145
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "İçe aktarma başlatılamadı."
 
-#: lib/teslamate_web/live/import_live/index.ex:134
+#: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
 msgstr "İçe aktarma dosyaları birden fazla araca ait veri içeriyor."
 
-#: lib/teslamate_web/live/import_live/index.ex:142
+#: lib/teslamate_web/live/import_live/index.ex:146
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "İçe aktarma artık bekleme durumunda değil. Sayfayı yenileyip tekrar deneyin."
@@ -957,3 +945,20 @@ msgstr "Token yenilenemedi: %{reason}"
 #, elixir-autogen, elixir-format
 msgid "Sign in failed, see the logs for details"
 msgstr "Oturum açılamadı, ayrıntılar için loglara bakın"
+
+#: lib/teslamate_web/live/import_live/index.ex:126
+#, elixir-autogen, elixir-format
+msgid "drive or charging session could not be stored and was removed"
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Showing the first %{count} skipped rows."
+msgstr "Atlanan ilk %{count} satır gösteriliyor."
+
+#: lib/teslamate_web/live/import_live/index.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Skipped %{count} row. Valid rows continued."
+msgid_plural "Skipped %{count} rows. Valid rows continued."
+msgstr[0] "%{count} satır atlandı. Geçerli satırlar işlenmeye devam etti."
+msgstr[1] "%{count} satır atlandı. Geçerli satırlar işlenmeye devam etti."

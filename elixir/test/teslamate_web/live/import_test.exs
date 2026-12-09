@@ -108,7 +108,7 @@ defmodule TeslaMateWeb.ImportLiveTest do
       fn ->
         html = render(view)
 
-        assert html =~ "Skipped 1 malformed row. Valid rows continued."
+        assert html =~ "Skipped 1 row. Valid rows continued."
         assert html =~ "stored without source values"
         assert html =~ "survives an interrupted import"
         assert html =~ "TeslaFi12018.csv, row 3"
@@ -137,6 +137,28 @@ defmodule TeslaMateWeb.ImportLiveTest do
 
         assert html =~ "TeslaFi12018.csv, row 4: row belongs to a different vehicle"
         refute html =~ "invalid values for vin"
+      end,
+      delay: 50,
+      attempts: 100
+    )
+  end
+
+  @tag :capture_log
+  test "shows a dedicated reason for a session that cannot be stored", %{conn: conn} do
+    {:ok, _} =
+      start_supervised({Import, directory: "./test/fixtures/import/10_unstorable_session"})
+
+    {:ok, _} = start_supervised(Repair)
+
+    assert {:ok, view, _html} = live(conn, "/import")
+    render_submit(view, :import, %{settings: %{timezone: "Etc/UTC"}})
+
+    TestHelper.eventually(
+      fn ->
+        html = render(view)
+
+        assert html =~
+                 "012018.csv, row 7: drive or charging session could not be stored and was removed"
       end,
       delay: 50,
       attempts: 100

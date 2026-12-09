@@ -1,49 +1,97 @@
 {
   "database": {
     "addresses": [],
-    "car_settings": [
-      {
-        "enabled": true,
-        "free_supercharging": false,
-        "id": "car_setting_1",
-        "lfp_battery": false,
-        "req_not_unlocked": false,
-        "suspend_after_idle_min": 15,
-        "suspend_min": 12,
-        "use_streaming_api": true
-      }
-    ],
-    "cars": [
-      {
-        "display_priority": 1,
-        "efficiency": null,
-        "eid": "<volatile>",
-        "exterior_color": null,
-        "id": "$car",
-        "inserted_at": "<volatile>",
-        "marketing_name": null,
-        "model": null,
-        "name": "NulWheel",
-        "settings_id": "car_setting_1",
-        "spoiler_type": null,
-        "trim_badging": null,
-        "updated_at": "<volatile>",
-        "vid": 1111111111,
-        "vin": "1YYSA1YYYFF08YYYY",
-        "wheel_type": null
-      }
-    ],
+    "car_settings": [],
+    "cars": [],
     "charges": [],
     "charging_processes": [],
     "drives": [],
     "geofences": [],
     "import_file_checkpoints": [],
-    "import_rejections": [],
+    "import_rejections": [
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 2,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_2",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 3,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_3",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 4,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_4",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 5,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_5",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 6,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_6",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 7,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_7",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 8,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
     "import_runs": [
       {
-        "car_id": "$car",
+        "car_id": null,
         "date_limit": null,
-        "date_limit_captured": true,
+        "date_limit_captured": false,
         "id": "import_run_1",
         "inserted_at": "<volatile>",
         "source_key": "$source_key",
@@ -67,14 +115,60 @@
           "file": "012018.csv"
         }
       ],
-      "message": {
-        "exception": "Postgrex.Error",
-        "message": "ERROR 22021 (character_not_in_repertoire) invalid byte sequence for encoding \"UTF8\": 0x00",
-        "stacktrace": "<omitted>"
-      },
-      "rejected_rows": 0,
+      "message": "vehicle_data_incomplete",
+      "rejected_rows": 7,
       "rejection_example_limit": 100,
-      "rejection_examples": [],
+      "rejection_examples": [
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 2
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 3
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 4
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 5
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 6
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 7
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 8
+        }
+      ],
       "rejection_examples_truncated": false,
       "resume_timezone": "Etc/UTC",
       "state": "error"
