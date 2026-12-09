@@ -119,6 +119,21 @@
         programs.shfmt.indent_size = 0; # 0 means tabs
         settings.formatter.shfmt.priority = 1;
 
+        # Lints the GitHub Actions workflows.
+        programs.actionlint.enable = true;
+        settings.formatter.actionlint.options = [
+          # `uses: $/...` is unknown to actionlint; remove once supported:
+          # https://github.com/rhysd/actionlint/issues/711
+          # https://github.com/rhysd/actionlint/issues/760
+          "-ignore"
+          ''"\$/\.github/''
+          # `concurrency.queue` is unknown to actionlint; remove once supported:
+          # https://github.com/rhysd/actionlint/issues/657
+          # https://github.com/rhysd/actionlint/pull/654
+          "-ignore"
+          ''unexpected key "queue" for "concurrency" section''
+        ];
+
         programs.prettier.enable = true;
 
         programs.nixfmt.enable = true;
