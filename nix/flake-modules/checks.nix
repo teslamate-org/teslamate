@@ -141,6 +141,17 @@
           ];
         }).config.result;
 
+      # Spell-checks the source with typos. Runs from the root of the flake
+      # source, like `typos` on a checkout, so typos picks up .typos.toml there
+      # and reports paths relative to the repository root. The flake source
+      # holds only tracked files, so nothing gitignored is checked. typos exits
+      # non-zero on any finding, which fails the build.
+      spellCheck = pkgs.runCommand "spell-check" { nativeBuildInputs = [ pkgs.typos ]; } ''
+        cd ${self}
+        typos
+        touch $out
+      '';
+
       # Every file must declare copyright and license: REUSE.toml covers the
       # repository, LICENSES/ holds the license texts. The flake source holds
       # only tracked files, so nothing gitignored is checked.
@@ -164,10 +175,12 @@
     {
       # Also a package, so CI can build it as `.#check-reuse` for the current
       # system instead of hardcoding one, like `.#check-treefmt-toml`.
+      packages.check-typos = spellCheck;
       packages.check-reuse = reuseCompliance;
       packages.check-github-actions-security = githubActionsSecurity;
 
       checks = {
+        typos = spellCheck;
         reuse = reuseCompliance;
         github-actions-security = githubActionsSecurity;
         teslamate-rust = config.teslamate-rust;

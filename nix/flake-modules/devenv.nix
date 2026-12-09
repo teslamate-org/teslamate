@@ -57,6 +57,7 @@
             mosquitto_sub
             config.treefmt.build.wrapper
             pkgs.osv-scanner
+            pkgs.typos # `typos`, same version as the `.#check-typos` CI check
             pkgs.reuse # `reuse lint`, same version as the `.#check-reuse` CI check
             pkgs.zizmor # `zizmor --offline .`, same version as the `.#check-github-actions-security` CI check
             pkgs.cargo
