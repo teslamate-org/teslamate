@@ -26,7 +26,9 @@ defmodule LogMock do
 
   def get_current_state(name, car), do: GenServer.call(name, {:get_current_state, car})
 
-  def start_drive(name, car), do: GenServer.call(name, {:start_drive, car})
+  def start_drive(name, car, %DateTime{} = start_date),
+    do: GenServer.call(name, {:start_drive, car, start_date})
+
   def close_drive(name, drive), do: GenServer.call(name, {:close_drive, drive})
   def update_drive(name, drive, attrs), do: GenServer.call(name, {:update_drive, drive, attrs})
 
@@ -45,8 +47,8 @@ defmodule LogMock do
     GenServer.call(name, {:insert_missed_update, car, vsn, opts})
   end
 
-  def start_charging_process(name, car, position_attrs, opts \\ []) do
-    GenServer.call(name, {:start_charging_process, car, position_attrs, opts})
+  def start_charging_process(name, car, position_attrs, %DateTime{} = start_date, opts \\ []) do
+    GenServer.call(name, {:start_charging_process, car, position_attrs, start_date, opts})
   end
 
   def complete_charging_process(name, cproc) do
@@ -132,14 +134,20 @@ defmodule LogMock do
     {:reply, {:ok, %Log.Charge{id: 222}}, state}
   end
 
-  def handle_call({:start_charging_process, _, _, _} = action, _from, %State{pid: pid} = state) do
+  # Mirrors the production contract (Log.start_charging_process/4): the
+  # charging process is dated with the given start date.
+  def handle_call(
+        {:start_charging_process, _car, _position, start_date, _opts} = action,
+        _from,
+        %State{pid: pid} = state
+      ) do
     send(pid, action)
 
     {:reply,
      {:ok,
       %ChargingProcess{
         id: 99,
-        start_date: DateTime.utc_now(),
+        start_date: start_date,
         address: nil,
         geofence: nil
       }}, state}
@@ -155,9 +163,12 @@ defmodule LogMock do
     {:reply, {:ok, new_cproc}, state}
   end
 
-  def handle_call({:start_drive, _car} = action, _from, %State{pid: pid} = state) do
+  # Mirrors the production contract (Log.start_drive/2): the drive is dated
+  # with the given start date.
+  def handle_call({:start_drive, _car, start_date} = action, _from, %State{pid: pid} = state) do
     send(pid, action)
-    {:reply, {:ok, %Drive{id: 111}}, %State{state | drive_positions: []}}
+    drive = %Drive{id: 111, start_date: start_date}
+    {:reply, {:ok, drive}, %State{state | drive_positions: []}}
   end
 
   # Mirrors the production contract (Log.close_drive/1): a drive with fewer

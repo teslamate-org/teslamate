@@ -7,6 +7,9 @@ defmodule TeslaMate.LogDriveTest do
 
   @valid_attrs %{date: DateTime.utc_now(), latitude: 0.0, longitude: 0.0}
 
+  # The date of the first position of the drives below.
+  @start_date ~U[2019-04-06 10:19:02Z]
+
   def car_fixture(attrs \\ %{}) do
     {:ok, car} =
       attrs
@@ -16,10 +19,20 @@ defmodule TeslaMate.LogDriveTest do
     car
   end
 
-  test "start_drive/1 returns the drive" do
+  test "start_drive/2 returns the drive" do
     %Car{id: id} = car = car_fixture()
 
-    assert {:ok, %Drive{car_id: ^id}} = Log.start_drive(car)
+    assert {:ok, %Drive{car_id: ^id}} = Log.start_drive(car, @start_date)
+  end
+
+  test "start_drive/2 dates the open drive with its first position, not with the time it is created" do
+    car = car_fixture()
+
+    assert {:ok, %Drive{id: id} = drive} = Log.start_drive(car, @start_date)
+    assert {:ok, _} = Log.insert_position(drive, poll_attrs(0, nil))
+
+    assert %Drive{start_date: start_date, end_date: nil} = Repo.get!(Drive, id)
+    assert DateTime.compare(start_date, poll_attrs(0, nil).date) == :eq
   end
 
   describe "insert_position/1" do
@@ -128,7 +141,7 @@ defmodule TeslaMate.LogDriveTest do
         }
       ]
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       for p <- positions do
         assert {:ok, _} = Log.insert_position(drive, p)
@@ -155,7 +168,7 @@ defmodule TeslaMate.LogDriveTest do
     test "queues the drive for the terrain elevation its positions lack" do
       car = car_fixture()
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
       assert {:ok, _} = Log.insert_position(drive, poll_attrs(0, nil))
       assert {:ok, _} = Log.insert_position(drive, poll_attrs(1, 100))
 
@@ -166,11 +179,11 @@ defmodule TeslaMate.LogDriveTest do
     test "does not queue a drive whose positions lack no terrain elevation they take" do
       car = car_fixture()
 
-      assert {:ok, polled} = Log.start_drive(car)
+      assert {:ok, polled} = Log.start_drive(car, @start_date)
       _positions = insert_positions(polled, [poll_attrs(0, 100), poll_attrs(1, 150)])
 
       # A single poll between stream positions takes none.
-      assert {:ok, streamed} = Log.start_drive(car)
+      assert {:ok, streamed} = Log.start_drive(car, @start_date)
 
       _positions =
         insert_positions(streamed, [
@@ -212,7 +225,7 @@ defmodule TeslaMate.LogDriveTest do
         }
       ]
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       ids =
         for p <- positions do
@@ -235,7 +248,7 @@ defmodule TeslaMate.LogDriveTest do
     test "deletes a drive and if it has no positions" do
       car = car_fixture()
 
-      assert {:ok, %Drive{} = drive} = Log.start_drive(car)
+      assert {:ok, %Drive{} = drive} = Log.start_drive(car, @start_date)
       assert {:ok, %Drive{id: id, distance: +0.0, duration_min: 0}} = Log.close_drive(drive)
       assert nil == Repo.get(Drive, id)
     end
@@ -247,7 +260,7 @@ defmodule TeslaMate.LogDriveTest do
         %{date: "2019-04-06 10:00:00", latitude: +0.0, longitude: +0.0, odometer: 100}
       ]
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, ~U[2019-04-06 10:00:00Z])
 
       for p <- positions do
         assert {:ok, _} = Log.insert_position(drive, p)
@@ -277,7 +290,7 @@ defmodule TeslaMate.LogDriveTest do
         }
       ]
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, ~U[2019-04-06 10:00:00Z])
 
       for p <- positions do
         assert {:ok, _} = Log.insert_position(drive, p)
@@ -292,7 +305,7 @@ defmodule TeslaMate.LogDriveTest do
     test "sets the addresses" do
       car = car_fixture()
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       positions = [
         %{
@@ -380,7 +393,7 @@ defmodule TeslaMate.LogDriveTest do
       assert %GeoFence{id: end_id} =
                geofence_fixture(%{latitude: 49.11161, longitude: 11.222, radius: 200})
 
-      {:ok, drive} = Log.start_drive(car)
+      {:ok, drive} = Log.start_drive(car, @start_date)
 
       for p <- positions,
           do: {:ok, _} = Log.insert_position(drive, p)
@@ -430,7 +443,7 @@ defmodule TeslaMate.LogDriveTest do
         }
       ]
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       for p <- positions do
         assert {:ok, _} = Log.insert_position(drive, p)
@@ -464,7 +477,7 @@ defmodule TeslaMate.LogDriveTest do
         }
       ]
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       for p <- positions do
         assert {:ok, _} = Log.insert_position(drive, p)
@@ -508,7 +521,7 @@ defmodule TeslaMate.LogDriveTest do
   # A drive whose stream sends a position late: in the order stored, p2 and p3
   # lie in a stream gap, by date only p3 does.
   defp drive_with_late_stream_position(car, [p2_elevation, p3_elevation]) do
-    assert {:ok, drive} = Log.start_drive(car)
+    assert {:ok, drive} = Log.start_drive(car, @start_date)
 
     positions =
       insert_positions(drive, [
@@ -541,7 +554,7 @@ defmodule TeslaMate.LogDriveTest do
 
       # Streaming is switched on and off again during the drive: the polls
       # before and after the stream position got the terrain elevation.
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       [p0, _p1, _s0, _p2, p3] =
         insert_positions(drive, [
@@ -561,7 +574,7 @@ defmodule TeslaMate.LogDriveTest do
     test "keeps the elevations of the polls of a drive without stream positions" do
       car = car_fixture()
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
       _positions = insert_positions(drive, [poll_attrs(0, 100), poll_attrs(1, 150)])
 
       assert {:ok, %Drive{ascent: 50, descent: 0}} = Log.close_drive(drive)
@@ -570,7 +583,7 @@ defmodule TeslaMate.LogDriveTest do
 
   describe "add_terrain_elevation/4" do
     defp closed_drive_with_elevations(car, elevations) do
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
 
       positions =
         insert_positions(
@@ -634,7 +647,7 @@ defmodule TeslaMate.LogDriveTest do
     test "stores the elevations of an open drive and leaves its ascent and descent to closing" do
       car = car_fixture()
 
-      assert {:ok, drive} = Log.start_drive(car)
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
       [p0, p1] = insert_positions(drive, [poll_attrs(0, nil), poll_attrs(1, nil)])
 
       assert :ok = Log.add_terrain_elevation(drive.id, %{p0.id => 100, p1.id => 150}, :complete)

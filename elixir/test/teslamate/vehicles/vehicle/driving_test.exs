@@ -30,8 +30,9 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     assert s0 == start_date
     assert s1 == start_date
 
-    assert_receive {:start_drive, ^car}
-    assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 97}}
+    # The drive is dated with its first position, the D payload.
+    assert_receive {:start_drive, ^car, ^start_date}
+    assert_receive {:insert_position, drive, %{date: ^start_date, longitude: 0.1, speed: 97}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving, since: ^s1}}}
 
     assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
@@ -84,8 +85,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-    assert_receive {:start_drive, ^car}
-    assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 80}}
+    assert_receive {:start_drive, ^car, drive_start}
+    assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 80}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
     assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 89}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
@@ -123,8 +124,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-    assert_receive {:start_drive, ^car}
-    assert_receive {:insert_position, _drive, %{longitude: 0.1, speed: 8}}
+    assert_receive {:start_drive, ^car, drive_start}
+    assert_receive {:insert_position, _drive, %{date: ^drive_start, longitude: 0.1, speed: 8}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
     assert_receive {:insert_position, _drive, %{longitude: 0.1, speed: 80}}
 
@@ -148,8 +149,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-    assert_receive {:start_drive, ^car}
-    assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 0}}
+    assert_receive {:start_drive, ^car, drive_start}
+    assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 0}}
     assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 0}}
     assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 0}}
 
@@ -196,8 +197,11 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-    assert_receive {:start_drive, ^car}
-    assert_receive {:insert_position, %Drive{id: 111} = drive, %{longitude: 0.1, speed: 8}}
+    assert_receive {:start_drive, ^car, drive_start}
+
+    assert_receive {:insert_position, %Drive{id: 111} = drive,
+                    %{date: ^drive_start, longitude: 0.1, speed: 8}}
+
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
     assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 24}}
     assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 0}}
@@ -339,8 +343,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       refute_receive _, 50
@@ -365,7 +369,7 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:find_address, %{latitude: 0.1, longitude: 0.1}, checked_out?: false}
 
       assert_receive {:start_charging_process, ^car, %{latitude: 0.1, longitude: 0.1},
-                      [address_id: 1]}
+                      ^start_date, [address_id: 1]}
 
       assert_receive {:insert_charge, charging_id,
                       %{date: ^start_date, charge_energy_added: 0, charger_power: 0}}
@@ -380,8 +384,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:insert_position, ^car, %{}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.2, speed: 32}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.2, speed: 32}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.3}}
       assert_receive {:close_drive, ^drive}
@@ -415,8 +419,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       # Timeout
@@ -450,8 +454,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       # Drive is closed after timeout
@@ -482,8 +486,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       # Timeout
@@ -530,8 +534,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       assert_receive :continue?
@@ -550,8 +554,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:insert_position, ^car, %{}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, _drive, %{longitude: 0.2, speed: 32}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, _drive, %{date: ^drive_start, longitude: 0.2, speed: 32}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
       assert_receive {:insert_position, drive, %{longitude: 0.3}}
       assert_receive {:close_drive, ^drive}
@@ -598,8 +602,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       refute_receive _, 50
@@ -652,8 +656,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       # Vehicle goes offline: the stream is disconnected
@@ -711,8 +715,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 48}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 48}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 48}}
 
       # Vehicle becomes unavailable: the stream is disconnected
@@ -766,8 +770,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
                       {:broadcast, _, _,
                        %Summary{state: :online, geofence: %GeoFence{name: "South Pole"}}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 45}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 45}}
 
       assert_receive {:pubsub,
                       {:broadcast, _, _,

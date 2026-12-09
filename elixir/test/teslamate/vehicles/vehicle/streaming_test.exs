@@ -56,7 +56,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
     assert_receive :continue?
     stream(name, %{shift_state: "D", est_lat: 0.1, est_lng: 0.1, elevation: 7, time: now})
-    assert_receive {:start_drive, ^car}
+    assert_receive {:start_drive, ^car, ^now}
     assert_receive {:insert_position, %Drive{} = drive, %{date: ^now, elevation: 7}}
     send(:"api_#{name}", :continue)
 
@@ -118,8 +118,8 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       stream(name, %{shift_state: "D", speed: 10, power: 5, elevation: 1, time: now})
 
       # No transient summary: broadcast once the drive has started
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, position}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start} = position}
 
       assert_receive {:pubsub,
                       {:broadcast, _, _,
@@ -228,8 +228,8 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
                        %Summary{state: :online, geofence: %GeoFence{name: "South Pole"}}}}
 
       stream(name, %{shift_state: "D", est_lat: 90, est_lng: 45, time: now})
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{latitude: 90, longitude: 45}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, latitude: 90, longitude: 45}}
 
       assert_receive {:pubsub,
                       {:broadcast, _, _,
@@ -279,7 +279,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       :ok = start_vehicle(name, events)
 
-      assert_receive {:start_drive, _car}
+      assert_receive {:start_drive, _car, %DateTime{}}
       assert_receive {:vehicle_data, rejected_at, {:error, :too_many_request, ^retry_after}}
       deadline = rejected_at + retry_after
 
@@ -338,7 +338,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
 
       stream(name, %{shift_state: "D", time: d1})
-      assert_receive {:start_drive, ^car}
+      assert_receive {:start_drive, ^car, ^d1}
       assert_receive {:insert_position, drive, %{date: ^d1}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving, elevation: 10}}}
 
@@ -588,7 +588,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       assert_receive {:start_state, car, :online, date: _}
       assert_receive {:insert_position, ^car, %{}}
 
-      assert_receive {:start_drive, ^car}
+      assert_receive {:start_drive, ^car, ^d1}
       assert_receive {:insert_position, %Drive{} = drive, %{date: ^d1, elevation: nil}}
       assert_receive {:insert_position, ^drive, %{date: ^d2, elevation: nil}}
       assert_receive {:insert_position, ^drive, %{date: ^d3, elevation: 42}}
@@ -598,7 +598,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       # A position of the car, not of a drive.
       assert_receive {:insert_position, ^car, %{date: ^d4, elevation: nil}}
 
-      assert_receive {:start_drive, ^car}
+      assert_receive {:start_drive, ^car, ^d5}
       assert_receive {:insert_position, %Drive{} = drive, %{date: ^d5, elevation: nil}}
       assert_receive {:insert_position, ^drive, %{date: ^d6, elevation: nil}}
       assert_receive {:insert_position, ^drive, %{date: ^d7, elevation: 42}}
@@ -621,7 +621,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       [d1, d2, d3] = Enum.map(1..3, &date(now_ts + &1))
 
       assert_receive {:start_state, car, :online, date: _}
-      assert_receive {:start_drive, ^car}
+      assert_receive {:start_drive, ^car, ^d1}
       assert_receive {:insert_position, %Drive{} = drive, %{date: ^d1, elevation: 42}}
       assert_receive {:insert_position, ^drive, %{date: ^d2, elevation: 42}}
       assert_receive {:insert_position, ^drive, %{date: ^d3, elevation: 42}}
@@ -659,8 +659,11 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       send(:"api_#{name}", :continue)
 
       assert_receive {:find_address, %{latitude: +0.0}, checked_out?: false}
-      assert_receive {:start_charging_process, ^car, %{latitude: +0.0}, [address_id: 1]}
-      assert_receive {:insert_charge, cproc, %{date: _, charge_energy_added: +0.0}}
+
+      assert_receive {:start_charging_process, ^car, %{latitude: +0.0}, charge_start,
+                      [address_id: 1]}
+
+      assert_receive {:insert_charge, cproc, %{date: ^charge_start, charge_energy_added: +0.0}}
       assert_receive {:"$websockex_cast", :disconnect}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :charging}}}
 
@@ -806,8 +809,8 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       time: DateTime.add(now, 3, :millisecond)
     })
 
-    assert_receive {:start_drive, ^car}
-    assert_receive {:insert_position, _drive, position}
+    assert_receive {:start_drive, ^car, drive_start}
+    assert_receive {:insert_position, _drive, %{date: ^drive_start} = position}
 
     assert_receive {:pubsub,
                     {:broadcast, _, _, %Summary{state: :driving, speed: 80, elevation: 50}}}
@@ -855,9 +858,11 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
     send(:"api_#{name}", :continue)
 
     assert_receive {:find_address, %{latitude: +0.0}, checked_out?: false}, 1000
-    assert_receive {:start_charging_process, ^car, %{latitude: +0.0}, [address_id: 1]}
 
-    assert_receive {:insert_charge, _cproc, %{date: _, charge_energy_added: +0.0}}
+    assert_receive {:start_charging_process, ^car, %{latitude: +0.0}, charge_start,
+                    [address_id: 1]}
+
+    assert_receive {:insert_charge, _cproc, %{date: ^charge_start, charge_energy_added: +0.0}}
     assert_receive {:"$websockex_cast", :disconnect}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :charging}}}

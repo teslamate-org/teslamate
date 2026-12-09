@@ -359,10 +359,10 @@ defmodule TeslaMate.Vehicles.Vehicle.SuspendLoggingTest do
     assert_receive {:find_address, %{latitude: +0.0, longitude: +0.0}, checked_out?: false}
 
     assert_receive {:start_charging_process, ^car, %{latitude: +0.0, longitude: +0.0},
-                    [address_id: 1]}
+                    charge_start, [address_id: 1]}
 
     assert_receive {:"$websockex_cast", :disconnect}
-    assert_receive {:insert_charge, cproc, %{date: _, charge_energy_added: 1.5}}
+    assert_receive {:insert_charge, cproc, %{date: ^charge_start, charge_energy_added: 1.5}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :charging, since: s1}}}
     # The Charging payload carries the online payload's timestamp: same state start time.
     assert s1 == s0

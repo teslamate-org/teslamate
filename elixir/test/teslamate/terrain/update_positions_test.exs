@@ -64,14 +64,16 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
   test "return the elevation", %{test: name} do
     car = car_fixture()
 
-    {:ok, drive} = Log.start_drive(car)
-
-    positions =
+    attrs =
       %{date: DateTime.utc_now(), latitude: 0, longitude: 0}
       |> List.duplicate(201)
       |> List.replace_at(50, %{date: DateTime.utc_now(), latitude: 1, longitude: 1})
       |> List.replace_at(150, %{date: DateTime.utc_now(), latitude: 1, longitude: 1})
-      |> Enum.map(fn position ->
+
+    {:ok, drive} = Log.start_drive(car, hd(attrs).date)
+
+    positions =
+      Enum.map(attrs, fn position ->
         {:ok, pos} = Log.insert_position(drive, position)
         pos
       end)
@@ -123,18 +125,19 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
   test "handles errors during update!", %{test: name} do
     car = car_fixture()
 
-    {:ok, drive} = Log.start_drive(car)
+    attrs = [
+      %{date: DateTime.utc_now(), latitude: 0, longitude: 0},
+      %{date: DateTime.utc_now(), latitude: 1, longitude: 1},
+      %{date: DateTime.utc_now(), latitude: 42, longitude: 42},
+      %{date: DateTime.utc_now(), latitude: 42, longitude: 42},
+      %{date: DateTime.utc_now(), latitude: 42, longitude: 42},
+      %{date: DateTime.utc_now(), latitude: 0, longitude: 0}
+    ]
+
+    {:ok, drive} = Log.start_drive(car, hd(attrs).date)
 
     [p0, p1, p2, p3, p4, p5] =
-      [
-        %{date: DateTime.utc_now(), latitude: 0, longitude: 0},
-        %{date: DateTime.utc_now(), latitude: 1, longitude: 1},
-        %{date: DateTime.utc_now(), latitude: 42, longitude: 42},
-        %{date: DateTime.utc_now(), latitude: 42, longitude: 42},
-        %{date: DateTime.utc_now(), latitude: 42, longitude: 42},
-        %{date: DateTime.utc_now(), latitude: 0, longitude: 0}
-      ]
-      |> Enum.map(fn position ->
+      Enum.map(attrs, fn position ->
         {:ok, pos} = Log.insert_position(drive, position)
         pos
       end)
@@ -180,9 +183,9 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
        %{test: name} do
     car = car_fixture()
 
-    {:ok, drive} = Log.start_drive(car)
-
     start = DateTime.add(DateTime.utc_now(), -1, :hour)
+
+    {:ok, drive} = Log.start_drive(car, start)
 
     stream = %{latitude: 1, longitude: 1, elevation: 100}
     poll = %{latitude: 0, longitude: 0, ideal_battery_range_km: 300.0}
@@ -240,8 +243,7 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
        %{test: name} do
     car = car_fixture()
 
-    {:ok, drive} = Log.start_drive(car)
-    {:ok, drive} = Log.update_drive(drive, %{start_date: ~U[2024-01-01 00:00:00Z]})
+    {:ok, drive} = Log.start_drive(car, ~U[2024-01-01 00:00:00Z])
 
     p0 = insert_poll(drive, 0, ~U[2024-01-01 00:00:00Z])
     p1 = insert_poll(drive, 1, ~U[2024-01-01 00:01:00Z])
@@ -287,14 +289,16 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
     car = car_fixture()
 
     # Closed before drives were queued for Terrain: only its date selects it.
-    {:ok, drive} = Log.start_drive(car)
-    _p0 = insert_poll(drive, 0, minutes_ago(60))
+    start = minutes_ago(60)
+    {:ok, drive} = Log.start_drive(car, start)
+    _p0 = insert_poll(drive, 0, start)
     _p1 = insert_poll(drive, 1, minutes_ago(59))
     {:ok, drive} = Log.close_drive(drive)
     Repo.delete_all(from queued in "terrain_elevation_queue", where: queued.drive_id == ^drive.id)
 
-    {:ok, stopping_drive} = Log.start_drive(car)
-    _q0 = insert_poll(stopping_drive, 2, minutes_ago(58))
+    start = minutes_ago(58)
+    {:ok, stopping_drive} = Log.start_drive(car, start)
+    _q0 = insert_poll(stopping_drive, 2, start)
     _q1 = insert_poll(stopping_drive, 3, minutes_ago(57))
     {:ok, stopping_drive} = Log.close_drive(stopping_drive)
 
@@ -368,8 +372,9 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
        %{test: name} do
     car = car_fixture()
 
-    {:ok, drive} = Log.start_drive(car)
-    _p0 = insert_poll(drive, 0, minutes_ago(60))
+    start = minutes_ago(60)
+    {:ok, drive} = Log.start_drive(car, start)
+    _p0 = insert_poll(drive, 0, start)
     _p1 = insert_poll(drive, 1, minutes_ago(59))
 
     test = self()
@@ -415,15 +420,17 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
        %{test: name} do
     car = car_fixture()
 
-    {:ok, failing_drive} = Log.start_drive(car)
+    start = minutes_ago(55)
+    {:ok, failing_drive} = Log.start_drive(car, start)
 
     for coordinate <- [5, 6, 7],
-        do: insert_poll(failing_drive, coordinate, minutes_ago(60 - coordinate))
+        do: insert_poll(failing_drive, coordinate, DateTime.add(start, coordinate - 5, :minute))
 
     {:ok, failing_drive} = Log.close_drive(failing_drive)
 
-    {:ok, drive} = Log.start_drive(car)
-    p0 = insert_poll(drive, 0, minutes_ago(30))
+    start = minutes_ago(30)
+    {:ok, drive} = Log.start_drive(car, start)
+    p0 = insert_poll(drive, 0, start)
     p1 = insert_poll(drive, 1, minutes_ago(29))
     {:ok, drive} = Log.close_drive(drive)
 
@@ -467,7 +474,7 @@ defmodule TeslaMate.Terrain.UpdatePositionsTest do
        %{test: name} do
     car = car_fixture()
 
-    {:ok, drive} = Log.start_drive(car)
+    {:ok, drive} = Log.start_drive(car, ~U[2024-04-01 00:00:00Z])
     _p0 = insert_poll(drive, 5, ~U[2024-04-01 00:00:00Z])
     _p1 = insert_poll(drive, 6, ~U[2024-04-01 00:01:00Z])
     {:ok, drive} = Log.close_drive(drive)

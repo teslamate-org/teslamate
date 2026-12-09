@@ -349,9 +349,11 @@ defmodule TeslaMate.Log do
 
   ## Drive
 
-  def start_drive(%Car{id: id}) do
+  # Dated with start_date, the date of the drive's first position, as
+  # close_drive/1 dates it: never with the time the drive is created.
+  def start_drive(%Car{id: id}, %DateTime{} = start_date) do
     %Drive{car_id: id}
-    |> Drive.changeset(%{start_date: DateTime.utc_now()})
+    |> Drive.changeset(%{start_date: start_date})
     |> Repo.insert()
   end
 
@@ -667,8 +669,16 @@ defmodule TeslaMate.Log do
   end
 
   # Takes the address id from the caller, which looks it up outside of any
-  # transaction: the lookup queries Nominatim, which takes a while.
-  def start_charging_process(%Car{id: id}, %{latitude: _, longitude: _} = attrs, opts \\ []) do
+  # transaction: the lookup queries Nominatim, which takes a while. Dated
+  # with start_date, the date of the first charge, as
+  # complete_charging_process/1 dates it: never with the time the charging
+  # process is created.
+  def start_charging_process(
+        %Car{id: id},
+        %{latitude: _, longitude: _} = attrs,
+        %DateTime{} = start_date,
+        opts \\ []
+      ) do
     address_id = Keyword.get(opts, :address_id)
     position = Map.put(attrs, :car_id, id)
 
@@ -679,7 +689,7 @@ defmodule TeslaMate.Log do
 
     with {:ok, cproc} <-
            %ChargingProcess{car_id: id, address_id: address_id, geofence_id: geofence_id}
-           |> ChargingProcess.changeset(%{start_date: DateTime.utc_now(), position: position})
+           |> ChargingProcess.changeset(%{start_date: start_date, position: position})
            |> Repo.insert() do
       {:ok, Repo.preload(cproc, [:address, :geofence])}
     end
@@ -946,9 +956,10 @@ defmodule TeslaMate.Log do
   # charging processes with their charges and their position, all or nothing.
   # Takes only sessions whose positions (drive) or charges (charging process)
   # all lie before date_limit; a nil date_limit takes every open session of
-  # the car. An open session's start_date is the wall-clock time it was
-  # created, so only its positions or charges date it: one without any is kept
-  # unless date_limit is nil. Hands back {kind, id, deleted rows} per session.
+  # the car. Only its positions or charges date an open session: earlier
+  # versions dated it with the wall-clock time it was created until it was
+  # closed, so its start_date does not. One without any is kept unless
+  # date_limit is nil. Hands back {kind, id, deleted rows} per session.
   def delete_open_sessions_before(%Car{id: car_id}, date_limit) do
     Repo.transaction(fn ->
       drives =

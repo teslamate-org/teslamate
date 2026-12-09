@@ -56,7 +56,7 @@
         "power_min": null,
         "speed_max": null,
         "start_address_id": null,
-        "start_date": "<volatile>",
+        "start_date": "2024-01-01T00:00:10.000000",
         "start_geofence_id": null,
         "start_ideal_range_km": null,
         "start_km": null,

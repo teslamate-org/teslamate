@@ -14,10 +14,11 @@ defmodule TeslaMateWeb.DriveControllerTest do
   end
 
   defp drive_fixture(car) do
-    {:ok, drive} = Log.start_drive(car)
+    start_date = DateTime.utc_now()
+    {:ok, drive} = Log.start_drive(car, start_date)
 
     Log.insert_position(drive, %{
-      date: DateTime.utc_now(),
+      date: start_date,
       latitude: 5.0,
       longitude: 5.0,
       elevation: 100

@@ -31,8 +31,11 @@ defmodule TeslaMate.LogChargingTest do
       end)
 
     attrs = Keyword.get(opts, :attrs, @valid_pos_attrs)
+    # The first charge's date, read as UTC, as Charge.changeset/2 casts it.
+    [{first_date, _, _, _, _, _, _, _} | _] = charges
+    start_date = first_date |> NaiveDateTime.from_iso8601!() |> DateTime.from_naive!("Etc/UTC")
 
-    {:ok, cproc} = Log.start_charging_process(car, attrs)
+    {:ok, cproc} = Log.start_charging_process(car, attrs, start_date)
 
     for {date, added, power, range, phases, current, voltage, fc_type} <- charges do
       {:ok, %Charge{}} =
@@ -51,13 +54,15 @@ defmodule TeslaMate.LogChargingTest do
     {:ok, %ChargingProcess{}} = Log.complete_charging_process(cproc)
   end
 
-  describe "start_charging_process/3" do
+  describe "start_charging_process/4" do
     test "with valid data creates a position" do
       car = car_fixture()
       {:ok, address} = Locations.find_address(@valid_pos_attrs)
 
       assert {:ok, cproc} =
-               Log.start_charging_process(car, @valid_pos_attrs, address_id: address.id)
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date,
+                 address_id: address.id
+               )
 
       assert cproc.car_id == car.id
       assert cproc.position.latitude == Decimal.new("0.000000")
@@ -68,9 +73,25 @@ defmodule TeslaMate.LogChargingTest do
       assert cproc.address.osm_id == 103_619_766
     end
 
+    test "dates the open charging process with its first charge, not with the time it is created" do
+      car = car_fixture()
+      position = %{date: ~U[2019-04-05 16:01:00Z], latitude: 0.0, longitude: 0.0}
+      charge = %{@valid_attrs | date: ~U[2019-04-05 16:01:27Z]}
+
+      assert {:ok, %ChargingProcess{id: id} = cproc} =
+               Log.start_charging_process(car, position, charge.date)
+
+      assert {:ok, %Charge{}} = Log.insert_charge(cproc, charge)
+
+      assert %ChargingProcess{start_date: start_date, end_date: nil} =
+               Repo.get!(ChargingProcess, id)
+
+      assert DateTime.compare(start_date, charge.date) == :eq
+    end
+
     test "with invalid data returns error changeset" do
       assert {:error, %Ecto.Changeset{} = changeset} =
-               Log.start_charging_process(%Car{}, %{latitude: 0, longitude: 0})
+               Log.start_charging_process(%Car{}, %{latitude: 0, longitude: 0}, @valid_attrs.date)
 
       assert errors_on(changeset) == %{
                car_id: ["can't be blank"],
@@ -84,7 +105,8 @@ defmodule TeslaMate.LogChargingTest do
     test "leaves address blank without an address" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert cproc.car_id == car.id
       assert cproc.address_id == nil
@@ -97,7 +119,9 @@ defmodule TeslaMate.LogChargingTest do
     test "with valid data creates a position" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
+
       assert {:ok, %Charge{} = charge} = Log.insert_charge(cproc, @valid_attrs)
 
       assert charge.charging_process_id == cproc.id
@@ -114,7 +138,8 @@ defmodule TeslaMate.LogChargingTest do
     test "does not invent a phase count when charger_phases is missing" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert {:ok, %Charge{} = charge} =
                Log.insert_charge(cproc, Map.delete(@valid_attrs, :charger_phases))
@@ -125,7 +150,8 @@ defmodule TeslaMate.LogChargingTest do
     test "with invalid data returns error changeset" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert {:error, %Ecto.Changeset{} = changeset} =
                Log.insert_charge(cproc, %{charger_phases: 0})
@@ -143,7 +169,9 @@ defmodule TeslaMate.LogChargingTest do
   describe "complete_charging_process/1" do
     test "aggregates charging data" do
       car = car_fixture()
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, ~U[2019-04-05 16:01:27Z])
 
       charges = [
         %{
@@ -227,7 +255,8 @@ defmodule TeslaMate.LogChargingTest do
     test "closes charging process with zero charges " do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert {:ok, %ChargingProcess{} = cproc} = Log.complete_charging_process(cproc)
       assert %DateTime{} = cproc.start_date
@@ -376,11 +405,11 @@ defmodule TeslaMate.LogChargingTest do
                geofence_fixture(%{latitude: 50.1121, longitude: 11.597, radius: 50})
 
       {:ok, cproc} =
-        Log.start_charging_process(car, %{
-          date: DateTime.utc_now(),
-          latitude: 50.112198,
-          longitude: 11.597669
-        })
+        Log.start_charging_process(
+          car,
+          %{date: DateTime.utc_now(), latitude: 50.112198, longitude: 11.597669},
+          ~U[2019-04-05 16:01:27Z]
+        )
 
       for c <- charges, do: {:ok, %Charge{}} = Log.insert_charge(cproc, c)
 
@@ -742,7 +771,8 @@ defmodule TeslaMate.LogChargingTest do
 
       {_, nil} = Repo.insert_all(ChargingProcess, data)
 
-      {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      {:ok, cproc} =
+        Log.start_charging_process(car, @valid_pos_attrs, ~U[2019-04-05 16:01:27Z])
 
       charges = [
         %{
