@@ -62,6 +62,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(nix): pin the devenv PostgreSQL to 19, since nixpkgs 26.11 moved the unversioned alias to 18 (#6050 - @JakobLichterfeld)
 - test(characterization): replay the import end to end from its CSV files (#6058 - @JakobLichterfeld)
 - test(characterization): pin that the poll ending a drive is stored as two positions (#6058 - @JakobLichterfeld)
+- ci: lint the GitHub Actions workflows with actionlint in the linting job, so that workflow errors fail CI before they reach main (#6065 - @JakobLichterfeld)
 
 #### Dashboards
 

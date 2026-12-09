@@ -11,6 +11,12 @@
 
 excludes = ["*.gitignore", "*.dockerignore", ".envrc", "*.node-version", "CONTRIBUTING", "Dockerfile", "grafana/Dockerfile", "Makefile", "VERSION", "LICENSE", "*.metadata", "*.manifest", "*.webmanifest", "*.dat", "*.lock", "*.txt", "*.csv", "*.ico", "*.png", "*.svg", "*.properties", "*.xml", "*.po", "*.pot", "*.json.example", "*.typos.toml", "treefmt.toml", "grafana/dashboards/*.json", "*.lock", "*.diff", "*.patch", "package-lock.json", "go.mod", "go.sum", ".gitattributes", ".gitignore", ".gitmodules", ".hgignore", ".svnignore", "LICENSE"]
 
+[formatter.actionlint]
+command = "actionlint"
+excludes = []
+includes = [".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitea/workflows/*.yml", ".gitea/workflows/*.yaml", ".forgejo/workflows/*.yml", ".forgejo/workflows/*.yaml"]
+options = ["-ignore", '"\$/\.github/', "-ignore", 'unexpected key "queue" for "concurrency" section']
+
 [formatter.mix-format]
 command = "env"
 excludes = []
