@@ -16,5 +16,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Nix and the store cache
+        uses: $/.github/actions/setup-nix
+        with:
+          purpose: typos
+
       - name: Spell check
-        uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+        # Exceptions to the dictionary live in .typos.toml. Builds the flake
+        # check with the typos version pinned by flake.lock, the same one the
+        # devenv shell provides. It fails on any finding; the build log shows
+        # each finding with its file and line.
+        run: nix build .#check-typos --no-link --print-build-logs
