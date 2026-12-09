@@ -4,6 +4,8 @@ defmodule TeslaMateWeb.ImportLiveTest do
   alias TeslaMate.{Import, Repair}
   alias TeslaMate.Import.Checkpoint
 
+  import Mock
+
   test "imports files", %{conn: conn} do
     {:ok, _} = start_supervised({Import, directory: "./test/fixtures/import/01_complete"})
     {:ok, _} = start_supervised(Repair)
@@ -215,6 +217,34 @@ defmodule TeslaMateWeb.ImportLiveTest do
       delay: 50,
       attempts: 100
     )
+  end
+
+  @tag :capture_log
+  test "shows a friendly message when sessions of the import could not be closed", %{
+    conn: conn
+  } do
+    {:ok, _} =
+      start_supervised({Import, directory: "./test/fixtures/import/22_open_drive_at_end"})
+
+    with_mock TeslaMate.Log, [:passthrough],
+      close_drive: fn _drive -> raise Postgrex.Error, message: "injected close failure" end do
+      assert {:ok, view, _html} = live(conn, "/import")
+      render_submit(view, :import, %{settings: %{timezone: "Etc/UTC"}})
+
+      TestHelper.eventually(
+        fn ->
+          html = render(view)
+          assert html =~ "Some drives or charges of the import could not be closed"
+
+          assert html =~
+                   "Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
+
+          refute html =~ "sessions_left_open"
+        end,
+        delay: 50,
+        attempts: 100
+      )
+    end
   end
 
   test "handles a stale import submission without crashing", %{conn: conn} do

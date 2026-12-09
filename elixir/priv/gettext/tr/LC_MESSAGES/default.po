@@ -804,7 +804,7 @@ msgstr "Yarıda kalan içe aktarmadan vazgeçildi."
 msgid "No complete vehicle data was found in the import files."
 msgstr "İçe aktarma dosyalarında eksiksiz araç verisi bulunamadı."
 
-#: lib/teslamate_web/live/import_live/index.ex:143
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "İçe aktarılacak dosya bulunamadı."
@@ -814,7 +814,7 @@ msgstr "İçe aktarılacak dosya bulunamadı."
 msgid "The import can no longer be discarded."
 msgstr "Bu içe aktarmadan artık vazgeçilemez."
 
-#: lib/teslamate_web/live/import_live/index.ex:149
+#: lib/teslamate_web/live/import_live/index.ex:155
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "İçe aktarma başlatılamadı."
@@ -824,7 +824,7 @@ msgstr "İçe aktarma başlatılamadı."
 msgid "The import files contain data for more than one vehicle."
 msgstr "İçe aktarma dosyaları birden fazla araca ait veri içeriyor."
 
-#: lib/teslamate_web/live/import_live/index.ex:146
+#: lib/teslamate_web/live/import_live/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "İçe aktarma artık bekleme durumunda değil. Sayfayı yenileyip tekrar deneyin."
@@ -962,3 +962,8 @@ msgid "Skipped %{count} row. Valid rows continued."
 msgid_plural "Skipped %{count} rows. Valid rows continued."
 msgstr[0] "%{count} satır atlandı. Geçerli satırlar işlenmeye devam etti."
 msgstr[1] "%{count} satır atlandı. Geçerli satırlar işlenmeye devam etti."
+
+#: lib/teslamate_web/live/import_live/index.ex:142
+#, elixir-autogen, elixir-format
+msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
+msgstr ""

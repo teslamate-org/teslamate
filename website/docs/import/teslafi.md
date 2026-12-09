@@ -233,6 +233,10 @@ If a drive or charging session as a whole has values that TeslaMate cannot store
 that stays open for months because the rows that would end it are missing, TeslaMate skips that
 session, removes what it had already imported of it, lists the row that ended it in the report and
 continues the import.
+
+A drive or charging session that is still open when the import completes is closed with the dates
+of its first and last data point. If TeslaMate cannot store it, TeslaMate removes the session and
+lists the last row read in the report.
 :::
 
 :::note
@@ -242,6 +246,11 @@ processed again from its beginning. Rows already stored from that file may be im
 is file-level recovery, not row-exact or exactly-once recovery; keep the original CSV files
 unchanged until the import finishes. TeslaMate also keeps the time zone selected when the run
 started and reuses it after a restart so timestamps cannot shift partway through the import.
+
+When the import stops with an error, or when TeslaMate starts again after an interruption, it
+closes a drive or charging session that was still open. As long as one cannot be closed, the
+import is not complete. Restart TeslaMate to try again. If you use **Discard interrupted import**
+instead, the drive or charging session stays open.
 
 If the saved time zone is wrong or the source files were replaced, use **Discard interrupted
 import** before starting again. The saved checkpoints and rejection report for that run are no

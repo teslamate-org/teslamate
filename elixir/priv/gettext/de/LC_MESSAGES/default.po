@@ -804,7 +804,7 @@ msgstr "Unterbrochener Import verworfen."
 msgid "No complete vehicle data was found in the import files."
 msgstr "In den Importdateien wurden keine vollständigen Fahrzeugdaten gefunden."
 
-#: lib/teslamate_web/live/import_live/index.ex:143
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "Es wurden keine Importdateien gefunden."
@@ -814,7 +814,7 @@ msgstr "Es wurden keine Importdateien gefunden."
 msgid "The import can no longer be discarded."
 msgstr "Der Import kann nicht mehr verworfen werden."
 
-#: lib/teslamate_web/live/import_live/index.ex:149
+#: lib/teslamate_web/live/import_live/index.ex:155
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "Der Import konnte nicht gestartet werden."
@@ -824,7 +824,7 @@ msgstr "Der Import konnte nicht gestartet werden."
 msgid "The import files contain data for more than one vehicle."
 msgstr "Die Importdateien enthalten Daten für mehr als ein Fahrzeug."
 
-#: lib/teslamate_web/live/import_live/index.ex:146
+#: lib/teslamate_web/live/import_live/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "Der Import ist nicht mehr startbereit. Lade die Seite neu und versuche es erneut."
@@ -962,3 +962,8 @@ msgid "Skipped %{count} row. Valid rows continued."
 msgid_plural "Skipped %{count} rows. Valid rows continued."
 msgstr[0] "%{count} Zeile übersprungen. Gültige Zeilen wurden weiter importiert."
 msgstr[1] "%{count} Zeilen übersprungen. Gültige Zeilen wurden weiter importiert."
+
+#: lib/teslamate_web/live/import_live/index.ex:142
+#, elixir-autogen, elixir-format
+msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
+msgstr "Einige Fahrten oder Ladevorgänge des Imports konnten nicht abgeschlossen werden, daher ist der Import nicht vollständig. Starte TeslaMate neu, um es erneut zu versuchen. Wenn du den unterbrochenen Import stattdessen verwirfst, bleiben sie offen."

@@ -138,6 +138,12 @@ defmodule TeslaMateWeb.ImportLive.Index do
     gettext("The import files contain data for more than one vehicle.")
   end
 
+  defp import_error(:sessions_left_open) do
+    gettext(
+      "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
+    )
+  end
+
   defp import_error(message), do: inspect(message, pretty: true)
 
   defp import_start_error(:no_files), do: gettext("No import files were found.")
