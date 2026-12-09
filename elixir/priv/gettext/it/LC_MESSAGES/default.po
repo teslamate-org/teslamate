@@ -734,17 +734,10 @@ msgstr "Riduci mappa"
 msgid "invalid values for %{fields}"
 msgstr "valori non validi per %{fields}"
 
-#: lib/teslamate_web/live/import_live/index.ex:126
+#: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
 msgstr "impossibile analizzare la riga"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:86
-#, elixir-autogen, elixir-format
-msgid "Skipped %{count} malformed row. Valid rows continued."
-msgid_plural "Skipped %{count} malformed rows. Valid rows continued."
-msgstr[0] "Ignorata %{count} riga non valida. L'importazione delle righe valide è proseguita."
-msgstr[1] "Ignorate %{count} righe non valide. L'importazione delle righe valide è proseguita."
 
 #: lib/teslamate_web/live/import_live/index.html.heex:94
 #, elixir-autogen, elixir-format
@@ -806,37 +799,32 @@ msgstr "Vuoi scartare questa importazione interrotta? I punti di controllo dei f
 msgid "Interrupted import discarded."
 msgstr "Importazione interrotta scartata."
 
-#: lib/teslamate_web/live/import_live/index.ex:130
+#: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
 msgstr "Nei file di importazione non sono stati trovati dati completi del veicolo."
 
-#: lib/teslamate_web/live/import_live/index.ex:139
+#: lib/teslamate_web/live/import_live/index.ex:143
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "Non è stato trovato alcun file da importare."
-
-#: lib/teslamate_web/live/import_live/index.html.heex:116
-#, elixir-autogen, elixir-format
-msgid "Showing the first %{count} malformed rows."
-msgstr "Sono visualizzate le prime %{count} righe non valide."
 
 #: lib/teslamate_web/live/import_live/index.ex:81
 #, elixir-autogen, elixir-format
 msgid "The import can no longer be discarded."
 msgstr "L'importazione non può più essere scartata."
 
-#: lib/teslamate_web/live/import_live/index.ex:145
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "Impossibile avviare l'importazione."
 
-#: lib/teslamate_web/live/import_live/index.ex:134
+#: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
 msgstr "I file di importazione contengono dati relativi a più di un veicolo."
 
-#: lib/teslamate_web/live/import_live/index.ex:142
+#: lib/teslamate_web/live/import_live/index.ex:146
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "L'importazione non è più inattiva. Ricarica la pagina e riprova."
@@ -957,3 +945,20 @@ msgstr "Aggiornamento del token non riuscito: %{reason}"
 #, elixir-autogen, elixir-format
 msgid "Sign in failed, see the logs for details"
 msgstr "Accesso non riuscito, consulta i log per maggiori dettagli"
+
+#: lib/teslamate_web/live/import_live/index.ex:126
+#, elixir-autogen, elixir-format
+msgid "drive or charging session could not be stored and was removed"
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Showing the first %{count} skipped rows."
+msgstr "Sono visualizzate le prime %{count} righe ignorate."
+
+#: lib/teslamate_web/live/import_live/index.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Skipped %{count} row. Valid rows continued."
+msgid_plural "Skipped %{count} rows. Valid rows continued."
+msgstr[0] "Ignorata %{count} riga. L'importazione delle righe valide è proseguita."
+msgstr[1] "Ignorate %{count} righe. L'importazione delle righe valide è proseguita."

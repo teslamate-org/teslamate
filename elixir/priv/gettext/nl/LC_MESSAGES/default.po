@@ -734,17 +734,10 @@ msgstr ""
 msgid "invalid values for %{fields}"
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:126
+#: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
 msgstr ""
-
-#: lib/teslamate_web/live/import_live/index.html.heex:86
-#, elixir-autogen, elixir-format
-msgid "Skipped %{count} malformed row. Valid rows continued."
-msgid_plural "Skipped %{count} malformed rows. Valid rows continued."
-msgstr[0] ""
-msgstr[1] ""
 
 #: lib/teslamate_web/live/import_live/index.html.heex:94
 #, elixir-autogen, elixir-format
@@ -806,19 +799,14 @@ msgstr ""
 msgid "Interrupted import discarded."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:130
+#: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:139
+#: lib/teslamate_web/live/import_live/index.ex:143
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
-msgstr ""
-
-#: lib/teslamate_web/live/import_live/index.html.heex:116
-#, elixir-autogen, elixir-format
-msgid "Showing the first %{count} malformed rows."
 msgstr ""
 
 #: lib/teslamate_web/live/import_live/index.ex:81
@@ -826,17 +814,17 @@ msgstr ""
 msgid "The import can no longer be discarded."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:145
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:134
+#: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:142
+#: lib/teslamate_web/live/import_live/index.ex:146
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr ""
@@ -957,3 +945,20 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Sign in failed, see the logs for details"
 msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.ex:126
+#, elixir-autogen, elixir-format
+msgid "drive or charging session could not be stored and was removed"
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Showing the first %{count} skipped rows."
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Skipped %{count} row. Valid rows continued."
+msgid_plural "Skipped %{count} rows. Valid rows continued."
+msgstr[0] ""
+msgstr[1] ""

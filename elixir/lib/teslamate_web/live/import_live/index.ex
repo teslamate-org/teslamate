@@ -122,6 +122,10 @@ defmodule TeslaMateWeb.ImportLive.Index do
     gettext("row belongs to a different vehicle")
   end
 
+  defp rejection_reason(%RejectedRow{reason: :unstorable_session}) do
+    gettext("drive or charging session could not be stored and was removed")
+  end
+
   defp rejection_reason(%RejectedRow{}) do
     gettext("row could not be parsed")
   end

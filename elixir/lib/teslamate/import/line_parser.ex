@@ -6,6 +6,70 @@ defmodule TeslaMate.Import.LineParser do
   alias TeslaApi.Vehicle.State.{Charge, Climate, Drive, VehicleConfig, VehicleState}
   alias TeslaApi.Vehicle
 
+  # The API type of each field the import uses: RowValidator checks the parsed
+  # values against it, and map_value/2 keeps the fields the API delivers as
+  # strings as strings. Their CSV column is named after the last path element.
+  @field_types [
+    {[:id], :integer},
+    {[:vehicle_id], :castable_integer},
+    {[:vin], :string},
+    {[:state], :string},
+    {[:display_name], :string},
+    {[:vehicle_config, :car_type], :string},
+    {[:vehicle_config, :trim_badging], :string},
+    {[:vehicle_config, :exterior_color], :string},
+    {[:vehicle_config, :wheel_type], :string},
+    {[:vehicle_config, :spoiler_type], :string},
+    {[:drive_state, :timestamp], :integer},
+    {[:drive_state, :latitude], :number},
+    {[:drive_state, :longitude], :number},
+    {[:drive_state, :speed], :number},
+    {[:drive_state, :power], :integer},
+    {[:drive_state, :shift_state], :string},
+    {[:charge_state, :timestamp], :integer},
+    {[:charge_state, :battery_level], :integer},
+    {[:charge_state, :usable_battery_level], :integer},
+    {[:charge_state, :battery_range], :number},
+    {[:charge_state, :ideal_battery_range], :number},
+    {[:charge_state, :est_battery_range], :number},
+    {[:charge_state, :charge_energy_added], :number},
+    {[:charge_state, :charger_actual_current], :integer},
+    {[:charge_state, :charger_phases], :integer},
+    {[:charge_state, :charger_pilot_current], :integer},
+    {[:charge_state, :charger_power], :integer},
+    {[:charge_state, :charger_voltage], :integer},
+    {[:charge_state, :conn_charge_cable], :string},
+    {[:charge_state, :fast_charger_brand], :string},
+    {[:charge_state, :fast_charger_type], :string},
+    {[:charge_state, :charging_state], :string},
+    {[:charge_state, :battery_heater_on], :boolean},
+    {[:charge_state, :fast_charger_present], :boolean},
+    {[:charge_state, :not_enough_power_to_heat], :boolean},
+    {[:climate_state, :timestamp], :integer},
+    {[:climate_state, :outside_temp], :number},
+    {[:climate_state, :inside_temp], :number},
+    {[:climate_state, :fan_status], :integer},
+    {[:climate_state, :driver_temp_setting], :number},
+    {[:climate_state, :passenger_temp_setting], :number},
+    {[:climate_state, :battery_heater], :boolean},
+    {[:climate_state, :battery_heater_no_power], :boolean},
+    {[:climate_state, :is_climate_on], :boolean},
+    {[:climate_state, :is_rear_defroster_on], :boolean},
+    {[:climate_state, :is_front_defroster_on], :boolean},
+    {[:vehicle_state, :timestamp], :integer},
+    {[:vehicle_state, :odometer], :number},
+    {[:vehicle_state, :car_version], :string},
+    {[:vehicle_state, :tpms_pressure_fl], :number},
+    {[:vehicle_state, :tpms_pressure_fr], :number},
+    {[:vehicle_state, :tpms_pressure_rl], :number},
+    {[:vehicle_state, :tpms_pressure_rr], :number}
+  ]
+
+  def field_types, do: @field_types
+
+  @string_columns for {path, :string} <- @field_types, do: path |> List.last() |> to_string()
+  @boolean_columns for {path, :boolean} <- @field_types, do: path |> List.last() |> to_string()
+
   @default_vehicle %{
     "display_name" => "",
     "charge_state" => %{},
@@ -48,13 +112,18 @@ defmodule TeslaMate.Import.LineParser do
   @vehicle_config %VehicleConfig{} |> Map.keys() |> Enum.map(&to_string/1)
   @vehicle_state %VehicleState{} |> Map.keys() |> Enum.map(&to_string/1)
 
-  @boolean ~w(battery_heater battery_heater_no_power battery_heater_on fast_charger_present
-              is_climate_on is_front_defroster_on is_rear_defroster_on
-              not_enough_power_to_heat)
-
   defp map_value(_, ""), do: nil
   defp map_value(_, "None"), do: nil
   defp map_value(_, "none"), do: nil
+
+  defp map_value("state", "waking"), do: "online"
+  defp map_value("state", "shutdown"), do: "online"
+
+  # The API delivers these as strings, whatever they look like: a trim badging
+  # of "85" or a car_version of "2019.40" is not a number. vehicle_name is the
+  # API's source of display_name.
+  defp map_value(key, val) when key in @string_columns, do: val
+  defp map_value("vehicle_name", name), do: name
 
   defp map_value(_, "TRUE"), do: true
   defp map_value(_, "True"), do: true
@@ -62,11 +131,6 @@ defmodule TeslaMate.Import.LineParser do
   defp map_value(_, "FALSE"), do: false
   defp map_value(_, "False"), do: false
   defp map_value(_, "false"), do: false
-
-  defp map_value("display_name", name), do: name
-  defp map_value("vehicle_name", name), do: name
-  defp map_value("state", "waking"), do: "online"
-  defp map_value("state", "shutdown"), do: "online"
 
   defp map_value(key, val) when key in ["battery_level", "usable_battery_level"] do
     case map_value(nil, val) do
@@ -77,7 +141,7 @@ defmodule TeslaMate.Import.LineParser do
 
   defp map_value("scheduled_charging_start_time", _val), do: nil
 
-  defp map_value(key, val) when key in @boolean do
+  defp map_value(key, val) when key in @boolean_columns do
     case Integer.parse(val) do
       {0, ""} -> false
       {_nonzero, ""} -> true

@@ -977,6 +977,281 @@ defmodule TeslaMate.ImportTest do
     end
   end
 
+  for {fixture, field} <- [
+        {"11_out_of_range_integer", "drive_state.power"},
+        {"12_out_of_range_numeric", "climate_state.outside_temp"}
+      ] do
+    @tag :capture_log
+    test "rejects a row whose #{field} exceeds its column and keeps its drive" do
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/#{unquote(fixture)}"})
+
+      with_mock Repair, trigger_run: fn -> :ok end do
+        assert :ok = Import.run("Etc/UTC")
+
+        TestHelper.eventually(
+          fn ->
+            assert %Status{
+                     state: :complete,
+                     rejected_rows: 1,
+                     rejection_examples: [
+                       %RejectedRow{
+                         file: "012018.csv",
+                         row: 5,
+                         reason: :invalid_fields,
+                         fields: [unquote(field)]
+                       }
+                     ]
+                   } = Import.get_status()
+          end,
+          delay: 50,
+          attempts: 100
+        )
+      end
+
+      assert [
+               %Drive{
+                 id: drive_id,
+                 duration_min: 3,
+                 start_date: ~U[2018-01-01 10:00:00.000000Z],
+                 end_date: ~U[2018-01-01 10:03:00.000000Z]
+               }
+             ] = all(Drive)
+
+      drive_position_dates =
+        Position
+        |> where(drive_id: ^drive_id)
+        |> order_by(:date)
+        |> select([p], p.date)
+        |> Repo.all()
+
+      assert drive_position_dates == [
+               ~U[2018-01-01 10:00:00.000000Z],
+               ~U[2018-01-01 10:02:00.000000Z],
+               ~U[2018-01-01 10:03:00.000000Z]
+             ]
+    end
+  end
+
+  # The car is created in the Import process itself from the first complete
+  # row, not in the vehicle process: a vehicle_id beyond bigint crashed the
+  # Import process with a DBConnection.EncodeError while it looked the car up.
+  @tag :capture_log
+  test "rejects a row whose vehicle_id exceeds bigint and creates the car from the next row" do
+    directory = tmp_import_dir!()
+
+    "#{@dir}/11_out_of_range_integer/012018.csv"
+    |> File.read!()
+    |> String.replace("09:58:00,1111111111,", "09:58:00,9223372036854775808,")
+    |> then(&File.write!(Path.join(directory, "012018.csv"), &1))
+
+    {:ok, _pid} = start_supervised({Import, directory: directory})
+
+    with_mock Repair, trigger_run: fn -> :ok end do
+      assert :ok = Import.run("Etc/UTC")
+
+      TestHelper.eventually(
+        fn ->
+          assert %Status{
+                   state: :complete,
+                   rejected_rows: 2,
+                   rejection_examples: [
+                     %RejectedRow{row: 2, reason: :invalid_fields, fields: ["vehicle_id"]},
+                     %RejectedRow{row: 5, reason: :invalid_fields, fields: ["drive_state.power"]}
+                   ]
+                 } = Import.get_status()
+        end,
+        delay: 50,
+        attempts: 100
+      )
+    end
+
+    assert [%Car{vid: 1_111_111_111}] = all(Car)
+  end
+
+  describe "a session whose values cannot be stored" do
+    @describetag :capture_log
+
+    test "is removed and reported, and the import continues" do
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/10_unstorable_session"})
+
+      with_mock Repair, trigger_run: fn -> :ok end do
+        assert :ok = Import.run("Etc/UTC")
+
+        TestHelper.eventually(
+          fn ->
+            assert %Status{
+                     state: :complete,
+                     rejected_rows: 1,
+                     rejection_examples: [
+                       %RejectedRow{
+                         file: "012018.csv",
+                         row: 7,
+                         reason: :unstorable_session,
+                         fields: []
+                       }
+                     ]
+                   } = Import.get_status()
+          end,
+          delay: 50,
+          attempts: 100
+        )
+      end
+
+      assert %Rejection{
+               file_name: "012018.csv",
+               row: 7,
+               reason: :unstorable_session,
+               fields: []
+             } = Repo.one!(Rejection)
+
+      # The drive that spanned 30 days is gone with all its positions; the
+      # later drive is imported.
+      assert [
+               %Drive{
+                 id: drive_id,
+                 duration_min: 2,
+                 start_date: ~U[2018-01-31 10:06:00.000000Z],
+                 end_date: ~U[2018-01-31 10:08:00.000000Z]
+               }
+             ] = all(Drive)
+
+      positions = all(Position)
+      position_dates = Enum.map(positions, & &1.date)
+
+      for date <- [
+            ~U[2018-01-01 10:00:00.000000Z],
+            ~U[2018-01-01 10:01:00.000000Z],
+            ~U[2018-01-31 10:02:00.000000Z],
+            ~U[2018-01-31 10:03:00.000000Z]
+          ] do
+        refute date in position_dates
+      end
+
+      assert Enum.all?(positions, &(&1.drive_id in [nil, drive_id]))
+      assert Enum.count(positions, &(&1.drive_id == drive_id)) == 3
+    end
+
+    test "does not remove an open drive TeslaMate logged before the import" do
+      {:ok, car} =
+        Log.create_car(%{
+          name: "Unstorable",
+          eid: 42,
+          vid: 1_111_111_111,
+          vin: "1YYSA1YYYFF08YYYY"
+        })
+
+      {:ok, _} = Log.start_state(car, :online, date: ~U[2018-03-01 09:00:00.000000Z])
+      {:ok, native_drive} = Log.start_drive(car)
+
+      {:ok, native_position} =
+        Log.insert_position(native_drive, %{
+          date: ~U[2018-03-01 09:10:00.000000Z],
+          latitude: 52.0,
+          longitude: 13.0
+        })
+
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/10_unstorable_session"})
+
+      with_mock Repair, trigger_run: fn -> :ok end do
+        assert :ok = Import.run("Etc/UTC")
+
+        TestHelper.eventually(
+          fn ->
+            assert %Status{
+                     state: :complete,
+                     rejected_rows: 1,
+                     rejection_examples: [%RejectedRow{row: 7, reason: :unstorable_session}]
+                   } = Import.get_status()
+          end,
+          delay: 50,
+          attempts: 100
+        )
+      end
+
+      assert [%Drive{id: native_drive_id, end_date: nil}, %Drive{duration_min: 2}] = all(Drive)
+      assert native_drive_id == native_drive.id
+      assert %Position{drive_id: ^native_drive_id} = Repo.get!(Position, native_position.id)
+    end
+
+    test "aborts when no open session of the import can be removed" do
+      {:ok, import} = start_supervised({Import, directory: "#{@dir}/10_unstorable_session"})
+
+      with_mock Repair, trigger_run: fn -> :ok end do
+        with_mock Log, [:passthrough],
+          insert_position: fn
+            %Car{}, _attrs ->
+              raise DBConnection.EncodeError, "injected encode error"
+
+            drive, attrs ->
+              passthrough([drive, attrs])
+          end do
+          assert :ok = Import.run("Etc/UTC")
+
+          TestHelper.eventually(
+            fn ->
+              assert %Status{
+                       state: :error,
+                       message:
+                         {%DBConnection.EncodeError{message: "injected encode error"}, _stack},
+                       rejected_rows: 0
+                     } = Import.get_status()
+
+              assert Process.alive?(import)
+              refute Process.whereis(:api_Unstorable)
+              refute Process.whereis(:import_Unstorable)
+            end,
+            delay: 50,
+            attempts: 100
+          )
+        end
+      end
+
+      assert Repo.all(Rejection) == []
+    end
+
+    test "aborts when the same row fails to be stored a second time" do
+      {:ok, import} = start_supervised({Import, directory: "#{@dir}/10_unstorable_session"})
+      starts = :counters.new(1, [])
+
+      with_mock Repair, trigger_run: fn -> :ok end do
+        with_mock Vehicle, [:passthrough],
+          start_link: fn opts ->
+            :counters.add(starts, 1, 1)
+
+            case :counters.get(starts, 1) do
+              1 ->
+                passthrough([opts])
+
+              _restart ->
+                # Fails to store before it is served another row.
+                error = %DBConnection.EncodeError{message: "injected encode error"}
+                {:ok, spawn_link(fn -> exit({error, []}) end)}
+            end
+          end do
+          assert :ok = Import.run("Etc/UTC")
+
+          TestHelper.eventually(
+            fn ->
+              assert %Status{
+                       state: :error,
+                       message: {%DBConnection.EncodeError{message: "injected encode error"}, []},
+                       rejected_rows: 1,
+                       rejection_examples: [%RejectedRow{row: 7, reason: :unstorable_session}]
+                     } = Import.get_status()
+
+              assert Process.alive?(import)
+              refute Process.whereis(:api_Unstorable)
+            end,
+            delay: 50,
+            attempts: 100
+          )
+
+          assert :counters.get(starts, 1) == 2
+        end
+      end
+    end
+  end
+
   defp ok_fn(name, pid) do
     send(pid, name)
     :ok

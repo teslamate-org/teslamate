@@ -734,17 +734,10 @@ msgstr "Karte minimieren"
 msgid "invalid values for %{fields}"
 msgstr "ungültige Werte für %{fields}"
 
-#: lib/teslamate_web/live/import_live/index.ex:126
+#: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
 msgstr "Zeile konnte nicht gelesen werden"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:86
-#, elixir-autogen, elixir-format
-msgid "Skipped %{count} malformed row. Valid rows continued."
-msgid_plural "Skipped %{count} malformed rows. Valid rows continued."
-msgstr[0] "%{count} fehlerhafte Zeile übersprungen. Gültige Zeilen wurden weiter importiert."
-msgstr[1] "%{count} fehlerhafte Zeilen übersprungen. Gültige Zeilen wurden weiter importiert."
 
 #: lib/teslamate_web/live/import_live/index.html.heex:94
 #, elixir-autogen, elixir-format
@@ -806,37 +799,32 @@ msgstr "Diesen unterbrochenen Import verwerfen? Die Checkpoints abgeschlossener 
 msgid "Interrupted import discarded."
 msgstr "Unterbrochener Import verworfen."
 
-#: lib/teslamate_web/live/import_live/index.ex:130
+#: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
 msgstr "In den Importdateien wurden keine vollständigen Fahrzeugdaten gefunden."
 
-#: lib/teslamate_web/live/import_live/index.ex:139
+#: lib/teslamate_web/live/import_live/index.ex:143
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "Es wurden keine Importdateien gefunden."
-
-#: lib/teslamate_web/live/import_live/index.html.heex:116
-#, elixir-autogen, elixir-format
-msgid "Showing the first %{count} malformed rows."
-msgstr "Die ersten %{count} fehlerhaften Zeilen werden angezeigt."
 
 #: lib/teslamate_web/live/import_live/index.ex:81
 #, elixir-autogen, elixir-format
 msgid "The import can no longer be discarded."
 msgstr "Der Import kann nicht mehr verworfen werden."
 
-#: lib/teslamate_web/live/import_live/index.ex:145
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "Der Import konnte nicht gestartet werden."
 
-#: lib/teslamate_web/live/import_live/index.ex:134
+#: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
 msgstr "Die Importdateien enthalten Daten für mehr als ein Fahrzeug."
 
-#: lib/teslamate_web/live/import_live/index.ex:142
+#: lib/teslamate_web/live/import_live/index.ex:146
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "Der Import ist nicht mehr startbereit. Lade die Seite neu und versuche es erneut."
@@ -957,3 +945,20 @@ msgstr "Token-Aktualisierung fehlgeschlagen: %{reason}"
 #, elixir-autogen, elixir-format
 msgid "Sign in failed, see the logs for details"
 msgstr "Anmeldung fehlgeschlagen, Details stehen im Log"
+
+#: lib/teslamate_web/live/import_live/index.ex:126
+#, elixir-autogen, elixir-format
+msgid "drive or charging session could not be stored and was removed"
+msgstr "Fahrt oder Ladevorgang konnte nicht gespeichert werden und wurde entfernt"
+
+#: lib/teslamate_web/live/import_live/index.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Showing the first %{count} skipped rows."
+msgstr "Die ersten %{count} übersprungenen Zeilen werden angezeigt."
+
+#: lib/teslamate_web/live/import_live/index.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Skipped %{count} row. Valid rows continued."
+msgid_plural "Skipped %{count} rows. Valid rows continued."
+msgstr[0] "%{count} Zeile übersprungen. Gültige Zeilen wurden weiter importiert."
+msgstr[1] "%{count} Zeilen übersprungen. Gültige Zeilen wurden weiter importiert."

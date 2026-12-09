@@ -3,5 +3,5 @@
     "directory": "18_invalid_utf8_in_wheel_type",
     "timezone": "Etc/UTC"
   },
-  "description": "Pins #6052: a wheel type that is not valid UTF-8 aborts the import instead of rejecting the rows; the golden changes when that is fixed. Import of a car whose wheel type is not valid UTF-8 in every row: the car is created, no state or position is stored, and the import ends in an invalid byte sequence error."
+  "description": "Import of a car whose wheel type is not valid UTF-8 in every row: every row is rejected as invalid fields, no car is created, and the import ends in the error vehicle_data_incomplete."
 }

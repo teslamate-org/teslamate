@@ -16,7 +16,8 @@ defmodule TeslaMate.Import.FakeApi do
               current_chunk: nil,
               date_limit: nil,
               finished?: false,
-              abort_reason: nil
+              abort_reason: nil,
+              last_served_row: nil
   end
 
   # API
@@ -37,6 +38,12 @@ defmodule TeslaMate.Import.FakeApi do
     {:ok, nil}
   end
 
+  # The source row of the vehicle event served last, nil before the first one.
+  # Every vehicle event carries the identity of its row; it is opaque here.
+  def last_served_row(name) do
+    GenServer.call(name, :last_served_row)
+  end
+
   # Callbacks
 
   @impl true
@@ -54,6 +61,10 @@ defmodule TeslaMate.Import.FakeApi do
   end
 
   @impl true
+  def handle_call(:last_served_row, _from, %State{} = state) do
+    {:reply, state.last_served_row, state}
+  end
+
   def handle_call(_action, _from, %State{finished?: true} = state) do
     {:reply, {:error, :import_complete}, state}
   end
@@ -159,8 +170,8 @@ defmodule TeslaMate.Import.FakeApi do
     pop(%State{state | events: events})
   end
 
-  defp pop(%State{events: [{:vehicle, %Vehicle{} = vehicle} | events]} = state) do
-    {:event, vehicle, %State{state | events: events}}
+  defp pop(%State{events: [{:vehicle, %Vehicle{} = vehicle, row} | events]} = state) do
+    {:event, vehicle, row, %State{state | events: events}}
   end
 
   defp insert_event_chunk({chunks, chunk_idx, chunk_max_idx}, idx, events) do
@@ -183,7 +194,8 @@ defmodule TeslaMate.Import.FakeApi do
   # One CSV row is one observation. Live, the online check (`get_vehicle`) and
   # the data fetch that follows it (`get_vehicle_with_state`) observe the same
   # moment, so the data fetch right after a check that read an online row reads
-  # that row again. Any other call takes the next row.
+  # that row again, and the row served last stays the same. Any other call
+  # takes the next row.
   defp serve(:get_vehicle_with_state, from, %State{online_check: %Vehicle{} = vehicle} = state) do
     reply(from, vehicle, %State{state | online_check: nil})
   end
@@ -193,12 +205,13 @@ defmodule TeslaMate.Import.FakeApi do
       {:done, %State{} = state} ->
         processing_complete(state)
 
-      {:event, %Vehicle{} = vehicle, %State{} = state}
+      {:event, %Vehicle{} = vehicle, _row, %State{} = state}
       when vehicle.drive_state.timestamp >= state.date_limit ->
         processing_complete(state)
 
-      {:event, %Vehicle{} = vehicle, %State{} = state} ->
-        reply(from, vehicle, %State{state | online_check: online_check(action, vehicle)})
+      {:event, %Vehicle{} = vehicle, row, %State{} = state} ->
+        state = %State{state | online_check: online_check(action, vehicle), last_served_row: row}
+        reply(from, vehicle, state)
 
       {:error, :chunk_not_yet_received, %State{} = state} ->
         state

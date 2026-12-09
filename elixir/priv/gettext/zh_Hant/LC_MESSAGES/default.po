@@ -732,16 +732,10 @@ msgstr "縮小地圖"
 msgid "invalid values for %{fields}"
 msgstr "%{fields} 的值無效"
 
-#: lib/teslamate_web/live/import_live/index.ex:126
+#: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
 msgstr "無法解析此列"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:86
-#, elixir-autogen, elixir-format
-msgid "Skipped %{count} malformed row. Valid rows continued."
-msgid_plural "Skipped %{count} malformed rows. Valid rows continued."
-msgstr[0] "已略過 %{count} 列格式錯誤的資料，有效的資料列已繼續匯入。"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:94
 #, elixir-autogen, elixir-format
@@ -803,37 +797,32 @@ msgstr "確定要捨棄這次中斷的匯入嗎？已完成檔案的進度記錄
 msgid "Interrupted import discarded."
 msgstr "已捨棄中斷的匯入。"
 
-#: lib/teslamate_web/live/import_live/index.ex:130
+#: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
 msgstr "匯入檔案中找不到完整的車輛資料。"
 
-#: lib/teslamate_web/live/import_live/index.ex:139
+#: lib/teslamate_web/live/import_live/index.ex:143
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
 msgstr "找不到匯入檔案。"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:116
-#, elixir-autogen, elixir-format
-msgid "Showing the first %{count} malformed rows."
-msgstr "顯示前 %{count} 列格式錯誤的資料。"
 
 #: lib/teslamate_web/live/import_live/index.ex:81
 #, elixir-autogen, elixir-format
 msgid "The import can no longer be discarded."
 msgstr "此匯入已無法捨棄。"
 
-#: lib/teslamate_web/live/import_live/index.ex:145
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr "無法開始匯入。"
 
-#: lib/teslamate_web/live/import_live/index.ex:134
+#: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
 msgstr "匯入檔案包含多輛車的資料。"
 
-#: lib/teslamate_web/live/import_live/index.ex:142
+#: lib/teslamate_web/live/import_live/index.ex:146
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr "匯入已不在待命狀態，請重新整理頁面後再試一次。"
@@ -954,3 +943,19 @@ msgstr "權杖更新失敗：%{reason}"
 #, elixir-autogen, elixir-format
 msgid "Sign in failed, see the logs for details"
 msgstr "登入失敗，詳細資訊請查看記錄"
+
+#: lib/teslamate_web/live/import_live/index.ex:126
+#, elixir-autogen, elixir-format
+msgid "drive or charging session could not be stored and was removed"
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:116
+#, elixir-autogen, elixir-format
+msgid "Showing the first %{count} skipped rows."
+msgstr "顯示前 %{count} 列略過的資料。"
+
+#: lib/teslamate_web/live/import_live/index.html.heex:86
+#, elixir-autogen, elixir-format
+msgid "Skipped %{count} row. Valid rows continued."
+msgid_plural "Skipped %{count} rows. Valid rows continued."
+msgstr[0] "已略過 %{count} 列資料，有效的資料列已繼續匯入。"

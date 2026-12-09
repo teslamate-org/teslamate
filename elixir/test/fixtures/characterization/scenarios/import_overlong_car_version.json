@@ -3,5 +3,5 @@
     "directory": "13_overlong_car_version",
     "timezone": "Etc/UTC"
   },
-  "description": "Pins #6052: a software version too long for the database aborts the import instead of rejecting the rows; the golden changes when that is fixed. Import of rows that report a software version of 260 characters: the car is created, no state, position or version is stored, and the import ends in a value too long error."
+  "description": "Import of rows that report a software version of 260 characters, too long for the database: every row is rejected as invalid fields, no car is created, and the import ends in the error vehicle_data_incomplete."
 }

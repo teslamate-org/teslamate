@@ -228,6 +228,11 @@ TeslaMate skips that row and continues with the remaining valid rows. The import
 source file, CSV row number, and invalid field names without displaying the row's values. Review
 that report before removing the import files. The raw-free rejection details persist if the import
 is interrupted. A skipped row can make a nearby drive or charging summary incomplete.
+
+If a drive or charging session as a whole has values that TeslaMate cannot store, such as a drive
+that stays open for months because the rows that would end it are missing, TeslaMate skips that
+session, removes what it had already imported of it, lists the row that ended it in the report and
+continues the import.
 :::
 
 :::note

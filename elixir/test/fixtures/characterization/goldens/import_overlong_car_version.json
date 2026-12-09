@@ -1,49 +1,97 @@
 {
   "database": {
     "addresses": [],
-    "car_settings": [
-      {
-        "enabled": true,
-        "free_supercharging": false,
-        "id": "car_setting_1",
-        "lfp_battery": false,
-        "req_not_unlocked": false,
-        "suspend_after_idle_min": 15,
-        "suspend_min": 12,
-        "use_streaming_api": true
-      }
-    ],
-    "cars": [
-      {
-        "display_priority": 1,
-        "efficiency": null,
-        "eid": "<volatile>",
-        "exterior_color": null,
-        "id": "$car",
-        "inserted_at": "<volatile>",
-        "marketing_name": null,
-        "model": null,
-        "name": "OverlongVersion",
-        "settings_id": "car_setting_1",
-        "spoiler_type": null,
-        "trim_badging": null,
-        "updated_at": "<volatile>",
-        "vid": 1111111111,
-        "vin": "1YYSA1YYYFF08YYYY",
-        "wheel_type": null
-      }
-    ],
+    "car_settings": [],
+    "cars": [],
     "charges": [],
     "charging_processes": [],
     "drives": [],
     "geofences": [],
     "import_file_checkpoints": [],
-    "import_rejections": [],
+    "import_rejections": [
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 2,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_2",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 3,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_3",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 4,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_4",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 5,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_5",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 6,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_6",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 7,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_state.car_version"],
+        "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+        "file_name": "012018.csv",
+        "id": "import_rejection_7",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 8,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
     "import_runs": [
       {
-        "car_id": "$car",
+        "car_id": null,
         "date_limit": null,
-        "date_limit_captured": true,
+        "date_limit_captured": false,
         "id": "import_run_1",
         "inserted_at": "<volatile>",
         "source_key": "$source_key",
@@ -67,14 +115,60 @@
           "file": "012018.csv"
         }
       ],
-      "message": {
-        "exception": "Postgrex.Error",
-        "message": "ERROR 22001 (string_data_right_truncation) value too long for type character varying(255)",
-        "stacktrace": "<omitted>"
-      },
-      "rejected_rows": 0,
+      "message": "vehicle_data_incomplete",
+      "rejected_rows": 7,
       "rejection_example_limit": 100,
-      "rejection_examples": [],
+      "rejection_examples": [
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 2
+        },
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 3
+        },
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 4
+        },
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 5
+        },
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 6
+        },
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 7
+        },
+        {
+          "fields": ["vehicle_state.car_version"],
+          "file": "012018.csv",
+          "file_fingerprint": "0bb88038df32fed50656413cb882c4342e3e5062f41a2dd492ae2765278c52cc",
+          "reason": "invalid_fields",
+          "row": 8
+        }
+      ],
       "rejection_examples_truncated": false,
       "resume_timezone": "Etc/UTC",
       "state": "error"
