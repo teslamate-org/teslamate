@@ -69,7 +69,7 @@
         "battery_heater_on": false,
         "battery_level": 80,
         "car_id": "$car",
-        "date": "2023-11-01T15:55:12.000000",
+        "date": "2023-11-01T15:54:12.000000",
         "drive_id": null,
         "driver_temp_setting": "21.1",
         "elevation": null,
@@ -77,14 +77,14 @@
         "fan_status": 0,
         "id": "position_1",
         "ideal_battery_range_km": "429.58",
-        "inside_temp": "24.2",
+        "inside_temp": "24.1",
         "is_climate_on": false,
         "is_front_defroster_on": false,
         "is_rear_defroster_on": false,
         "latitude": "0.000000",
         "longitude": "0.000000",
         "odometer": 61972.940424,
-        "outside_temp": null,
+        "outside_temp": "21.5",
         "passenger_temp_setting": "21.1",
         "power": 0,
         "rated_battery_range_km": "340.70",
@@ -101,7 +101,7 @@
         "battery_heater_on": false,
         "battery_level": 79,
         "car_id": "$car",
-        "date": "2023-11-01T23:34:12.000000",
+        "date": "2023-11-01T23:33:12.000000",
         "drive_id": null,
         "driver_temp_setting": "21.1",
         "elevation": null,
@@ -131,7 +131,7 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2023-11-01T15:55:12.000000",
+        "end_date": "2023-11-01T15:54:12.000000",
         "id": "state_1",
         "start_date": "2023-11-01T10:18:11.000000",
         "state": "asleep"
@@ -140,12 +140,12 @@
         "car_id": "$car",
         "end_date": "2023-11-01T22:49:11.000000",
         "id": "state_2",
-        "start_date": "2023-11-01T15:55:12.000000",
+        "start_date": "2023-11-01T15:54:12.000000",
         "state": "online"
       },
       {
         "car_id": "$car",
-        "end_date": "2023-11-01T23:34:12.000000",
+        "end_date": "2023-11-01T23:33:12.000000",
         "id": "state_3",
         "start_date": "2023-11-01T22:49:11.000000",
         "state": "asleep"
@@ -154,16 +154,16 @@
         "car_id": "$car",
         "end_date": null,
         "id": "state_4",
-        "start_date": "2023-11-01T23:34:12.000000",
+        "start_date": "2023-11-01T23:33:12.000000",
         "state": "online"
       }
     ],
     "updates": [
       {
         "car_id": "$car",
-        "end_date": "2023-11-01T15:55:12.000000",
+        "end_date": "2023-11-01T15:54:12.000000",
         "id": "update_1",
-        "start_date": "2023-11-01T15:55:12.000000",
+        "start_date": "2023-11-01T15:54:12.000000",
         "version": "2019.28.3.1 f9e95acd"
       }
     ]

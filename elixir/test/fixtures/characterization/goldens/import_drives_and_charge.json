@@ -1859,7 +1859,7 @@
         "battery_heater_on": false,
         "battery_level": 60,
         "car_id": "$car",
-        "date": "2016-06-26T14:59:31.000000",
+        "date": "2016-06-26T14:58:31.000000",
         "drive_id": null,
         "driver_temp_setting": "20.3",
         "elevation": null,
@@ -3075,7 +3075,7 @@
         "car_id": "$car",
         "end_date": "2016-07-01T07:25:33.000000",
         "id": "state_1",
-        "start_date": "2016-06-26T14:59:31.000000",
+        "start_date": "2016-06-26T14:58:31.000000",
         "state": "online"
       },
       {
@@ -3089,9 +3089,9 @@
     "updates": [
       {
         "car_id": "$car",
-        "end_date": "2016-06-26T14:59:31.000000",
+        "end_date": "2016-06-26T14:58:31.000000",
         "id": "update_1",
-        "start_date": "2016-06-26T14:59:31.000000",
+        "start_date": "2016-06-26T14:58:31.000000",
         "version": "2.20.30"
       }
     ]

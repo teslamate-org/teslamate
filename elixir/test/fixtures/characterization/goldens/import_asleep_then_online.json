@@ -78,7 +78,7 @@
         "battery_heater_on": false,
         "battery_level": 70,
         "car_id": "$car",
-        "date": "2018-06-01T05:27:14.000000",
+        "date": "2018-06-01T05:26:13.000000",
         "drive_id": null,
         "driver_temp_setting": "20.0",
         "elevation": null,
@@ -86,7 +86,7 @@
         "fan_status": 0,
         "id": "position_1",
         "ideal_battery_range_km": "375.35",
-        "inside_temp": "19.6",
+        "inside_temp": "19.4",
         "is_climate_on": false,
         "is_front_defroster_on": false,
         "is_rear_defroster_on": false,
@@ -108,7 +108,7 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2018-06-01T05:27:14.000000",
+        "end_date": "2018-06-01T05:26:13.000000",
         "id": "state_1",
         "start_date": "2018-04-30T22:00:14.000000",
         "state": "asleep"
@@ -117,16 +117,16 @@
         "car_id": "$car",
         "end_date": null,
         "id": "state_2",
-        "start_date": "2018-06-01T05:27:14.000000",
+        "start_date": "2018-06-01T05:26:13.000000",
         "state": "online"
       }
     ],
     "updates": [
       {
         "car_id": "$car",
-        "end_date": "2018-06-01T05:27:14.000000",
+        "end_date": "2018-06-01T05:26:13.000000",
         "id": "update_1",
-        "start_date": "2018-06-01T05:27:14.000000",
+        "start_date": "2018-06-01T05:26:13.000000",
         "version": "2018.16 eac88a7"
       }
     ]
