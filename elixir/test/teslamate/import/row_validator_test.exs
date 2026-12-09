@@ -360,7 +360,7 @@ defmodule TeslaMate.Import.RowValidatorTest do
     ]
 
     test "rejects invalid UTF-8" do
-      for {field, path} <- @stored_strings, value <- ["a\xFFb", "caf\xC3", "\xC0\xAF"] do
+      for {field, path} <- @stored_strings, value <- ["a\xFFb", "abc\xC3", "\xC0\xAF"] do
         assert {:error, :invalid_fields, [^path]} =
                  @valid_row |> Map.put(field, value) |> RowValidator.parse("Etc/UTC")
       end
