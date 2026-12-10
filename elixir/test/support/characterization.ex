@@ -390,15 +390,14 @@ defmodule TeslaMate.Characterization do
   Normalisation follows the other kinds: ids become row labels, the import's
   car is `"$car"` (the car of its run), `inserted_at` and `updated_at` are
   masked, and the double-run diff masks what derives from the wall clock —
-  the start date `Log.start_drive/1` and `Log.start_charging_process/3` set
-  until the session is closed, the import's `completed_at`. Two values are
-  masked deterministically, since the double-run diff cannot catch them
-  reliably: the car's `eid`, a random number `LineParser` draws per row, and
-  the run's `source_key`, a hash of the absolute directory path, pinned as
-  `"$source_key"` when it is the hash of the scenario's directory. There is
-  no `mqtt` section: production starts no MQTT publisher in import mode.
-  What the import and its vehicle log is captured and dropped
-  (`ExUnit.CaptureLog`): the golden pins the outcome the log describes.
+  the import's `completed_at`. Two values are masked deterministically, since
+  the double-run diff cannot catch them reliably: the car's `eid`, a random
+  number `LineParser` draws per row, and the run's `source_key`, a hash of
+  the absolute directory path, pinned as `"$source_key"` when it is the hash
+  of the scenario's directory. There is no `mqtt` section: production starts
+  no MQTT publisher in import mode. What the import and its vehicle log is
+  captured and dropped (`ExUnit.CaptureLog`): the golden pins the outcome
+  the log describes.
 
   The dependency runs one way: `Import.replay/1` runs the import and returns
   its car, its source key and the canonical outcome; the harness dumps and

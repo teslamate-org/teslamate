@@ -1248,18 +1248,7 @@ defmodule TeslaMate.Vehicles.Vehicle do
         address_id = find_address_id(position, data)
 
         {:ok, cproc} =
-          Repo.transaction(fn ->
-            {:ok, cproc} =
-              call(data.deps.log, :start_charging_process, [
-                data.car,
-                position,
-                [address_id: address_id]
-              ])
-
-            :ok = insert_charge(cproc, vehicle, data)
-
-            cproc
-          end)
+          Repo.transaction(fn -> start_charging_process(position, address_id, vehicle, data) end)
 
         ["Charging", "SOC: #{lvl}%", geofence_name(cproc.geofence)]
         |> Enum.reject(&is_nil/1)
@@ -1450,14 +1439,7 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
         {:ok, %Log.ChargingProcess{charge_energy_added: added}} =
           Repo.transaction(fn ->
-            {:ok, cproc} =
-              call(data.deps.log, :start_charging_process, [
-                data.car,
-                position,
-                [address_id: address_id]
-              ])
-
-            :ok = insert_charge(cproc, put_charge_defaults(last), data)
+            cproc = start_charging_process(position, address_id, put_charge_defaults(last), data)
             :ok = insert_charge(cproc, put_charge_defaults(now), data)
             {:ok, cproc} = call(data.deps.log, :complete_charging_process, [cproc])
 
@@ -2021,9 +2003,33 @@ defmodule TeslaMate.Vehicles.Vehicle do
     end
   end
 
+  # Opens the charging process with its first charge, the charge state of the
+  # vehicle, inside the caller's transaction. It is dated with that charge, as
+  # Log.complete_charging_process/1 dates it from its charges, not with the
+  # date of its position, which the drive state carries: the charge is the
+  # data that starts it. A first charge that the changeset validation of
+  # Log.insert_charge/2 rejects is not stored; the charging process keeps its
+  # date until completing dates it with the first charge stored, if any.
+  defp start_charging_process(position, address_id, %Vehicle{} = first_charge, data) do
+    {:ok, cproc} =
+      call(data.deps.log, :start_charging_process, [
+        data.car,
+        position,
+        charge_date(first_charge),
+        [address_id: address_id]
+      ])
+
+    :ok = insert_charge(cproc, first_charge, data)
+
+    cproc
+  end
+
+  defp charge_date(%Vehicle{charge_state: charge_state}),
+    do: parse_timestamp(charge_state.timestamp)
+
   defp insert_charge(charging_process, %Vehicle{} = vehicle, data) do
     attrs = %{
-      date: parse_timestamp(vehicle.charge_state.timestamp),
+      date: charge_date(vehicle),
       battery_heater_on: vehicle.charge_state.battery_heater_on,
       battery_heater: vehicle.climate_state.battery_heater,
       battery_heater_no_power: vehicle.climate_state.battery_heater_no_power,
@@ -2231,7 +2237,7 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
     {:ok, drive} =
       Repo.transaction(fn ->
-        {:ok, drive} = call(deps.log, :start_drive, [car])
+        {:ok, drive} = call(deps.log, :start_drive, [car, position.date])
         {:ok, _pos} = call(deps.log, :insert_position, [drive, position])
         drive
       end)

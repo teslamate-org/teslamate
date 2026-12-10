@@ -106,8 +106,10 @@ defmodule TeslaMate.LogPositionTest do
     p2
   end
 
-  defp drive_fixture do
-    {:ok, drive} = Log.start_drive(car_fixture())
+  # Dated, by default, about when the first position insert_positions/2
+  # stores is.
+  defp drive_fixture(car \\ car_fixture(), date \\ DateTime.add(DateTime.utc_now(), -1, :hour)) do
+    {:ok, drive} = Log.start_drive(car, date)
     drive
   end
 
@@ -121,8 +123,7 @@ defmodule TeslaMate.LogPositionTest do
       [open, closed] =
         for end_date <- [nil, ~U[2024-01-01 00:10:00Z]] do
           {:ok, drive} =
-            Log.update_drive(drive_fixture(), %{
-              start_date: ~U[2024-01-01 00:00:00Z],
+            Log.update_drive(drive_fixture(car_fixture(), ~U[2024-01-01 00:00:00Z]), %{
               end_date: end_date
             })
 
@@ -141,7 +142,7 @@ defmodule TeslaMate.LogPositionTest do
     end
 
     test "selects a drive of any age queued for the terrain elevation when it was closed" do
-      {:ok, drive} = Log.update_drive(drive_fixture(), %{start_date: ~U[2020-01-01 00:00:00Z]})
+      drive = drive_fixture(car_fixture(), ~U[2020-01-01 00:00:00Z])
 
       for minute <- [0, 1] do
         {:ok, _position} =
@@ -161,10 +162,11 @@ defmodule TeslaMate.LogPositionTest do
     test "takes the drives whose lookups failed last, the one tried longest ago first" do
       [first, second] =
         for _drive <- 1..2 do
-          {:ok, drive} = Log.start_drive(car_fixture())
+          start = DateTime.add(DateTime.utc_now(), -60, :minute)
+          drive = drive_fixture(car_fixture(), start)
 
           for minute <- [0, 1] do
-            attrs = position_attrs(:poll, DateTime.add(DateTime.utc_now(), minute - 60, :minute))
+            attrs = position_attrs(:poll, DateTime.add(start, minute, :minute))
             {:ok, _position} = Log.insert_position(drive, %{attrs | odometer: 100.0 + minute})
           end
 
@@ -267,7 +269,7 @@ defmodule TeslaMate.LogPositionTest do
 
       # A stream position stored late, dated between p0 and p1: by date only
       # p3 lies in a stream gap, in the order stored p2 and p3.
-      {:ok, other_drive} = Log.start_drive(car_fixture())
+      other_drive = drive_fixture()
 
       [_s0, p0, _p1, _p2, p3] =
         insert_positions(other_drive, [:stream, :poll, :poll, :poll, :poll])
@@ -288,8 +290,8 @@ defmodule TeslaMate.LogPositionTest do
 
     test "selects neither the positions of another drive nor those outside of a drive" do
       car = car_fixture()
-      {:ok, drive} = Log.start_drive(car)
-      {:ok, other_drive} = Log.start_drive(car)
+      drive = drive_fixture(car)
+      other_drive = drive_fixture(car)
 
       [p0] = insert_positions(drive, [:poll])
       _positions = insert_positions(other_drive, [:poll])

@@ -1141,7 +1141,7 @@ defmodule TeslaMate.ImportTest do
         })
 
       {:ok, _} = Log.start_state(car, :online, date: ~U[2018-03-01 09:00:00.000000Z])
-      {:ok, native_drive} = Log.start_drive(car)
+      {:ok, native_drive} = Log.start_drive(car, ~U[2018-03-01 09:10:00.000000Z])
 
       {:ok, native_position} =
         Log.insert_position(native_drive, %{
@@ -1706,15 +1706,16 @@ defmodule TeslaMate.ImportTest do
 
   # A position is a date or a {date, odometer} pair.
   defp open_drive(car, positions) do
-    {:ok, drive} = Log.start_drive(car)
+    positions =
+      Enum.map(positions, fn
+        {%DateTime{} = date, odometer} -> {date, odometer}
+        %DateTime{} = date -> {date, 0.0}
+      end)
 
-    for position <- positions do
-      {date, odometer} =
-        case position do
-          {%DateTime{} = date, odometer} -> {date, odometer}
-          %DateTime{} = date -> {date, 0.0}
-        end
+    [{start_date, _odometer} | _] = positions
+    {:ok, drive} = Log.start_drive(car, start_date)
 
+    for {date, odometer} <- positions do
       {:ok, _} =
         Log.insert_position(drive, %{
           date: date,
@@ -1731,7 +1732,7 @@ defmodule TeslaMate.ImportTest do
 
   defp open_charging_process(car, [first | _] = dates) do
     {:ok, cproc} =
-      Log.start_charging_process(car, %{date: first, latitude: 52.0, longitude: 13.0})
+      Log.start_charging_process(car, %{date: first, latitude: 52.0, longitude: 13.0}, first)
 
     for {date, i} <- Enum.with_index(dates) do
       {:ok, _} =

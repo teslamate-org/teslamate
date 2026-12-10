@@ -36,7 +36,7 @@ defmodule TeslaMate.LogOpenSessionsTest do
 
       native_drive = open_drive(car, [~U[2018-03-01 10:00:00Z]])
       straddling_drive = open_drive(car, [~U[2018-02-28 23:59:00Z], ~U[2018-03-01 00:00:00Z]])
-      {:ok, empty_drive} = Log.start_drive(car)
+      empty_drive = open_drive(car, [])
       native_cproc = open_charging_process(car, [~U[2018-03-02 10:00:00Z]])
       other_drive = open_drive(other_car, [~U[2018-01-01 10:00:00Z]])
 
@@ -56,7 +56,7 @@ defmodule TeslaMate.LogOpenSessionsTest do
       car = car_fixture()
 
       drive = open_drive(car, [~U[2018-03-01 10:00:00Z]])
-      {:ok, empty_drive} = Log.start_drive(car)
+      empty_drive = open_drive(car, [])
       cproc = open_charging_process(car, [])
 
       assert {:ok, removed} = Log.delete_open_sessions_before(car, nil)
@@ -88,7 +88,7 @@ defmodule TeslaMate.LogOpenSessionsTest do
 
       _native_drive = open_drive(car, [~U[2018-03-01 10:00:00Z]])
       _straddling_drive = open_drive(car, [~U[2018-02-28 23:59:00Z], ~U[2018-03-01 00:00:00Z]])
-      {:ok, _empty_drive} = Log.start_drive(car)
+      _empty_drive = open_drive(car, [])
       _native_cproc = open_charging_process(car, [~U[2018-03-02 10:00:00Z]])
       _other_drive = open_drive(other_car, [~U[2018-01-01 10:00:00Z]])
 
@@ -102,7 +102,7 @@ defmodule TeslaMate.LogOpenSessionsTest do
       car = car_fixture()
 
       drive = open_drive(car, [~U[2018-03-01 10:00:00Z]])
-      {:ok, empty_drive} = Log.start_drive(car)
+      empty_drive = open_drive(car, [])
       cproc = open_charging_process(car, [])
 
       assert Enum.map(Log.list_open_sessions_before(car, nil), & &1.id) ==
@@ -164,8 +164,11 @@ defmodule TeslaMate.LogOpenSessionsTest do
     car
   end
 
+  # Each session is dated with its first row. One without any rows gets a
+  # start_date before the limit: only its rows date it, so it is kept all the
+  # same.
   defp open_drive(car, dates) do
-    {:ok, drive} = Log.start_drive(car)
+    {:ok, drive} = Log.start_drive(car, List.first(dates, ~U[2018-01-01 00:00:00Z]))
 
     for date <- dates do
       {:ok, _} = Log.insert_position(drive, %{date: date, latitude: 0.0, longitude: 0.0})
@@ -176,11 +179,11 @@ defmodule TeslaMate.LogOpenSessionsTest do
 
   defp open_charging_process(car, dates) do
     {:ok, cproc} =
-      Log.start_charging_process(car, %{
-        date: List.first(dates, ~U[2018-01-01 00:00:00Z]),
-        latitude: 0.0,
-        longitude: 0.0
-      })
+      Log.start_charging_process(
+        car,
+        %{date: List.first(dates, ~U[2018-01-01 00:00:00Z]), latitude: 0.0, longitude: 0.0},
+        List.first(dates, ~U[2018-01-01 00:00:00Z])
+      )
 
     for date <- dates do
       {:ok, _} =

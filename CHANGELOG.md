@@ -25,6 +25,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(import): close a drive and complete a charge that is still running when the import completes, fails or is interrupted, so they carry the dates of their first and last data point (#6068 - @JakobLichterfeld)
 - fix(import): remove a drive or charge still running when the import ends that TeslaMate cannot save, such as one lasting more than 23 days, and list it with the skipped rows, so you see what the import removed (#6068 - @JakobLichterfeld)
 - fix(import): keep an import incomplete while a drive or charge still running at its end cannot be closed, and retry closing it when TeslaMate restarts, so a complete import leaves no drive or charge open (#6068 - @JakobLichterfeld)
+- fix(vehicle): give a drive or charge the date of its first data point as soon as it starts, so the dashboards show its actual start while it is still running (#6069 - @JakobLichterfeld)
 
 #### Build, CI, internal
 

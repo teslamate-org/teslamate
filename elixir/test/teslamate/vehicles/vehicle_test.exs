@@ -356,8 +356,8 @@ defmodule TeslaMate.Vehicles.VehicleTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 8}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 8}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 80}}
       assert_receive {:close_drive, ^drive}
@@ -380,7 +380,7 @@ defmodule TeslaMate.Vehicles.VehicleTest do
 
       :ok = start_vehicle(name, events)
 
-      assert_receive {:start_drive, _car}
+      assert_receive {:start_drive, _car, %DateTime{}}
       assert_receive {:close_drive, %Drive{}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :start}}}
 

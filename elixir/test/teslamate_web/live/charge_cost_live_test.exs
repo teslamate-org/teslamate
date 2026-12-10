@@ -14,7 +14,11 @@ defmodule TeslaMateWeb.ChargeLive.CostTest do
       # incomplete
 
       {:ok, %ChargingProcess{id: id} = cp} =
-        Log.start_charging_process(car, %{date: DateTime.utc_now(), latitude: 0, longitude: 0})
+        Log.start_charging_process(
+          car,
+          %{date: DateTime.utc_now(), latitude: 0, longitude: 0},
+          DateTime.utc_now()
+        )
 
       assert {:ok, _view, html} = live(conn, "/charge-cost/#{id}")
 

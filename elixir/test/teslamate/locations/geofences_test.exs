@@ -649,7 +649,7 @@ defmodule TeslaMate.LocationsGeofencesTest do
       }
     ]
 
-    {:ok, drive} = Log.start_drive(car)
+    {:ok, drive} = Log.start_drive(car, ~U[2019-04-06 10:19:02Z])
 
     for p <- positions do
       {:ok, _} = Log.insert_position(drive, p)
@@ -662,11 +662,11 @@ defmodule TeslaMate.LocationsGeofencesTest do
 
   defp create_charging_process(car, %{latitude: lat, longitude: lng}) do
     {:ok, charging_process_id} =
-      Log.start_charging_process(car, %{
-        date: DateTime.utc_now(),
-        latitude: lat,
-        longitude: lng
-      })
+      Log.start_charging_process(
+        car,
+        %{date: DateTime.utc_now(), latitude: lat, longitude: lng},
+        ~U[2019-04-05 16:01:27Z]
+      )
 
     charges = [
       %{

@@ -13,7 +13,7 @@ defmodule TeslaMate.RepairTest do
   test "fills in the missing addresses, spacing the requests to Nominatim" do
     {:ok, car} = Log.create_car(%{efficiency: 0.153, eid: 42, model: "M3", vid: 42, vin: "xxxxx"})
 
-    {:ok, drive} = Log.start_drive(car)
+    {:ok, drive} = Log.start_drive(car, ~U[2019-04-06 10:19:02Z])
 
     for {date, lat, lng, km} <- [
           {"2019-04-06 10:19:02", 52.514521, 13.350144, 284.8},
@@ -32,7 +32,11 @@ defmodule TeslaMate.RepairTest do
     {:ok, %Drive{start_address_id: nil, end_address_id: nil}} = Log.close_drive(drive)
 
     {:ok, %ChargingProcess{address_id: nil} = cproc} =
-      Log.start_charging_process(car, %{date: DateTime.utc_now(), latitude: 0.0, longitude: 0.0})
+      Log.start_charging_process(
+        car,
+        %{date: DateTime.utc_now(), latitude: 0.0, longitude: 0.0},
+        DateTime.utc_now()
+      )
 
     # Runs the repair in the test process, which is told about each pause
     assert {:noreply, _state} = Repair.handle_cast(:repair, %Repair.State{limit: 10})
