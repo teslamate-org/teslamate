@@ -102,6 +102,40 @@ defmodule TeslaMate.LogChargingTest do
              }
     end
 
+    # Given a stored position of the car, the charging process references it
+    # and stores no position of its own.
+    test "references a stored position of the car instead of storing another one" do
+      car = car_fixture()
+
+      {:ok, %Locations.GeoFence{id: geofence_id}} =
+        Locations.create_geofence(%{name: "home", latitude: 0.0, longitude: 0.0, radius: 50})
+
+      {:ok, %Position{id: position_id} = position} = Log.insert_position(car, @valid_pos_attrs)
+
+      assert {:ok, %ChargingProcess{} = cproc} =
+               Log.start_charging_process(car, position, @valid_attrs.date)
+
+      assert %ChargingProcess{
+               position_id: ^position_id,
+               position: %Position{id: ^position_id},
+               geofence_id: ^geofence_id
+             } = cproc
+
+      assert [%Position{id: ^position_id}] = Repo.all(Position)
+    end
+
+    test "refuses a stored position of another car" do
+      car = car_fixture()
+      other_car = car_fixture(%{eid: 43, vid: 43, vin: "yyyyy"})
+      {:ok, position} = Log.insert_position(other_car, @valid_pos_attrs)
+
+      assert_raise FunctionClauseError, fn ->
+        Log.start_charging_process(car, position, @valid_attrs.date)
+      end
+
+      assert Repo.all(ChargingProcess) == []
+    end
+
     test "leaves address blank without an address" do
       car = car_fixture()
 

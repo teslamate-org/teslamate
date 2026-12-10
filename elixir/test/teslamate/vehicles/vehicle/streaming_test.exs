@@ -595,7 +595,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       assert_receive {:start_state, ^car, :online, date: ^d4}
 
-      # The poll that ended the drive is its last position only (#6055).
+      # The poll that ended the drive is the drive's last position.
       refute_receive {:insert_position, _car_or_drive, %{date: ^d4}}
 
       assert_receive {:start_drive, ^car, ^d5}
@@ -631,7 +631,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       assert_receive {:close_drive, ^drive}
       assert_receive {:start_state, ^car, :online, date: ^d3}
 
-      # The poll that ended the drive is its last position only (#6055).
+      # The poll that ended the drive is the drive's last position.
       refute_receive {:insert_position, _car_or_drive, %{date: ^d3}}
     end
   end

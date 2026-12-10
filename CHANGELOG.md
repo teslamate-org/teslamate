@@ -2,6 +2,8 @@
 
 ## [unreleased]
 
+TeslaMate stores the data point at which a drive or charge starts or ends as one position. This reduces database writes and makes the speed histogram on Drive Stats, the elevation summary on Drive Details and the consumption on Charging Stats, Efficiency, Statistics and Trip correct.
+
 ### NixOS: Grafana plugins come from the configuration
 
 Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana 13.2 or later the [NixOS module](https://docs.teslamate.org/docs/installation/nixos) now installs it through `services.grafana.declarativePlugins`. From then on, Grafana loads plugins only from that list: plugins you installed by hand into Grafana's data directory are no longer loaded. Add them to `services.grafana.declarativePlugins` in your configuration.
@@ -27,7 +29,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(import): keep an import incomplete while a drive or charge still running at its end cannot be closed, and retry closing it when TeslaMate restarts, so a complete import leaves no drive or charge open (#6068 - @JakobLichterfeld)
 - fix(vehicle): give a drive or charge the date of its first data point as soon as it starts, so the dashboards show its actual start while it is still running (#6069 - @JakobLichterfeld)
 - fix(import): keep the data point at which the car falls asleep or goes offline, so imported asleep and offline states start at that point and a single offline data point is no longer lost (#6072 - @JakobLichterfeld)
-- fix(vehicle): log the data point at which a drive or charge starts or ends without a copy outside the drive or charge, so the speed histogram on Drive Stats, the elevation summary on Drive Details and the consumption on Charging Stats, Efficiency, Statistics and Trip are correct (#6073 - @JakobLichterfeld)
+- fix(vehicle): log the data point at which a drive or charge starts or ends as one position, which reduces database writes and makes the speed histogram on Drive Stats, the elevation summary on Drive Details and the consumption on Charging Stats, Efficiency, Statistics and Trip correct (#6073 - @JakobLichterfeld)
 
 #### Build, CI, internal
 

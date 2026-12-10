@@ -2,6 +2,7 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
   use TeslaMate.VehicleCase, async: false
 
   alias TeslaMate.Vehicles.Vehicle.Summary
+  alias TeslaMate.Log
   alias TeslaMate.Log.Drive
 
   test "logs a full drive", %{test: name} do
@@ -304,6 +305,35 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     end
 
     @tag :capture_log
+    # A poll is stored as one position. The charging process inferred from
+    # the gained range starts at the drive's last position, which it
+    # references.
+    test "starts a charging process inferred from range gained offline at the drive's last position",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events =
+        [
+          {:ok, online_event(now_ts)},
+          drive_event(now_ts, 0.1, 30, 20, 200, 0),
+          drive_event(now_ts + 1, 0.15, 30, 20, 200, 0)
+        ] ++
+          List.duplicate({:ok, %TeslaApi.Vehicle{state: "offline"}}, 20) ++
+          [drive_event(now_ts + 1 + :timer.minutes(5), 0.2, 20, 80, 300, 45)]
+
+      :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+      last_date = DateTime.from_unix!(now_ts + 1, :millisecond)
+
+      assert_receive {:insert_position, %Drive{} = drive, %{date: ^last_date} = attrs}, 300
+      assert_receive {:close_drive, ^drive}, 300
+
+      # LogMock hands back the stored position as Log.Position built from attrs.
+      position = struct!(Log.Position, attrs)
+      assert_receive {:start_charging_process, _car, ^position, _start_date, _opts}, 300
+      refute_received {:insert_position, _car_or_drive, %{date: ^last_date}}
+    end
+
     test "interprets a significant offline period while driving with SOC gains as charge session",
          %{test: name} do
       now = DateTime.utc_now()
@@ -855,8 +885,8 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
     end
   end
 
-  # #6055: one poll is stored as one position, whichever transitions it
-  # passes through.
+  # One poll is stored as one position, whichever transitions it passes
+  # through.
   describe "a poll that ends or starts a drive" do
     test "is stored once if it ends a drive: as the drive's last position", %{test: name} do
       now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
@@ -900,9 +930,9 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       refute_receive {:insert_position, _car_or_drive, %{date: ^date}}
     end
 
-    # The poll is the drive's last position and the charging process's
-    # position: each owns its position and deletes it with an open session.
-    test "is stored as the drive's last position and the charging process's position if it ends a drive and starts a charging process",
+    # The poll is stored once, as the drive's last position, which the
+    # charging process references as its position.
+    test "is stored once if it ends a drive and starts a charging process: as the drive's last position, which the charging process references",
          %{test: name} do
       now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
 
@@ -929,10 +959,13 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
 
       date = DateTime.from_unix!(now_ts + 3, :millisecond)
 
-      assert_receive {:insert_position, %Drive{} = drive, %{date: ^date}}
+      assert_receive {:insert_position, %Drive{} = drive, %{date: ^date} = attrs}
       assert_receive {:close_drive, ^drive}
       assert_receive {:start_state, car, :online, date: ^date}
-      assert_receive {:start_charging_process, ^car, %{date: ^date}, _charge_start, _opts}
+
+      # LogMock hands back the stored position as Log.Position built from attrs.
+      position = struct!(Log.Position, attrs)
+      assert_receive {:start_charging_process, ^car, ^position, _charge_start, _opts}
       refute_receive {:insert_position, _car_or_drive, %{date: ^date}}
     end
   end

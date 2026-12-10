@@ -63,9 +63,13 @@ defmodule TeslaMate.Vehicles.Vehicle do
               # nil whenever the vehicle is not in the :driving state (see reset_activity/1).
               driving_status: nil,
               # Poll positions stored for the current drive since its last stream
-              # position or its start (see drive_position_stored/2), from which
+              # position or its start (see drive_position_stored/3), from which
               # Log.in_stream_gap?/1 tells whether the next poll lies in a stream gap.
-              polls_since_stream_position: 0
+              polls_since_stream_position: 0,
+              # The last position stored for the current drive (see
+              # drive_position_stored/3). A charging process inferred from range
+              # gained while the car was offline starts at this position.
+              last_drive_position: nil
   end
 
   @asleep_interval 30
@@ -779,10 +783,10 @@ defmodule TeslaMate.Vehicles.Vehicle do
       ) do
     case stream_data do
       %Stream.Data{shift_state: shift_state} when shift_state in ~w(D N R) ->
-        {:ok, _position} =
+        {:ok, position} =
           call(data.deps.log, :insert_position, [drv, create_drive_position(stream_data, data)])
 
-        data = drive_position_stored(data, stream_data)
+        data = drive_position_stored(data, stream_data, position)
         vehicle = merge(data.last_response, stream_data)
         now = data.deps.clock.utc_now()
 
@@ -1132,12 +1136,18 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
   # A drive or a charging process that the poll starts stores it as its own
   # position: the drive's first, the charging process's.
-  def handle_event(:internal, {:update, {:online, vehicle}}, :start, %Data{} = data),
-    do: start_online(vehicle, activity(vehicle) not in [:driving, :charging], data)
+  def handle_event(:internal, {:update, {:online, vehicle}} = event, :start, %Data{} = data),
+    do: start_online(vehicle, activity(vehicle) not in [:driving, :charging], event, data)
 
-  # The poll that ended a drive is stored already, as the drive's last position.
-  def handle_event(:internal, {:update, {:online, vehicle}, :stored}, :start, %Data{} = data),
-    do: start_online(vehicle, false, data)
+  # The poll that ended a drive is stored already, as the drive's last
+  # position. The event carries that position on to :online.
+  def handle_event(
+        :internal,
+        {:update, {:online, vehicle}, {:stored, %Log.Position{}}} = event,
+        :start,
+        %Data{} = data
+      ),
+      do: start_online(vehicle, false, event, data)
 
   #### :online
 
@@ -1147,78 +1157,11 @@ defmodule TeslaMate.Vehicles.Vehicle do
   end
 
   def handle_event(:internal, {:update, {:online, vehicle}}, state, %Data{} = data)
-      when state == :online or (is_tuple(state) and elem(state, 0) == :suspended) do
-    if match?({:suspended, _}, state) do
-      duration_str =
-        data.deps.clock.utc_now()
-        |> diff_seconds(data.last_used, data)
-        |> Convert.sec_to_str()
-        |> Enum.reject(&String.ends_with?(&1, "s"))
-        |> Enum.join(" ")
+      when state == :online or (is_tuple(state) and elem(state, 0) == :suspended),
+      do: handle_online(vehicle, nil, state, data)
 
-      Logger.info("Vehicle is still online. Falling asleep for: #{duration_str}",
-        car_id: data.car.id
-      )
-    end
-
-    case activity(vehicle) do
-      :updating ->
-        Logger.info("Update / Start", car_id: data.car.id)
-
-        date = parse_timestamp(vehicle.vehicle_state.timestamp)
-        {:ok, update} = call(data.deps.log, :start_update, [data.car, [date: date]])
-
-        :ok = disconnect_stream(data)
-
-        {:next_state, :updating,
-         %{
-           data
-           | last_state_change: state_change_date(vehicle, data),
-             last_used: data.deps.clock.utc_now(),
-             stream_pid: nil,
-             current_update: update
-         }, [broadcast_summary(), schedule_fetch(15, data)]}
-
-      :driving ->
-        Logger.info("Start of drive initiated by: #{inspect(vehicle.drive_state)}")
-
-        {drive, data} = start_drive(vehicle, state_change_date(vehicle, data), data)
-
-        interval = if streaming?(data), do: default_interval(), else: driving_interval()
-
-        {:next_state, :driving, %{data | current_drive: drive, driving_status: :available},
-         [
-           broadcast_summary(),
-           schedule_fetch(interval, data)
-         ]}
-
-      :charging ->
-        position = create_position(vehicle, data)
-        address_id = find_address_id(position, data)
-
-        {:ok, cproc} =
-          Repo.transaction(fn -> start_charging_process(position, address_id, vehicle, data) end)
-
-        ["Charging", "SOC: #{vehicle.charge_state.battery_level}%", geofence_name(cproc.geofence)]
-        |> Enum.reject(&is_nil/1)
-        |> Enum.join(" / ")
-        |> Logger.info(car_id: data.car.id)
-
-        :ok = disconnect_stream(data)
-
-        {:next_state, :charging,
-         %Data{
-           data
-           | last_state_change: state_change_date(vehicle, data),
-             last_used: data.deps.clock.utc_now(),
-             stream_pid: nil,
-             current_charging_process: cproc
-         }, [broadcast_summary(), schedule_fetch(5, data), schedule_position_storing(data)]}
-
-      nil ->
-        try_to_suspend(vehicle, state, data)
-    end
-  end
+  def handle_event(:internal, {:update, {:online, vehicle}, {:stored, pos}}, :online, data),
+    do: handle_online(vehicle, pos, :online, data)
 
   #### :suspended
 
@@ -1381,7 +1324,9 @@ defmodule TeslaMate.Vehicles.Vehicle do
       has_gained_range? and offline_min >= 5 ->
         unless is_nil(drv), do: timeout_drive(drv, data)
 
-        position = create_position(last, data)
+        # A poll is stored as one position. The charging process starts at the
+        # drive's last position stored before the car went offline.
+        %Log.Position{} = position = data.last_drive_position
         address_id = find_address_id(position, data)
 
         {:ok, %Log.ChargingProcess{charge_energy_added: added}} =
@@ -1452,10 +1397,10 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
     case vehicle do
       %Vehicle{drive_state: %Drive{shift_state: shift_state}} when shift_state in ~w(D N R) ->
-        {:ok, _pos} =
+        {:ok, position} =
           call(data.deps.log, :insert_position, [drv, create_drive_position(vehicle, data)])
 
-        data = drive_position_stored(data, vehicle)
+        data = drive_position_stored(data, vehicle, position)
 
         {:keep_state, %{data | last_used: data.deps.clock.utc_now()},
          [broadcast_summary(), schedule_fetch(interval, data)]}
@@ -1463,13 +1408,13 @@ defmodule TeslaMate.Vehicles.Vehicle do
       %Vehicle{drive_state: %Drive{shift_state: shift_state}} when shift_state in [nil, "P"] ->
         position = create_drive_position(vehicle, data)
 
-        {:ok, %Log.Drive{distance: km, duration_min: min} = drive} =
+        {:ok, {position, %Log.Drive{distance: km, duration_min: min} = drive}} =
           Repo.transaction(fn ->
-            {:ok, _pos} = call(data.deps.log, :insert_position, [drv, position])
+            {:ok, position} = call(data.deps.log, :insert_position, [drv, position])
 
             {:ok, drive} = call(data.deps.log, :close_drive, [drv])
 
-            drive
+            {position, drive}
           end)
 
         :ok = put_drive_addresses(drive, data)
@@ -1478,7 +1423,7 @@ defmodule TeslaMate.Vehicles.Vehicle do
         Logger.info("Driving / Ended / #{km && round(km)} km – #{min} min", car_id: data.car.id)
 
         {:next_state, :start, reset_activity(%{data | last_used: data.deps.clock.utc_now()}),
-         {:next_event, :internal, {:update, {:online, vehicle}, :stored}}}
+         {:next_event, :internal, {:update, {:online, vehicle}, {:stored, position}}}}
 
       %Vehicle{drive_state: nil} ->
         Logger.warning("drive_state is nil!", car_id: data.car.id)
@@ -1923,11 +1868,15 @@ defmodule TeslaMate.Vehicles.Vehicle do
   defp create_drive_position(%Stream.Data{} = stream_data, %Data{} = data),
     do: create_position(stream_data, data)
 
-  defp drive_position_stored(%Data{polls_since_stream_position: n} = data, %Vehicle{}),
-    do: %Data{data | polls_since_stream_position: n + 1}
+  defp drive_position_stored(
+         %Data{polls_since_stream_position: n} = data,
+         %Vehicle{},
+         %Log.Position{} = position
+       ),
+       do: %Data{data | polls_since_stream_position: n + 1, last_drive_position: position}
 
-  defp drive_position_stored(%Data{} = data, %Stream.Data{}),
-    do: %Data{data | polls_since_stream_position: 0}
+  defp drive_position_stored(%Data{} = data, %Stream.Data{}, %Log.Position{} = position),
+    do: %Data{data | polls_since_stream_position: 0, last_drive_position: position}
 
   # A position whose lookup cannot answer is recorded without elevation;
   # Terrain adds it later to a position of a drive, and a position outside a
@@ -2176,10 +2125,88 @@ defmodule TeslaMate.Vehicles.Vehicle do
     end
   end
 
-  # Starts the online state with the poll, which :online handles next. A poll
-  # is stored as one position (#6055), so :start stores it only if no drive
+  # Handles an online poll in :online or :suspended. A poll is stored as one
+  # position. If the poll ended a drive, it is stored already as the drive's
+  # last position, and stored_position is that position; otherwise it is nil.
+  # A charging process the poll starts references stored_position instead of
+  # storing the poll again.
+  defp handle_online(%Vehicle{} = vehicle, stored_position, state, %Data{} = data) do
+    if match?({:suspended, _}, state) do
+      duration_str =
+        data.deps.clock.utc_now()
+        |> diff_seconds(data.last_used, data)
+        |> Convert.sec_to_str()
+        |> Enum.reject(&String.ends_with?(&1, "s"))
+        |> Enum.join(" ")
+
+      Logger.info("Vehicle is still online. Falling asleep for: #{duration_str}",
+        car_id: data.car.id
+      )
+    end
+
+    case activity(vehicle) do
+      :updating ->
+        Logger.info("Update / Start", car_id: data.car.id)
+
+        date = parse_timestamp(vehicle.vehicle_state.timestamp)
+        {:ok, update} = call(data.deps.log, :start_update, [data.car, [date: date]])
+
+        :ok = disconnect_stream(data)
+
+        {:next_state, :updating,
+         %{
+           data
+           | last_state_change: state_change_date(vehicle, data),
+             last_used: data.deps.clock.utc_now(),
+             stream_pid: nil,
+             current_update: update
+         }, [broadcast_summary(), schedule_fetch(15, data)]}
+
+      :driving ->
+        Logger.info("Start of drive initiated by: #{inspect(vehicle.drive_state)}")
+
+        {drive, data} = start_drive(vehicle, state_change_date(vehicle, data), data)
+
+        interval = if streaming?(data), do: default_interval(), else: driving_interval()
+
+        {:next_state, :driving, %{data | current_drive: drive, driving_status: :available},
+         [
+           broadcast_summary(),
+           schedule_fetch(interval, data)
+         ]}
+
+      :charging ->
+        position = stored_position || create_position(vehicle, data)
+        address_id = find_address_id(position, data)
+
+        {:ok, cproc} =
+          Repo.transaction(fn -> start_charging_process(position, address_id, vehicle, data) end)
+
+        ["Charging", "SOC: #{vehicle.charge_state.battery_level}%", geofence_name(cproc.geofence)]
+        |> Enum.reject(&is_nil/1)
+        |> Enum.join(" / ")
+        |> Logger.info(car_id: data.car.id)
+
+        :ok = disconnect_stream(data)
+
+        {:next_state, :charging,
+         %Data{
+           data
+           | last_state_change: state_change_date(vehicle, data),
+             last_used: data.deps.clock.utc_now(),
+             stream_pid: nil,
+             current_charging_process: cproc
+         }, [broadcast_summary(), schedule_fetch(5, data), schedule_position_storing(data)]}
+
+      nil ->
+        try_to_suspend(vehicle, state, data)
+    end
+  end
+
+  # Starts the online state with the poll. :online handles its event next.
+  # A poll is stored as one position, so :start stores it only if no drive
   # or charging process stores it as theirs (store_position? false).
-  defp start_online(%Vehicle{} = vehicle, store_position?, %Data{} = data) do
+  defp start_online(%Vehicle{} = vehicle, store_position?, event, %Data{} = data) do
     Logger.info("Start / :online", car_id: data.car.id)
 
     {:ok, attrs} = identify(vehicle)
@@ -2235,12 +2262,7 @@ defmodule TeslaMate.Vehicles.Vehicle do
          state_row_started: last_state_change,
          stream_pid: stream_pid,
          initial_fetch?: false
-     },
-     [
-       broadcast_summary(),
-       {:next_event, :internal, {:update, {:online, vehicle}}},
-       schedule_position_storing(data)
-     ]}
+     }, [broadcast_summary(), {:next_event, :internal, event}, schedule_position_storing(data)]}
   end
 
   # What the :online state starts with an online poll: the state it moves to,
@@ -2268,14 +2290,14 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
     Logger.info("Driving / Start", car_id: car.id)
 
-    {:ok, drive} =
+    {:ok, {drive, position}} =
       Repo.transaction(fn ->
         {:ok, drive} = call(deps.log, :start_drive, [car, position.date])
-        {:ok, _pos} = call(deps.log, :insert_position, [drive, position])
-        drive
+        {:ok, position} = call(deps.log, :insert_position, [drive, position])
+        {drive, position}
       end)
 
-    data = drive_position_stored(data, source)
+    data = drive_position_stored(data, source, position)
     data = %Data{data | last_state_change: date, last_used: data.deps.clock.utc_now()}
 
     {drive, data}
@@ -2321,7 +2343,8 @@ defmodule TeslaMate.Vehicles.Vehicle do
         current_charging_process: nil,
         current_update: nil,
         driving_status: nil,
-        polls_since_stream_position: 0
+        polls_since_stream_position: 0,
+        last_drive_position: nil
     }
   end
 

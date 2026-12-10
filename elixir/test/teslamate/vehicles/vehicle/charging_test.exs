@@ -407,8 +407,8 @@ defmodule TeslaMate.Vehicles.Vehicle.ChargingTest do
     assert_receive {:insert_position, ^car, %{}}, 400
   end
 
-  # #6055: one poll is stored as one position, whichever transitions it
-  # passes through.
+  # One poll is stored as one position, whichever transitions it passes
+  # through.
   describe "a poll that ends or starts a charging process" do
     test "is stored once if it leaves :start into a charging process: as its position",
          %{test: name} do

@@ -27,6 +27,21 @@ defmodule TeslaMate.LogOpenSessionsTest do
       assert Repo.get(Position, unrelated_position.id)
     end
 
+    test "deletes an open charging process but keeps its position if the position belongs to a drive" do
+      car = car_fixture()
+      drive = open_drive(car, [~U[2018-01-01 10:00:00Z], ~U[2018-01-01 10:05:00Z]])
+      {:ok, drive} = Log.update_drive(drive, %{end_date: ~U[2018-01-01 10:05:00Z]})
+      cproc = charging_process_at_drive_end(car, drive, [~U[2018-01-01 10:06:00Z]])
+
+      assert {:ok, [{:charging_process, cproc.id, 1}]} ==
+               Log.delete_open_sessions_before(car, @date_limit)
+
+      assert Repo.get(ChargingProcess, cproc.id) == nil
+      assert %Position{drive_id: drive_id} = Repo.get(Position, cproc.position_id)
+      assert drive_id == drive.id
+      assert Repo.get(Drive, drive.id)
+    end
+
     test "keeps sessions that are closed, not dated before the limit or of another car" do
       car = car_fixture()
       other_car = car_fixture(eid: 43, vid: 43, vin: "yyyyy")
@@ -134,6 +149,22 @@ defmodule TeslaMate.LogOpenSessionsTest do
       assert Repo.all(from c in Charge, where: c.charging_process_id == ^cproc.id) == []
     end
 
+    # A charging process can reference a position that belongs to a drive.
+    # Deleting the charging process leaves that position with the drive.
+    test "deletes an open charging process but keeps its position if the position belongs to a drive" do
+      car = car_fixture()
+      drive = open_drive(car, [~U[2018-01-01 10:00:00Z], ~U[2018-01-01 10:05:00Z]])
+      {:ok, drive} = Log.update_drive(drive, %{end_date: ~U[2018-01-01 10:05:00Z]})
+      cproc = charging_process_at_drive_end(car, drive, [~U[2018-01-01 10:06:00Z]])
+
+      assert {:ok, {:charging_process, cproc.id, 1}} == Log.delete_open_session(cproc)
+
+      assert Repo.get(ChargingProcess, cproc.id) == nil
+      assert %Position{drive_id: drive_id} = Repo.get(Position, cproc.position_id)
+      assert drive_id == drive.id
+      assert Repo.aggregate(from(p in Position, where: p.drive_id == ^drive.id), :count) == 2
+    end
+
     test "keeps a session that is closed" do
       car = car_fixture()
 
@@ -184,6 +215,27 @@ defmodule TeslaMate.LogOpenSessionsTest do
         %{date: List.first(dates, ~U[2018-01-01 00:00:00Z]), latitude: 0.0, longitude: 0.0},
         List.first(dates, ~U[2018-01-01 00:00:00Z])
       )
+
+    for date <- dates do
+      {:ok, _} =
+        Log.insert_charge(cproc, %{
+          date: date,
+          charge_energy_added: 0.5,
+          charger_power: 11,
+          ideal_battery_range_km: 250
+        })
+    end
+
+    cproc
+  end
+
+  # Starts a charging process that references the drive's last position.
+  defp charging_process_at_drive_end(car, %Drive{id: drive_id}, dates) do
+    last_position =
+      from(p in Position, where: p.drive_id == ^drive_id, order_by: [desc: :date], limit: 1)
+      |> Repo.one!()
+
+    {:ok, cproc} = Log.start_charging_process(car, last_position, List.first(dates))
 
     for date <- dates do
       {:ok, _} =
