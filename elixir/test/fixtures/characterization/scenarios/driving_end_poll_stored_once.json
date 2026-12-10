@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Pins #6055: the poll that ends a drive is stored as two positions; the golden changes when that is fixed. The car is parked online, drives for two polls in D and is then shifted into P: the drive ends, and that last poll is stored once as the drive's last position and once more as a position outside any drive.",
+  "description": "Pins #6055: the poll that ends a drive is stored as one position. The car is parked online, drives for two polls in D and is then shifted into P: the drive ends, and that last poll is stored only as the drive's last position, not once more as a position outside any drive.",
   "events": [
     {
       "snapshot": true,

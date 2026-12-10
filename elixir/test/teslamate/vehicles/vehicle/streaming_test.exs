@@ -195,8 +195,6 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       assert_receive {:start_state, ^car, :online, date: _}
 
-      assert_receive {:insert_position, ^car, %{latitude: 42.91, longitude: 42.81, speed: 0}}
-
       # The newer poll shows its position; the elevation is the newest frame's.
       assert_receive {:pubsub,
                       {:broadcast, _, _,
@@ -413,7 +411,6 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       assert_drive_addresses_put()
 
       assert_receive {:start_state, ^car, :online, date: ^d4}
-      assert_receive {:insert_position, ^car, %{date: ^d4}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
 
       refute_receive _
@@ -583,10 +580,11 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       :ok = start_vehicle(name, events)
 
-      [d1, d2, d3, d4, d5, d6, d7] = Enum.map(1..7, &date(now_ts + &1))
+      [d0, d1, d2, d3, d4, d5, d6, d7] = Enum.map(0..7, &date(now_ts + &1))
 
       assert_receive {:start_state, car, :online, date: _}
-      assert_receive {:insert_position, ^car, %{}}
+      # A position of the car, not of a drive.
+      assert_receive {:insert_position, ^car, %{date: ^d0, elevation: nil}}
 
       assert_receive {:start_drive, ^car, ^d1}
       assert_receive {:insert_position, %Drive{} = drive, %{date: ^d1, elevation: nil}}
@@ -595,8 +593,10 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       assert_receive {:insert_position, ^drive, %{date: ^d4, elevation: 42}}
       assert_receive {:close_drive, ^drive}
 
-      # A position of the car, not of a drive.
-      assert_receive {:insert_position, ^car, %{date: ^d4, elevation: nil}}
+      assert_receive {:start_state, ^car, :online, date: ^d4}
+
+      # The poll that ended the drive is its last position only (#6055).
+      refute_receive {:insert_position, _car_or_drive, %{date: ^d4}}
 
       assert_receive {:start_drive, ^car, ^d5}
       assert_receive {:insert_position, %Drive{} = drive, %{date: ^d5, elevation: nil}}
@@ -610,6 +610,7 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       events = [
         {:ok, online_event(now_ts)},
+        {:ok, drive_event(now_ts, "P", 0)},
         {:ok, drive_event(now_ts + 1, "D", 30)},
         {:ok, drive_event(now_ts + 2, "D", 30)},
         {:ok, drive_event(now_ts + 3, "P", 0)},
@@ -618,15 +619,20 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
 
-      [d1, d2, d3] = Enum.map(1..3, &date(now_ts + &1))
+      [d0, d1, d2, d3] = Enum.map(0..3, &date(now_ts + &1))
 
       assert_receive {:start_state, car, :online, date: _}
+      # A position of the car, not of a drive.
+      assert_receive {:insert_position, ^car, %{date: ^d0, elevation: 42}}
       assert_receive {:start_drive, ^car, ^d1}
       assert_receive {:insert_position, %Drive{} = drive, %{date: ^d1, elevation: 42}}
       assert_receive {:insert_position, ^drive, %{date: ^d2, elevation: 42}}
       assert_receive {:insert_position, ^drive, %{date: ^d3, elevation: 42}}
       assert_receive {:close_drive, ^drive}
-      assert_receive {:insert_position, ^car, %{date: ^d3, elevation: 42}}
+      assert_receive {:start_state, ^car, :online, date: ^d3}
+
+      # The poll that ended the drive is its last position only (#6055).
+      refute_receive {:insert_position, _car_or_drive, %{date: ^d3}}
     end
   end
 
@@ -670,7 +676,6 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
       assert_receive {:insert_charge, ^cproc, %{date: _, charge_energy_added: 1.0}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :charging}}}
 
-      assert_receive {:insert_position, ^car, %{}}
       assert_receive {:insert_charge, ^cproc, %{date: _, charge_energy_added: 1.1}}
       assert_receive {:complete_charging_process, ^cproc}
 
