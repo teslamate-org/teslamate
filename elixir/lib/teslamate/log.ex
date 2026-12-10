@@ -672,28 +672,44 @@ defmodule TeslaMate.Log do
   # transaction: the lookup queries Nominatim, which takes a while. Dated
   # with start_date, the date of the first charge, as
   # complete_charging_process/1 dates it: never with the time the charging
-  # process is created.
-  def start_charging_process(
-        %Car{id: id},
-        %{latitude: _, longitude: _} = attrs,
-        %DateTime{} = start_date,
-        opts \\ []
-      ) do
+  # process is created. The charging process starts at a position. Given a
+  # stored position of the car, it references that position. Given position
+  # attributes, it stores a new position.
+  def start_charging_process(%Car{id: id}, position, %DateTime{} = start_date, opts \\ []) do
     address_id = Keyword.get(opts, :address_id)
-    position = Map.put(attrs, :car_id, id)
 
     geofence_id =
       with %GeoFence{id: id} <- Locations.find_geofence(position) do
         id
       end
 
-    with {:ok, cproc} <-
-           %ChargingProcess{car_id: id, address_id: address_id, geofence_id: geofence_id}
-           |> ChargingProcess.changeset(%{start_date: start_date, position: position})
-           |> Repo.insert() do
-      {:ok, Repo.preload(cproc, [:address, :geofence])}
+    {cproc, attrs} =
+      put_position(
+        %ChargingProcess{car_id: id, address_id: address_id, geofence_id: geofence_id},
+        position,
+        %{start_date: start_date}
+      )
+
+    with {:ok, cproc} <- cproc |> ChargingProcess.changeset(attrs) |> Repo.insert() do
+      {:ok, Repo.preload(cproc, [:address, :geofence, :position])}
     end
   end
+
+  defp put_position(
+         %ChargingProcess{car_id: car_id} = cproc,
+         %Position{id: id, car_id: car_id},
+         attrs
+       )
+       when is_integer(id),
+       do: {%ChargingProcess{cproc | position_id: id}, attrs}
+
+  defp put_position(
+         %ChargingProcess{car_id: car_id} = cproc,
+         %{latitude: _, longitude: _} = position,
+         attrs
+       )
+       when not is_struct(position),
+       do: {cproc, Map.put(attrs, :position, Map.put(position, :car_id, car_id))}
 
   def insert_charge(%ChargingProcess{id: id}, attrs) do
     %Charge{charging_process_id: id}
@@ -952,8 +968,10 @@ defmodule TeslaMate.Log do
     drives ++ charging_processes
   end
 
-  # Deletes the open drives of the car with their positions and the open
-  # charging processes with their charges and their position, all or nothing.
+  # Deletes the car's open drives with their positions and its open charging
+  # processes with their charges, all in one transaction. A charging
+  # process's position is deleted with it unless it is a drive's position,
+  # which stays with the drive.
   # Takes only sessions whose positions (drive) or charges (charging process)
   # all lie before date_limit; a nil date_limit takes every open session of
   # the car. Only its positions or charges date an open session: earlier
@@ -1072,10 +1090,15 @@ defmodule TeslaMate.Log do
   end
 
   # The position is deleted after the charging process, which references it.
+  # A charging process can reference a stored position that belongs to a
+  # drive (start_charging_process/4). That position stays with the drive.
   defp delete_open_charging_process({id, position_id}) do
     {charges, _} = Repo.delete_all(from c in Charge, where: c.charging_process_id == ^id)
     {1, _} = Repo.delete_all(from c in ChargingProcess, where: c.id == ^id)
-    {1, _} = Repo.delete_all(from p in Position, where: p.id == ^position_id)
+
+    {_deleted, _} =
+      Repo.delete_all(from p in Position, where: p.id == ^position_id and is_nil(p.drive_id))
+
     {:charging_process, id, charges}
   end
 

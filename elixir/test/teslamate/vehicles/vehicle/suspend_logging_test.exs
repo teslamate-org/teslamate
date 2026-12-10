@@ -367,7 +367,6 @@ defmodule TeslaMate.Vehicles.Vehicle.SuspendLoggingTest do
     # The Charging payload carries the online payload's timestamp: same state start time.
     assert s1 == s0
 
-    assert_receive {:insert_position, ^car, %{}}
     assert_receive {:insert_charge, ^cproc, %{date: _, charge_energy_added: 1.5}}
     assert_receive {:complete_charging_process, ^cproc}
 
