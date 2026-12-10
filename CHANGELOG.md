@@ -75,6 +75,8 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 
 #### Dashboards
 
+- feat(grafana): add a switch to the Visited dashboard to hide the city markers that cover the driven route (#6042 - @jheredianet)
+
 #### Translations
 
 - fix(i18n): restore the placeholders that translations dropped or misnamed, so the software update tooltip shows its percentage in nine languages, and the range at 100% and the number validation errors show their values in Japanese (#5986 - @JakobLichterfeld)
