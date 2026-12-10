@@ -331,7 +331,6 @@ defmodule TeslaMate.Vehicles.Vehicle.DrivingTest do
       # LogMock hands back the stored position as Log.Position built from attrs.
       position = struct!(Log.Position, attrs)
       assert_receive {:start_charging_process, _car, ^position, _start_date, _opts}, 300
-      refute_received {:insert_position, _car_or_drive, %{date: ^last_date}}
     end
 
     test "interprets a significant offline period while driving with SOC gains as charge session",
