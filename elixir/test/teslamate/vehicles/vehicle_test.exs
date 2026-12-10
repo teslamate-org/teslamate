@@ -81,6 +81,137 @@ defmodule TeslaMate.Vehicles.VehicleTest do
     end
   end
 
+  # Live, a reading that ends a state is read again from :start, and the state
+  # starts at the repeated reading. In an import, the next read is the next
+  # row, so the state starts at the row that ended the previous one.
+  describe "a reading that ends a state" do
+    for {state, atom} <- [{"asleep", :asleep}, {"offline", :offline}] do
+      test "ending :online with #{state} is read again live", %{test: name} do
+        now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+        events = [
+          {:snapshot, {:ok, online_event(now_ts)}},
+          {:ok, dated_event(unquote(state), now_ts + 1)},
+          {:ok, dated_event(unquote(state), now_ts + 2)}
+        ]
+
+        :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+        online = date(now_ts)
+        assert_receive {:start_state, car, :online, date: ^online}
+
+        state_start = date(now_ts + 2)
+        assert_receive {:start_state, ^car, unquote(atom), date: ^state_start}
+        refute_receive {:start_state, _, _, _}
+      end
+
+      test "ending :online with #{state} starts the #{state} state at that row in an import",
+           %{test: name} do
+        now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+        events = [
+          {:snapshot, {:ok, online_event(now_ts)}},
+          {:ok, dated_event(unquote(state), now_ts + 1)},
+          {:ok, dated_event(unquote(state), now_ts + 2)},
+          {:error, :import_complete}
+        ]
+
+        :ok = start_vehicle(name, events, import?: true, settings: %{use_streaming_api: false})
+
+        online = date(now_ts)
+        assert_receive {:start_state, car, :online, date: ^online}
+
+        state_start = date(now_ts + 1)
+        assert_receive {:start_state, ^car, unquote(atom), date: ^state_start}
+        refute_receive {:start_state, _, _, _}
+      end
+    end
+
+    test "ending :asleep with a single offline reading is read again live", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("asleep", now_ts)},
+        {:ok, dated_event("offline", now_ts + 1)},
+        {:snapshot, {:ok, online_event(now_ts + 2)}}
+      ]
+
+      :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+      asleep = date(now_ts)
+      assert_receive {:start_state, car, :asleep, date: ^asleep}
+
+      # The repeated reading is online: the offline reading leaves no state.
+      online = date(now_ts + 2)
+      assert_receive {:start_state, ^car, :online, date: ^online}
+      refute_receive {:start_state, _, _, _}
+    end
+
+    test "ending :asleep with a single offline row logs the offline state in an import",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("asleep", now_ts)},
+        {:ok, dated_event("offline", now_ts + 1)},
+        {:snapshot, {:ok, online_event(now_ts + 2)}},
+        {:error, :import_complete}
+      ]
+
+      :ok = start_vehicle(name, events, import?: true, settings: %{use_streaming_api: false})
+
+      asleep = date(now_ts)
+      assert_receive {:start_state, car, :asleep, date: ^asleep}
+
+      offline = date(now_ts + 1)
+      assert_receive {:start_state, ^car, :offline, date: ^offline}
+
+      online = date(now_ts + 2)
+      assert_receive {:start_state, ^car, :online, date: ^online}
+      refute_receive {:start_state, _, _, _}
+    end
+
+    test "ending :offline with asleep is read again live", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("offline", now_ts)},
+        {:ok, dated_event("asleep", now_ts + 1)},
+        {:ok, dated_event("asleep", now_ts + 2)}
+      ]
+
+      :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+      offline = date(now_ts)
+      assert_receive {:start_state, car, :offline, date: ^offline}
+
+      asleep = date(now_ts + 2)
+      assert_receive {:start_state, ^car, :asleep, date: ^asleep}
+      refute_receive {:start_state, _, _, _}
+    end
+
+    test "ending :offline with asleep starts the asleep state at that row in an import",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("offline", now_ts)},
+        {:ok, dated_event("asleep", now_ts + 1)},
+        {:ok, dated_event("asleep", now_ts + 2)},
+        {:error, :import_complete}
+      ]
+
+      :ok = start_vehicle(name, events, import?: true, settings: %{use_streaming_api: false})
+
+      offline = date(now_ts)
+      assert_receive {:start_state, car, :offline, date: ^offline}
+
+      asleep = date(now_ts + 1)
+      assert_receive {:start_state, ^car, :asleep, date: ^asleep}
+      refute_receive {:start_state, _, _, _}
+    end
+  end
+
   describe "resume_logging/1" do
     alias TeslaMate.Vehicles.Vehicle
 
@@ -670,4 +801,6 @@ defmodule TeslaMate.Vehicles.VehicleTest do
       refute_receive _, 100
     end
   end
+
+  defp date(ts), do: DateTime.from_unix!(ts, :millisecond)
 end

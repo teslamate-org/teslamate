@@ -137,6 +137,12 @@ defmodule TeslaMate.VehicleCase do
     }
   end
 
+  # An asleep or offline response that carries its date, as an imported row
+  # does.
+  def dated_event(state, ts) when state in ["asleep", "offline"] and is_integer(ts) do
+    %TeslaApi.Vehicle{state: state, drive_state: %State.Drive{timestamp: ts}}
+  end
+
   def drive_event(ts, shift_state, speed_mph) do
     online_event(
       ts,

@@ -1189,9 +1189,9 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
   #### :online
 
-  def handle_event(:internal, {:update, {event, _vehicle}}, :online, data)
-      when event in [:offline, :asleep] do
-    {:next_state, :start, reset_activity(data), schedule_fetch(data)}
+  def handle_event(:internal, {:update, {state, _vehicle}} = event, :online, data)
+      when state in [:offline, :asleep] do
+    {:next_state, :start, reset_activity(data), handle_from_start(event, data)}
   end
 
   def handle_event(:internal, {:update, {:online, vehicle}}, state, %Data{} = data)
@@ -1384,12 +1384,12 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
   def handle_event(
         :internal,
-        {:update, {:offline, _}},
+        {:update, {:offline, _}} = event,
         :driving,
         %Data{driving_status: {:offline, _}, current_drive: nil} = data
       ) do
     {:next_state, :start, reset_activity(%Data{data | last_used: data.deps.clock.utc_now()}),
-     schedule_fetch(data)}
+     handle_from_start(event, data)}
   end
 
   def handle_event(
@@ -1470,12 +1470,12 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
   def handle_event(
         :internal,
-        {:update, {:asleep, _vehicle}},
+        {:update, {:asleep, _vehicle}} = event,
         :driving,
         %Data{current_drive: drv} = data
       ) do
     unless is_nil(drv), do: timeout_drive(drv, data)
-    {:next_state, :start, reset_activity(data), schedule_fetch(data)}
+    {:next_state, :start, reset_activity(data), handle_from_start(event, data)}
   end
 
   #### msg: :online
@@ -1616,12 +1616,12 @@ defmodule TeslaMate.Vehicles.Vehicle do
      schedule_fetch(interval, data)}
   end
 
-  def handle_event(:internal, {:update, {:offline, _}}, {:asleep, _interval}, data) do
-    {:next_state, :start, reset_activity(data), schedule_fetch(data)}
+  def handle_event(:internal, {:update, {:offline, _}} = event, {:asleep, _interval}, data) do
+    {:next_state, :start, reset_activity(data), handle_from_start(event, data)}
   end
 
-  def handle_event(:internal, {:update, {:asleep, _}}, {:offline, _interval}, data) do
-    {:next_state, :start, reset_activity(data), schedule_fetch(data)}
+  def handle_event(:internal, {:update, {:asleep, _}} = event, {:offline, _interval}, data) do
+    {:next_state, :start, reset_activity(data), handle_from_start(event, data)}
   end
 
   def handle_event(:internal, {:update, {:online, _}} = event, {state, _interval}, %Data{} = data)
@@ -2509,6 +2509,15 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
   defp schedule_fetch(_n, _unit, %Data{import?: true}), do: {:state_timeout, 0, :fetch}
   defp schedule_fetch(n, unit, data), do: {:state_timeout, fetch_timeout(n, unit, data), :fetch}
+
+  # A reading that ends the current state is handled from :start. Live, :start
+  # reads the car again. An import cannot read a moment again: its next read is
+  # the next row (Import.FakeApi), and the row that ended the state would never
+  # be logged. So in an import, :start handles this reading itself.
+  defp handle_from_start({:update, _} = event, %Data{import?: true}),
+    do: {:next_event, :internal, event}
+
+  defp handle_from_start({:update, _}, %Data{} = data), do: schedule_fetch(data)
 
   defp fetch_timeout(n, unit, %Data{deps: deps}), do: deps.clock.fetch_timeout(n, unit)
 

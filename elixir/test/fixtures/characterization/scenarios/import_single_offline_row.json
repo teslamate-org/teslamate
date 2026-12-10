@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "26_single_offline_row",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a car that is asleep, is offline for a single row and then comes online: the offline row ends the asleep state and starts an offline state, which the first online row ends. The import completes."
+}

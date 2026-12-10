@@ -3,5 +3,5 @@
     "directory": "21_state_change_row",
     "timezone": "Etc/UTC"
   },
-  "description": "Pins #6056: the row that ends an online or asleep state is dropped; the golden changes when that is fixed. Import of a car that is parked online and then falls asleep: the first asleep row is not logged, so the online state lasts until the second asleep row, where the asleep state starts. The import completes."
+  "description": "Import of a car that is parked online and then falls asleep: the first asleep row ends the online state and starts the asleep state. The import completes."
 }

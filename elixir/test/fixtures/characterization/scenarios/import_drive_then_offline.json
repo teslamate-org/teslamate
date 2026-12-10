@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "29_drive_then_offline",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a car that drives and then goes offline for twenty rows: the 1st to 16th offline rows count the drive unavailable, the 17th marks it offline, the 18th times it out, and the 19th ends the online state and starts the offline state. The import completes."
+}

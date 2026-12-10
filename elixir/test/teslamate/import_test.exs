@@ -156,12 +156,12 @@ defmodule TeslaMate.ImportTest do
              %State{
                car_id: ^car_id,
                start_date: ~U[2016-06-26 14:58:31.000000Z],
-               end_date: ~U[2016-07-01 07:25:33.000000Z],
+               end_date: ~U[2016-07-01 07:24:34.000000Z],
                state: :online
              },
              %State{
                car_id: ^car_id,
-               start_date: ~U[2016-07-01 07:25:33.000000Z],
+               start_date: ~U[2016-07-01 07:24:34.000000Z],
                end_date: nil,
                state: :asleep
              }
@@ -288,12 +288,12 @@ defmodule TeslaMate.ImportTest do
                %State{
                  car_id: car_id,
                  start_date: ~U[2019-09-01 15:54:12.000000Z],
-                 end_date: ~U[2019-09-01 22:49:11.000000Z],
+                 end_date: ~U[2019-09-01 22:48:12.000000Z],
                  state: :online
                },
                %State{
                  car_id: car_id,
-                 start_date: ~U[2019-09-01 22:49:11.000000Z],
+                 start_date: ~U[2019-09-01 22:48:12.000000Z],
                  end_date: ~U[2019-09-01 23:33:12.000000Z],
                  state: :asleep
                },
@@ -345,12 +345,12 @@ defmodule TeslaMate.ImportTest do
                %State{
                  car_id: car_id,
                  start_date: ~U[2019-09-01 06:54:12.000000Z],
-                 end_date: ~U[2019-09-01 13:49:11.000000Z],
+                 end_date: ~U[2019-09-01 13:48:12.000000Z],
                  state: :online
                },
                %State{
                  car_id: car_id,
-                 start_date: ~U[2019-09-01 13:49:11.000000Z],
+                 start_date: ~U[2019-09-01 13:48:12.000000Z],
                  end_date: ~U[2019-09-01 14:33:12.000000Z],
                  state: :asleep
                },
@@ -440,9 +440,15 @@ defmodule TeslaMate.ImportTest do
     assert [
              %State{
                car_id: car_id,
-               end_date: ~U[2018-06-01 05:26:13.000000Z],
+               end_date: ~U[2018-06-01 05:24:13.000000Z],
                start_date: ~U[2018-04-30 22:00:14.000000Z],
                state: :asleep
+             },
+             %State{
+               car_id: car_id,
+               start_date: ~U[2018-06-01 05:24:13.000000Z],
+               end_date: ~U[2018-06-01 05:26:13.000000Z],
+               state: :offline
              },
              %State{
                car_id: car_id,
