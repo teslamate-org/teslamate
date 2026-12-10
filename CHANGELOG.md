@@ -72,6 +72,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - test(characterization): pin that the poll ending a drive is stored as two positions (#6058 - @JakobLichterfeld)
 - ci: lint the GitHub Actions workflows with actionlint in the linting job, so that workflow errors fail CI before they reach main (#6065 - @JakobLichterfeld)
 - ci(typos): spell-check with the typos version from nixpkgs, pinned by flake.lock, instead of the typos action, and provide typos in the devenv shell, so that local checks find the same spelling errors as CI (#6067 - @JakobLichterfeld)
+- test(grafana): fail CI when a dashboard query tests the drive_id of an adjacent position for null instead of comparing it with the position's own, so the step between two drives cannot count as driving (#6074 - @JakobLichterfeld)
 
 #### Dashboards
 
