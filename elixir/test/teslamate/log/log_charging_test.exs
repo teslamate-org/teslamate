@@ -996,7 +996,10 @@ defmodule TeslaMate.LogChargingTest do
     test "calculates the energy used when the charger switches between single and three phases" do
       # a charger that follows solar surplus charges single-phase at 32 A, then
       # switches to three phases at 16 A, which the vehicle reports as 2 phases;
-      # each part must be integrated with its own phase count (1, then 3)
+      # each part must be integrated with its own phase count (1, then 3).
+      # Each row covers the minute before it, so the first row adds nothing:
+      # 29 min x 7.68 kW + 30 min x 11.52 kW = 9.47 kWh; one phase count of 2
+      # for the whole session gives 29 min x 15.36 kW + 30 min x 7.68 kW = 11.26 kWh
       charges =
         for i <- 0..59 do
           date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
@@ -1010,9 +1013,28 @@ defmodule TeslaMate.LogChargingTest do
       assert cproc.charge_energy_used == Decimal.new("9.47")
     end
 
+    test "keeps genuine two-phase rows at two phases when the charger switches phases" do
+      # rows reported as 2 phases go through the same detection as before: here
+      # the measured ratio is about 2 (7 kW / (16 A x 230 V)), so they stay at
+      # 2 phases and are not forced to 3:
+      # 29 min x 3.68 kW + 30 min x 7.36 kW = 5.46 kWh
+      charges =
+        for i <- 0..59 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          if i < 30,
+            do: {date, i / 10, 4, 250.0, 1, 16, 230, nil},
+            else: {date, i / 10, 7, 250.0, 2, 16, 230, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("5.46")
+    end
+
     test "falls back to charger_power only for the part of a phase switch that is too short" do
       # the three-phase part has too few rows to determine its phase count, so
-      # only those rows use charger_power; the single-phase part keeps 1 phase
+      # only those rows use charger_power; the single-phase part keeps 1 phase:
+      # 29 min x 7.68 kW + 10 min x 12 kW = 5.71 kWh
       charges =
         for i <- 0..39 do
           date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
