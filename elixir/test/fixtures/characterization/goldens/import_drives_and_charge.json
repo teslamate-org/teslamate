@@ -3073,7 +3073,7 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2016-07-01T07:25:33.000000",
+        "end_date": "2016-07-01T07:24:34.000000",
         "id": "state_1",
         "start_date": "2016-06-26T14:58:31.000000",
         "state": "online"
@@ -3082,7 +3082,7 @@
         "car_id": "$car",
         "end_date": null,
         "id": "state_2",
-        "start_date": "2016-07-01T07:25:33.000000",
+        "start_date": "2016-07-01T07:24:34.000000",
         "state": "asleep"
       }
     ],

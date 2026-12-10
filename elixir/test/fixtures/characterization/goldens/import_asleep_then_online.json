@@ -108,15 +108,22 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2018-06-01T05:26:13.000000",
+        "end_date": "2018-06-01T05:24:13.000000",
         "id": "state_1",
         "start_date": "2018-04-30T22:00:14.000000",
         "state": "asleep"
       },
       {
         "car_id": "$car",
-        "end_date": null,
+        "end_date": "2018-06-01T05:26:13.000000",
         "id": "state_2",
+        "start_date": "2018-06-01T05:24:13.000000",
+        "state": "offline"
+      },
+      {
+        "car_id": "$car",
+        "end_date": null,
+        "id": "state_3",
         "start_date": "2018-06-01T05:26:13.000000",
         "state": "online"
       }
