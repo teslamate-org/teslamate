@@ -993,6 +993,39 @@ defmodule TeslaMate.LogChargingTest do
       assert cproc.charge_energy_used == Decimal.new("2.22")
     end
 
+    test "calculates the energy used when the charger switches between single and three phases" do
+      # a charger that follows solar surplus charges single-phase at 32 A, then
+      # switches to three phases at 16 A, which the vehicle reports as 2 phases;
+      # each part must be integrated with its own phase count (1, then 3)
+      charges =
+        for i <- 0..59 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          if i < 30,
+            do: {date, i / 10, 8, 250.0, 1, 32, 240, nil},
+            else: {date, i / 10, 12, 250.0, 2, 16, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("9.47")
+    end
+
+    test "falls back to charger_power only for the part of a phase switch that is too short" do
+      # the three-phase part has too few rows to determine its phase count, so
+      # only those rows use charger_power; the single-phase part keeps 1 phase
+      charges =
+        for i <- 0..39 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          if i < 30,
+            do: {date, i / 10, 8, 250.0, 1, 32, 240, nil},
+            else: {date, i / 10, 12, 250.0, 2, 16, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("5.71")
+    end
+
     test "handles rows with battery-side current readings" do
       # some vehicles write battery-side DC readings into the AC input fields;
       # 155 A x 230 V overflows the smallint product in Postgres

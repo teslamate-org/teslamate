@@ -790,7 +790,14 @@ defmodule TeslaMate.Log do
   end
 
   defp calculate_energy_used(%ChargingProcess{id: id} = charging_process) do
-    phases = determine_phases(charging_process)
+    # phases are determined per reported phase count, so that a session in which
+    # the charger switches between single and three phases uses the right count
+    # for each row
+    {reported, phases} =
+      charging_process
+      |> determine_phases()
+      |> Enum.map(fn {r, p} -> {r, p && p * 1.0} end)
+      |> Enum.unzip()
 
     query =
       from c in Charge,
@@ -800,7 +807,12 @@ defmodule TeslaMate.Log do
               c.charger_power
             else
               coalesce(
-                type(^phases, :float) * c.charger_actual_current * c.charger_voltage / 1000.0,
+                fragment(
+                  "(?::float8[])[array_position(?::int[], ?)]",
+                  ^phases,
+                  ^reported,
+                  c.charger_phases
+                ) * c.charger_actual_current * c.charger_voltage / 1000.0,
                 c.charger_power
               )
             end *
@@ -821,6 +833,7 @@ defmodule TeslaMate.Log do
   defp determine_phases(%ChargingProcess{id: id, car_id: car_id}) do
     from(c in Charge,
       select: {
+        c.charger_phases,
         avg(
           c.charger_power * 1000.0 /
             nullif(type(c.charger_actual_current, :integer) * c.charger_voltage, 0)
@@ -830,11 +843,17 @@ defmodule TeslaMate.Log do
         avg(c.charger_voltage) |> type(:float),
         count()
       },
-      group_by: c.charging_process_id,
-      where: c.charging_process_id == ^id
+      group_by: c.charger_phases,
+      where: c.charging_process_id == ^id and not is_nil(c.charger_phases)
     )
-    |> Repo.one()
-    |> case do
+    |> Repo.all()
+    |> Enum.map(fn {reported, p, r, v, n} ->
+      {reported, phases_for_group({p, r, v, n}, car_id)}
+    end)
+  end
+
+  defp phases_for_group(stats, car_id) do
+    case stats do
       {p, r, v, n} when not is_nil(p) and p > 0 and n > 15 ->
         cond do
           r == round(p) ->
