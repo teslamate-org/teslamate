@@ -76,6 +76,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 #### Dashboards
 
 - feat(grafana): add a switch to the Visited dashboard to hide the city markers that cover the driven route (#6042 - @jheredianet)
+- feat(grafana): add a consumption trend, consumption by speed and charging KPIs to the Efficiency dashboard (#5895 - @jheredianet)
 
 #### Translations
 
