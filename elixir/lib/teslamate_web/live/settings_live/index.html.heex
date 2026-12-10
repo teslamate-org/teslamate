@@ -170,6 +170,34 @@
             </div>
           </div>
         </div>
+        <div class="field is-horizontal center-vertically">
+          <div class="field-label is-normal">
+            <label
+              for={"car_settings_#{@car}_usable_kwh_new"}
+              class="label has-tooltip-multiline"
+              data-tooltip={gettext("The usable, not the nominal, battery capacity when new.")}
+            >
+              {gettext("Usable Capacity When New")}<span class="icon is-small">&nbsp;<span class="mdi mdi-information"></span></span>
+            </label>
+          </div>
+          <div class="field-body">
+            <div class="field">
+              <div class="field has-addons mb-0">
+                <div class="control is-expanded">
+                  {number_input(f, :usable_kwh_new,
+                    class: "input",
+                    step: "any",
+                    min: 0,
+                    placeholder: gettext("Estimated from charges"),
+                    phx_debounce: "blur"
+                  )}
+                </div>
+                <div class="control"><span class="button is-static">kWh</span></div>
+              </div>
+              <p class="help is-danger">{error_tag(f, :usable_kwh_new)}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </.form>

@@ -13,6 +13,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - feat: show the commit next to the version in the settings and the log, for example 4.5.0 (abcd123), so a build of a branch is recognizable without a version change (#5994 - @JakobLichterfeld)
 - feat(nix): default new installations to the PostgreSQL version NixOS picks for their stateVersion, while existing installations keep PostgreSQL 17 (#6024 - @JakobLichterfeld)
 - feat(geocoder): look up addresses on your own Nominatim server with NOMINATIM_API_HOST (#6026 - @gridpin-reserve)
+- feat: store the usable battery capacity when new per car on the settings page, so the Battery Health dashboard no longer shares it between all cars and calculates the rated range when new from it (#6059 - @jmtatsch)
 
 ### Improvements and bug fixes
 

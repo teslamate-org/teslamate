@@ -687,6 +687,34 @@ defmodule TeslaMateWeb.SettingsLiveTest do
       assert settings.use_streaming_api == true
     end
 
+    test "stores the usable capacity when new per car", %{conn: conn} do
+      car = car_fixture(settings: %{})
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      assert ["75.5"] =
+               render_change(view, :change, %{
+                 "car_settings_#{car.id}" => %{usable_kwh_new: "75.5"}
+               })
+               |> Floki.parse_document!()
+               |> Floki.find("#car_settings_#{car.id}_usable_kwh_new")
+               |> Floki.attribute("value")
+
+      assert [settings] = Settings.get_car_settings()
+      assert settings.usable_kwh_new == 75.5
+
+      html =
+        render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: "-1"}})
+        |> Floki.parse_document!()
+
+      assert html |> Floki.find(".help.is-danger") |> Floki.text() =~ "must be greater than 0"
+
+      render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: ""}})
+
+      assert [settings] = Settings.get_car_settings()
+      assert settings.usable_kwh_new == nil
+    end
+
     test "changes between cars", %{conn: conn} do
       one = car_fixture(id: 10001, name: "one", eid: 10001, vid: 1001, vin: "10001")
       two = car_fixture(id: 10002, name: "two", eid: 10002, vid: 1002, vin: "10002")
