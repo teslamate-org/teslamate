@@ -839,7 +839,6 @@ defmodule TeslaMate.Log do
             nullif(type(c.charger_actual_current, :integer) * c.charger_voltage, 0)
         )
         |> type(:float),
-        avg(c.charger_phases) |> type(:integer),
         avg(c.charger_voltage) |> type(:float),
         count()
       },
@@ -847,8 +846,9 @@ defmodule TeslaMate.Log do
       where: c.charging_process_id == ^id and not is_nil(c.charger_phases)
     )
     |> Repo.all()
-    |> Enum.map(fn {reported, p, r, v, n} ->
-      {reported, phases_for_group({p, r, v, n}, car_id)}
+    |> Enum.map(fn {reported, p, v, n} ->
+      # within a group the reported phase count is the group key itself
+      {reported, phases_for_group({p, reported, v, n}, car_id)}
     end)
   end
 
