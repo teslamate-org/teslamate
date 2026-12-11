@@ -73,7 +73,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - ci: lint the GitHub Actions workflows with actionlint in the linting job, so that workflow errors fail CI before they reach main (#6065 - @JakobLichterfeld)
 - ci(typos): spell-check with the typos version from nixpkgs, pinned by flake.lock, instead of the typos action, and provide typos in the devenv shell, so that local checks find the same spelling errors as CI (#6067 - @JakobLichterfeld)
 - test(grafana): fail CI when a dashboard query tests the drive_id of an adjacent position for null instead of comparing it with the position's own, so the step between two drives cannot count as driving (#6074 - @JakobLichterfeld)
-- build(deps): bump localize from 1.11.0 to 1.12.1 and localize_web from 1.4.0 to 1.7.0 in /elixir
+- build(deps): bump localize from 1.11.0 to 1.12.1 and localize_web from 1.4.0 to 1.7.0 in /elixir (#6051 - @swiffer)
 
 #### Dashboards
 
