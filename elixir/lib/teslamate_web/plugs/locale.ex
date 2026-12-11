@@ -34,10 +34,9 @@ defmodule TeslaMateWeb.Plugs.Locale do
   # bucket that scores exactly 80 — unrelated languages, but also a few
   # true relatives (e.g. sgs -> lt); that trade-off is deliberate.
   # best_match/3 treats a distance the caller gives as strict whatever
-  # Localize's own default (mix.exs requires localize ~> 1.12 for that
-  # contract). Pinned as a literal so a localize upgrade cannot silently
-  # move the matching window; locale_test.exs asserts both sides of the
-  # boundary.
+  # Localize's own default (a contract since localize 1.11). Pinned as a
+  # literal so a localize upgrade cannot silently move the matching
+  # window; locale_test.exs asserts both sides of the boundary.
   @strict_distance 79
 
   # The supported CLDR ids map 1:1 onto the Gettext locale names
