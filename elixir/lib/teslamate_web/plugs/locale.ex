@@ -34,7 +34,7 @@ defmodule TeslaMateWeb.Plugs.Locale do
   # bucket that scores exactly 80 — unrelated languages, but also a few
   # true relatives (e.g. sgs -> lt); that trade-off is deliberate.
   # best_match/3 treats a distance the caller gives as strict whatever
-  # Localize's own default (mix.exs requires localize ~> 1.11 for that
+  # Localize's own default (mix.exs requires localize ~> 1.12 for that
   # contract). Pinned as a literal so a localize upgrade cannot silently
   # move the matching window; locale_test.exs asserts both sides of the
   # boundary.
@@ -129,7 +129,8 @@ defmodule TeslaMateWeb.Plugs.Locale do
   @impl Plug
   def call(conn, _options) do
     case Localize.Plug.PutLocale.get_locale(conn) do
-      %Localize.LanguageTag{cldr_locale_id: cldr_id} when is_map_key(@gettext_locales, cldr_id) ->
+      %Localize.LanguageTag{matched_locale_id: cldr_id}
+      when is_map_key(@gettext_locales, cldr_id) ->
         locale = Map.fetch!(@gettext_locales, cldr_id)
         Gettext.put_locale(TeslaMateWeb.Gettext, locale)
 
