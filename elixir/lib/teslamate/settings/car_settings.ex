@@ -12,7 +12,7 @@ defmodule TeslaMate.Settings.CarSettings do
     field :use_streaming_api, :boolean, default: true
     field :enabled, :boolean, default: true
     field :lfp_battery, :boolean, default: false
-    field :usable_kwh_new, :float
+    field :usable_kwh_new, :decimal
 
     has_one :car, Car, foreign_key: :settings_id
   end

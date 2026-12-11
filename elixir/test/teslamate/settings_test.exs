@@ -192,8 +192,10 @@ defmodule TeslaMate.SettingsTest do
       _car = car_fixture()
       [settings] = Settings.get_car_settings()
 
-      assert {:ok, %CarSettings{usable_kwh_new: 75.5} = settings} =
-               Settings.update_car_settings(settings, %{usable_kwh_new: 75.5})
+      assert {:ok, %CarSettings{usable_kwh_new: decimal("75.5")} = settings} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: "75.5"})
+
+      assert [%CarSettings{usable_kwh_new: decimal("75.50")}] = Settings.get_car_settings()
 
       assert {:error, changeset} = Settings.update_car_settings(settings, %{usable_kwh_new: 0})
       assert errors_on(changeset) == %{usable_kwh_new: ["must be greater than 0"]}

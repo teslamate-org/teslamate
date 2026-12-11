@@ -701,7 +701,7 @@ defmodule TeslaMateWeb.SettingsLiveTest do
                |> Floki.attribute("value")
 
       assert [settings] = Settings.get_car_settings()
-      assert settings.usable_kwh_new == 75.5
+      assert settings.usable_kwh_new == decimal("75.50")
 
       html =
         render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: "-1"}})
