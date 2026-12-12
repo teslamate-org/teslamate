@@ -31,9 +31,10 @@ defmodule TeslaMate.Grafana.DashboardQueriesTest do
   @latest_position_block ~r/from positions\b(?:(?!\bfrom\b).)*?order by date desc(?:(?!\bfrom\b).)*?limit 1\b/
 
   # The energy integration falls back to charger_power when phase detection
-  # fails (#5558). Power expressions built on the determine_phases variable
-  # replicate that integration and must carry the same fallback.
-  @phases_power_without_fallback ~r/(?<!coalesce\()cast\(nullif\(\$\{determine_phases:sqlstring\}, ''\) as numeric\) \* charger_actual_current/
+  # fails (#5558). Power expressions built on a detected phase count (the
+  # former determine_phases variable or a per-row phases column) replicate
+  # that integration and must carry the same fallback.
+  @phases_power_without_fallback ~r/(?<!coalesce\()(?<![\w.])(?:cast\(nullif\(\$\{determine_phases:sqlstring\}, ''\) as numeric\)|(?:\w+\.)?phases) \* (?:\w+\.)?charger_actual_current/
 
   # charger_actual_current and charger_voltage are smallint columns and
   # Postgres multiplies two smallints into a smallint — battery-side DC
@@ -132,6 +133,19 @@ defmodule TeslaMate.Grafana.DashboardQueriesTest do
         " * charger_voltage / 1000.0, charger_power) else charger_power end)"
 
     refute normalize(fixed) =~ @phases_power_without_fallback
+
+    per_row_unfixed =
+      "avg(case when c.charger_phases >= 1 then " <>
+        "ph.phases * charger_actual_current * charger_voltage / 1000.0 else c.charger_power end)"
+
+    assert normalize(per_row_unfixed) =~ @phases_power_without_fallback
+
+    per_row_fixed =
+      "avg(case when c.charger_phases >= 1 then " <>
+        "coalesce(ph.phases * charger_actual_current * charger_voltage / 1000.0, c.charger_power) " <>
+        "else c.charger_power end)"
+
+    refute normalize(per_row_fixed) =~ @phases_power_without_fallback
   end
 
   test "phase detection queries never yield a phase count of zero" do
