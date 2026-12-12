@@ -209,6 +209,19 @@ defmodule TeslaMate.ImportTest do
       refute_receive _
     end
 
+    # The import stops at row 268 (12:22:28 local time), the start of the
+    # earliest TeslaMate state, and reports it apart from the rejected rows:
+    # that row and all following rows are not imported.
+    assert %Status{
+             rejected_rows: 0,
+             rejection_examples: [],
+             date_limit_row: %RejectedRow{
+               file: "TeslaFi62016.csv",
+               row: 268,
+               reason: :date_limit_reached
+             }
+           } = Import.get_status()
+
     assert [
              %Drive{
                car_id: ^car_id,
@@ -685,6 +698,63 @@ defmodule TeslaMate.ImportTest do
              ])
 
     assert Enum.map(examples, &{&1.file, &1.row}) == [{"first.csv", 2}, {"second.csv", 3}]
+  end
+
+  test "restores the row at which the import stopped apart from the rejected rows, beyond the example limit" do
+    {:ok, run} = Checkpoint.start_run(Checkpoint.source_key(tmp_import_dir!()), "Etc/UTC")
+    limit = RejectionReport.max_examples()
+
+    # Another file identity: not part of the report.
+    assert :inserted =
+             Checkpoint.record_rejection(
+               run.id,
+               RejectedRow.new("first.csv", 2, :date_limit_reached, [], "fingerprint-2")
+             )
+
+    for row <- 2..(limit + 2) do
+      assert :inserted =
+               Checkpoint.record_rejection(
+                 run.id,
+                 RejectedRow.new("first.csv", row, :parse_error, [], "fingerprint-1")
+               )
+    end
+
+    assert :inserted =
+             Checkpoint.record_rejection(
+               run.id,
+               RejectedRow.new("first.csv", limit + 3, :date_limit_reached, [], "fingerprint-1")
+             )
+
+    assert %RejectionReport{count: count, examples: examples, date_limit_row: date_limit_row} =
+             Checkpoint.rejection_report(run.id, [{"first.csv", "fingerprint-1"}])
+
+    assert count == limit + 1
+    assert length(examples) == limit
+    refute Enum.any?(examples, &(&1.reason == :date_limit_reached))
+
+    assert %RejectedRow{
+             file: "first.csv",
+             row: row,
+             reason: :date_limit_reached,
+             file_fingerprint: "fingerprint-1"
+           } = date_limit_row
+
+    assert row == limit + 3
+  end
+
+  test "keeps the row at which the import stopped out of the count and the example limit" do
+    full =
+      Enum.reduce(2..(RejectionReport.max_examples() + 1), %RejectionReport{}, fn row, report ->
+        RejectionReport.record(report, RejectedRow.new("first.csv", row, :parse_error, [], "fp"))
+      end)
+
+    stop = RejectedRow.new("first.csv", 500, :date_limit_reached, [], "fp")
+
+    assert %RejectionReport{count: count, examples: examples, date_limit_row: ^stop} =
+             RejectionReport.put_date_limit_row(full, stop)
+
+    assert count == RejectionReport.max_examples()
+    assert examples == full.examples
   end
 
   @tag :capture_log
@@ -1260,6 +1330,100 @@ defmodule TeslaMate.ImportTest do
     end
   end
 
+  describe "rows at or after the data TeslaMate already has" do
+    # The car of 21_state_change_row is parked online at 10:00 and 10:01 and
+    # asleep at 10:30 (row 4) and 11:00 on 1 January 2018.
+    @describetag :capture_log
+
+    test "are reported under the first of them, after the rows before it are imported" do
+      {:ok, car} = create_car("StateChange")
+      {:ok, _} = Log.start_state(car, :online, date: ~U[2018-01-01 10:30:00Z])
+
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/21_state_change_row"})
+      import!("Etc/UTC", :complete)
+
+      assert %Status{
+               rejected_rows: 0,
+               rejection_examples: [],
+               date_limit_row: %RejectedRow{
+                 file: "012018.csv",
+                 row: 4,
+                 reason: :date_limit_reached,
+                 fields: []
+               }
+             } = Import.get_status()
+
+      assert %Rejection{file_name: "012018.csv", row: 4, reason: :date_limit_reached} =
+               Repo.one!(Rejection)
+
+      assert [_ | _] = positions = all(Position)
+
+      for %Position{date: date} <- positions do
+        assert DateTime.compare(date, ~U[2018-01-01 10:30:00Z]) == :lt
+      end
+
+      assert [
+               %State{start_date: ~U[2018-01-01 10:30:00.000000Z], end_date: nil, state: :online},
+               %State{
+                 start_date: ~U[2018-01-01 10:00:00.000000Z],
+                 end_date: ~U[2018-01-01 10:30:00.000000Z],
+                 state: :online
+               }
+             ] = all(State)
+    end
+
+    test "are reported under the first row when that is one of them, and nothing is imported" do
+      {:ok, car} = create_car("StateChange")
+      {:ok, _} = Log.start_state(car, :online, date: ~U[2018-01-01 10:00:00Z])
+
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/21_state_change_row"})
+      import!("Etc/UTC", :complete)
+
+      assert %Status{
+               rejected_rows: 0,
+               rejection_examples: [],
+               date_limit_row: %RejectedRow{
+                 file: "012018.csv",
+                 row: 2,
+                 reason: :date_limit_reached,
+                 fields: []
+               }
+             } = Import.get_status()
+
+      assert %Rejection{file_name: "012018.csv", row: 2, reason: :date_limit_reached} =
+               Repo.one!(Rejection)
+
+      assert all(Position) == []
+      assert all(Drive) == []
+
+      assert [%State{start_date: ~U[2018-01-01 10:00:00.000000Z], end_date: nil, state: :online}] =
+               all(State)
+    end
+
+    test "stay reported after a restart" do
+      {:ok, car} = create_car("StateChange")
+      {:ok, _} = Log.start_state(car, :online, date: ~U[2018-01-01 10:00:00Z])
+
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/21_state_change_row"})
+      import!("Etc/UTC", :complete)
+
+      :ok = stop_supervised(Import)
+      {:ok, _pid} = start_supervised({Import, directory: "#{@dir}/21_state_change_row"})
+
+      assert %Status{
+               state: :idle,
+               resume_timezone: nil,
+               rejected_rows: 0,
+               rejection_examples: [],
+               date_limit_row: %RejectedRow{
+                 file: "012018.csv",
+                 row: 2,
+                 reason: :date_limit_reached
+               }
+             } = Import.get_status()
+    end
+  end
+
   describe "a session still open when the import ends" do
     @describetag :capture_log
 
@@ -1500,7 +1664,7 @@ defmodule TeslaMate.ImportTest do
       assert [%Run{status: :running}] = Repo.all(Run)
     end
 
-    test "stays open, and the import leaves no process behind, so a new run starts" do
+    test "stays open, and the import leaves no process behind, so a new run starts and reports where it stops" do
       {:ok, import} = start_supervised({Import, directory: "#{@dir}/22_open_drive_at_end"})
 
       with_mock Log, [:passthrough],
@@ -1515,6 +1679,18 @@ defmodule TeslaMate.ImportTest do
       import!("Etc/UTC", :complete)
 
       assert Process.whereis(Import) == import
+
+      # The discarded run stored data from the first row on, so the new run
+      # captures its start as date_limit and stops at the first row.
+      assert %Status{
+               rejected_rows: 0,
+               rejection_examples: [],
+               date_limit_row: %RejectedRow{
+                 file: "012018.csv",
+                 row: 2,
+                 reason: :date_limit_reached
+               }
+             } = Import.get_status()
     end
 
     test "stays open and keeps the run active when removing it fails" do

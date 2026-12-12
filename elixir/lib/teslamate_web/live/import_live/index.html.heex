@@ -79,6 +79,21 @@
   )}
 </p>
 
+<%= if @status.date_limit_row do %>
+  <article class="message is-warning" id="import-date-limit-row">
+    <div class="message-body">
+      {gettext("%{file}, row %{row}: %{reason}",
+        file: @status.date_limit_row.file,
+        row: @status.date_limit_row.row,
+        reason:
+          gettext(
+            "this row and all following rows were not imported because TeslaMate already has data from that date on"
+          )
+      )}
+    </div>
+  </article>
+<% end %>
+
 <%= if @status.rejected_rows > 0 do %>
   <article class="message is-warning">
     <div class="message-body">
@@ -167,7 +182,7 @@
         phx-click="discard-interrupted-import"
         data-confirm={
           gettext(
-            "Discard this interrupted import? Its completed-file checkpoints and rejection report will no longer be used. Imported TeslaMate data is kept."
+            "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
           )
         }
       >

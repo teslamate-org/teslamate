@@ -167,6 +167,46 @@ defmodule TeslaMateWeb.ImportLiveTest do
     )
   end
 
+  test "shows the row at which the import stopped as its own message, not as skipped rows", %{
+    conn: conn
+  } do
+    {:ok, car} =
+      TeslaMate.Log.create_car(%{
+        name: "StateChange",
+        eid: 42,
+        vid: 1_111_111_111,
+        vin: "1YYSA1YYYFF08YYYY"
+      })
+
+    {:ok, _} = TeslaMate.Log.start_state(car, :online, date: ~U[2018-01-01 10:30:00Z])
+
+    {:ok, _} =
+      start_supervised({Import, directory: "./test/fixtures/import/21_state_change_row"})
+
+    {:ok, _} = start_supervised(Repair)
+
+    assert {:ok, view, _html} = live(conn, "/import")
+    render_submit(view, :import, %{settings: %{timezone: "Etc/UTC"}})
+
+    TestHelper.eventually(
+      fn ->
+        assert has_element?(
+                 view,
+                 "#import-date-limit-row",
+                 "012018.csv, row 4: this row and all following rows were not imported " <>
+                   "because TeslaMate already has data from that date on"
+               )
+      end,
+      delay: 50,
+      attempts: 100
+    )
+
+    # It is no skipped row: the import did not continue after it.
+    html = render(view)
+    refute html =~ "Valid rows continued."
+    refute html =~ "Skipped rows were not imported."
+  end
+
   test "shows and submits the saved timezone for an interrupted run", %{conn: conn} do
     directory = "./test/fixtures/import/01_complete"
 
@@ -194,6 +234,24 @@ defmodule TeslaMateWeb.ImportLiveTest do
     refute html |> Floki.parse_document!() |> Floki.find("#settings_timezone") |> Enum.any?()
 
     assert has_element?(view, ~s|button[phx-click="discard-interrupted-import"]|)
+
+    assert [confirm] =
+             html
+             |> Floki.parse_document!()
+             |> Floki.find(~s|button[phx-click="discard-interrupted-import"]|)
+             |> Floki.attribute("data-confirm")
+
+    assert confirm =~ "The data it already imported is kept."
+
+    assert confirm =~
+             "A new import afterwards imports only data older than the data TeslaMate already has, " <>
+               "which includes what this import stored."
+
+    assert confirm =~
+             "To continue this import instead, start it again with Import; " <>
+               "if it stopped with an error, restart TeslaMate first."
+
+    assert confirm =~ "restore the backup from before the import"
 
     html = render_click(view, "discard-interrupted-import")
 

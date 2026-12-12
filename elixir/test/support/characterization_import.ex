@@ -1,7 +1,8 @@
 defmodule TeslaMate.Characterization.Import do
   @moduledoc """
-  The `csv_import` scenario kind of the characterization harness: runs the
-  production `TeslaMate.Import` on a directory of CSV files and returns the
+  The `csv_import` scenario kind of the characterization harness: seeds
+  TeslaMate's own data if the scenario declares it, runs the production
+  `TeslaMate.Import` on a directory of CSV files and returns the
   car and the source key of its run with its canonical outcome; the harness
   captures the persisted rows. The format, the capture and the invariants
   are documented in the harness moduledoc (`TeslaMate.Characterization`,
@@ -11,8 +12,9 @@ defmodule TeslaMate.Characterization.Import do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [start_supervised: 1, stop_supervised: 1]
 
-  alias TeslaMate.{Import, Repo}
-  alias TeslaMate.Import.{Checkpoint, Status}
+  alias TeslaMate.{Import, Log, Repo}
+  alias TeslaMate.Import.{Checkpoint, RejectedRow, Status}
+  alias TeslaMate.Log.State
 
   @import_fixtures_dir Path.expand("../fixtures/import", __DIR__)
 
@@ -24,17 +26,18 @@ defmodule TeslaMate.Characterization.Import do
 
   @doc false
   def scenario!(%{"csv_import" => spec} = input) do
-    case Map.keys(input) -- ["description", "csv_import", "inject"] do
+    case Map.keys(input) -- ["description", "csv_import", "inject", "seed"] do
       [] ->
         :ok
 
       unknown ->
         raise ArgumentError,
-              "a csv_import scenario takes only description, csv_import and inject, " <>
+              "a csv_import scenario takes only description, csv_import, inject and seed, " <>
                 "got keys #{inspect(unknown)}"
     end
 
     inject = inject!(Map.get(input, "inject"))
+    seed = seed!(Map.get(input, "seed"))
 
     case spec do
       %{"directory" => directory, "timezone" => timezone} = spec
@@ -47,7 +50,7 @@ defmodule TeslaMate.Characterization.Import do
                   "got #{inspect(directory)}"
         end
 
-        %{path: path, timezone: timezone, inject: inject}
+        %{path: path, timezone: timezone, inject: inject, seed: seed}
 
       other ->
         raise ArgumentError,
@@ -104,6 +107,92 @@ defmodule TeslaMate.Characterization.Import do
     :ok
   end
 
+  # TeslaMate's own data before the import, through the same seam as the
+  # faults: the car TeslaMate already logs and the states it logged for it.
+  # The earliest of them is the date_limit the import captures. The keys are
+  # checked statically against the schemas, so a typo raises before any
+  # replay.
+  @seed_car_fields TeslaMate.Log.Car.__schema__(:fields) --
+                     [:id, :settings_id, :inserted_at, :updated_at]
+
+  @seed_state_fields State.__schema__(:fields) -- [:id, :car_id]
+
+  defp seed!(nil), do: nil
+
+  defp seed!(%{"car" => car, "states" => states} = seed) when map_size(seed) == 2 do
+    %{car: seed_row!(car, @seed_car_fields, "seed.car"), states: seed_states!(states)}
+  end
+
+  defp seed!(other) do
+    raise ArgumentError, ~s(seed takes {"car": {...}, "states": [...]}, got #{inspect(other)})
+  end
+
+  defp seed_states!([_ | _] = states),
+    do: Enum.map(states, &seed_row!(&1, @seed_state_fields, "seed.states"))
+
+  defp seed_states!(other) do
+    raise ArgumentError, "seed.states takes a non-empty list of rows, got #{inspect(other)}"
+  end
+
+  defp seed_row!(%{} = row, fields, section) do
+    Map.new(row, fn {key, value} ->
+      case Enum.find(fields, &(Atom.to_string(&1) == key)) do
+        nil ->
+          raise ArgumentError,
+                "unknown field #{inspect(key)} in #{section} — allowed: #{inspect(fields)}"
+
+        field ->
+          {field, value}
+      end
+    end)
+  end
+
+  defp seed_row!(other, _fields, section) do
+    raise ArgumentError, "#{section} takes a row, got #{inspect(other)}"
+  end
+
+  # Inside the test's sandbox transaction, through the production changesets:
+  # Log.create_car/1, and State.changeset/2 for the states, since Log has no
+  # whole-row insert for a state (start_state/3 dates and closes it itself).
+  # Returns the id of the seeded car, nil without a seed.
+  defp insert_seed(nil), do: nil
+
+  defp insert_seed(%{car: car_attrs, states: states}) do
+    car =
+      case Log.create_car(car_attrs) do
+        {:ok, car} ->
+          car
+
+        {:error, changeset} ->
+          raise ArgumentError, "seed.car rejected: #{inspect(changeset.errors)}"
+      end
+
+    for attrs <- states do
+      case %State{car_id: car.id} |> State.changeset(attrs) |> Repo.insert() do
+        {:ok, _state} ->
+          :ok
+
+        {:error, changeset} ->
+          raise ArgumentError, "seed.states row rejected: #{inspect(changeset.errors)}"
+      end
+    end
+
+    car.id
+  end
+
+  # A seed only reaches the import through the car of its run: one the
+  # import did not take — another vin, vid and eid than the files, or no car
+  # at all — would leave its states outside the run and the date_limit
+  # unseeded, so the scenario would not show what it seeds.
+  defp assert_seeded_car!(nil, _car_id), do: :ok
+  defp assert_seeded_car!(seeded, seeded), do: :ok
+
+  defp assert_seeded_car!(_seeded, car_id) do
+    raise ArgumentError,
+          "the import's run names car #{inspect(car_id)}, not the seeded car — seed.car must " <>
+            "match the vehicle of the files by vin, vid or eid (Vehicles.create_or_update/1)"
+  end
+
   ## Replay
 
   # The import and its vehicle log what they skip and why they fail; the
@@ -119,7 +208,7 @@ defmodule TeslaMate.Characterization.Import do
     result
   end
 
-  defp replay_import(%{path: path, timezone: timezone, inject: inject}) do
+  defp replay_import(%{path: path, timezone: timezone, inject: inject, seed: seed}) do
     # The production supervision of the import: one_for_one with OTP's
     # default restart intensity, like TeslaMate.Supervisor. The wrapper
     # itself is temporary: the test supervisor must not retry one that gave
@@ -133,6 +222,7 @@ defmodule TeslaMate.Characterization.Import do
       restart: :temporary
     }
 
+    seeded_car_id = insert_seed(seed)
     :ok = inject_fault(inject)
     listener = start_listener()
     {:ok, sup} = start_supervised(sup_spec)
@@ -164,8 +254,11 @@ defmodule TeslaMate.Characterization.Import do
     # behind would hold its registered name against the next run.
     await_descendants_down(Enum.uniq(imports ++ restarted))
 
+    car_id = import_car_id()
+    :ok = assert_seeded_car!(seeded_car_id, car_id)
+
     %{
-      car_id: import_car_id(),
+      car_id: car_id,
       source_key: Checkpoint.source_key(path),
       outcome:
         %{
@@ -369,6 +462,9 @@ defmodule TeslaMate.Characterization.Import do
 
       {:rejection_examples, examples} ->
         {:rejection_examples, Enum.map(examples, &Map.from_struct/1)}
+
+      {:date_limit_row, %RejectedRow{} = row} ->
+        {:date_limit_row, Map.from_struct(row)}
 
       other ->
         other

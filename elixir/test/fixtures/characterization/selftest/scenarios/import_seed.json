@@ -1,0 +1,21 @@
+{
+  "csv_import": {
+    "directory": "23_asleep_with_unreadable_date",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises seed in the csv_import kind: the car of the files and an online state from 2 January 2018 are inserted before the import. The import takes the seeded car, captures the start of that state as its date_limit and imports the asleep rows of 1 January before it. The golden pins the seeded car as the car of the run, the seeded state next to the imported asleep state, and the run's date_limit.",
+  "seed": {
+    "car": {
+      "eid": 42,
+      "name": "Seeded",
+      "vid": 1111111111,
+      "vin": "1YYSA1YYYFF08YYYY"
+    },
+    "states": [
+      {
+        "start_date": "2018-01-02T00:00:00Z",
+        "state": "online"
+      }
+    ]
+  }
+}

@@ -274,7 +274,7 @@ defmodule TeslaMate.CharacterizationHarnessTest do
     end
 
     test "refuses event-list keys next to csv_import" do
-      assert_raise ArgumentError, ~r/takes only description, csv_import and inject/, fn ->
+      assert_raise ArgumentError, ~r/takes only description, csv_import, inject and seed/, fn ->
         Import.scenario!(%{
           "csv_import" => %{"directory" => "08_resilient", "timezone" => "Etc/UTC"},
           "events" => []
@@ -312,6 +312,67 @@ defmodule TeslaMate.CharacterizationHarnessTest do
                    fn ->
                      Import.scenario!(%{"csv_import" => spec, "inject" => "kill"})
                    end
+    end
+
+    test "takes a seed of a car and its states, keyed by their schema fields" do
+      spec = %{"directory" => "08_resilient", "timezone" => "Etc/UTC"}
+
+      assert %{
+               seed: %{
+                 car: %{vin: "1YYSA1YYYFF08YYYY", vid: 1_111_111_111, eid: 42},
+                 states: [%{state: "online", start_date: "2018-01-01T10:30:00Z"}]
+               }
+             } =
+               Import.scenario!(%{
+                 "csv_import" => spec,
+                 "seed" => %{
+                   "car" => %{"vin" => "1YYSA1YYYFF08YYYY", "vid" => 1_111_111_111, "eid" => 42},
+                   "states" => [%{"state" => "online", "start_date" => "2018-01-01T10:30:00Z"}]
+                 }
+               })
+
+      assert %{seed: nil} = Import.scenario!(%{"csv_import" => spec})
+    end
+
+    test "refuses a seed without its car or its states, or with another key" do
+      spec = %{"directory" => "08_resilient", "timezone" => "Etc/UTC"}
+      car = %{"vin" => "1YYSA1YYYFF08YYYY", "vid" => 1_111_111_111, "eid" => 42}
+      states = [%{"state" => "online", "start_date" => "2018-01-01T10:30:00Z"}]
+
+      for seed <- [
+            %{"car" => car},
+            %{"states" => states},
+            %{"car" => car, "states" => states, "positions" => []},
+            []
+          ] do
+        assert_raise ArgumentError, ~r/seed takes {"car": {...}, "states": \[...\]}/, fn ->
+          Import.scenario!(%{"csv_import" => spec, "seed" => seed})
+        end
+      end
+    end
+
+    test "refuses empty seed states and seed fields outside the schemas" do
+      spec = %{"directory" => "08_resilient", "timezone" => "Etc/UTC"}
+      car = %{"vin" => "1YYSA1YYYFF08YYYY", "vid" => 1_111_111_111, "eid" => 42}
+      state = %{"state" => "online", "start_date" => "2018-01-01T10:30:00Z"}
+
+      assert_raise ArgumentError, ~r/seed.states takes a non-empty list of rows/, fn ->
+        Import.scenario!(%{"csv_import" => spec, "seed" => %{"car" => car, "states" => []}})
+      end
+
+      assert_raise ArgumentError, ~r/unknown field "car_id" in seed.states/, fn ->
+        Import.scenario!(%{
+          "csv_import" => spec,
+          "seed" => %{"car" => car, "states" => [Map.put(state, "car_id", 1)]}
+        })
+      end
+
+      assert_raise ArgumentError, ~r/unknown field "settings_id" in seed.car/, fn ->
+        Import.scenario!(%{
+          "csv_import" => spec,
+          "seed" => %{"car" => Map.put(car, "settings_id", 1), "states" => [state]}
+        })
+      end
     end
 
     test "refuses a missing time zone or an unknown key" do

@@ -458,6 +458,32 @@ defmodule TeslaMate.CharacterizationTest do
   end
 
   @tag :tmp_dir
+  test "an import seed state the changeset rejects raises", %{tmp_dir: tmp} do
+    scenario =
+      import_seed_scenario("import seed rejected probe", "1YYSA1YYYFF08YYYY", %{
+        "state" => "parked",
+        "start_date" => "2018-01-02T00:00:00Z"
+      })
+
+    assert_raise ArgumentError, ~r/seed.states row rejected/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "import_seed_rejected", scenario))
+    end
+  end
+
+  @tag :tmp_dir
+  test "an import seed whose car the import does not take raises", %{tmp_dir: tmp} do
+    scenario =
+      import_seed_scenario("import seed other car probe", "5YJ3E1EA1KF000001", %{
+        "state" => "online",
+        "start_date" => "2018-01-02T00:00:00Z"
+      })
+
+    assert_raise ArgumentError, ~r/not the seeded car/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "import_seed_other_car", scenario))
+    end
+  end
+
+  @tag :tmp_dir
   test "a golden without the interactions section diverges from a replay that records one",
        %{tmp_dir: tmp} do
     t0 = 1_704_067_200_000
@@ -556,6 +582,21 @@ defmodule TeslaMate.CharacterizationTest do
         "suspend_min" => 100_000
       },
       "events" => events
+    }
+  end
+
+  # The files of 23_asleep_with_unreadable_date hold the car
+  # 1YYSA1YYYFF08YYYY (vid 1111111111, an eid LineParser draws from
+  # 1..65536); the seeded car takes a vid and an eid outside them, so only
+  # the vin decides whether the import takes it.
+  defp import_seed_scenario(description, vin, state) do
+    %{
+      "description" => description,
+      "csv_import" => %{"directory" => "23_asleep_with_unreadable_date", "timezone" => "Etc/UTC"},
+      "seed" => %{
+        "car" => %{"eid" => 100_000, "vid" => 100_000, "vin" => vin},
+        "states" => [state]
+      }
     }
   end
 

@@ -1,0 +1,21 @@
+{
+  "csv_import": {
+    "directory": "21_state_change_row",
+    "timezone": "Etc/UTC"
+  },
+  "description": "TeslaMate already logs the car of the files, online since 10:00 on 1 January 2018. Import of that car parked online at 10:00 and 10:01 and asleep at 10:30 and 11:00: the run captures 10:00 as its date_limit and stops at the first row, which it reports as date_limit_reached: that row and all following rows are not imported, so nothing is. The import completes.",
+  "seed": {
+    "car": {
+      "eid": 42,
+      "name": "StateChange",
+      "vid": 1111111111,
+      "vin": "1YYSA1YYYFF08YYYY"
+    },
+    "states": [
+      {
+        "start_date": "2018-01-01T10:00:00Z",
+        "state": "online"
+      }
+    ]
+  }
+}

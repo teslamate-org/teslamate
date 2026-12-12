@@ -451,12 +451,12 @@ msgid_plural "Found %{count} files"
 msgstr[0] "找到了 %{count} 個檔案"
 
 #: lib/teslamate_web/live/import_live/index.ex:38
-#: lib/teslamate_web/live/import_live/index.html.heex:150
+#: lib/teslamate_web/live/import_live/index.html.heex:165
 #, elixir-autogen, elixir-format
 msgid "Import"
 msgstr "匯入"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:128
+#: lib/teslamate_web/live/import_live/index.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr "時區"
@@ -737,12 +737,13 @@ msgstr "%{fields} 的值無效"
 msgid "row could not be parsed"
 msgstr "無法解析此列"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:94
+#: lib/teslamate_web/live/import_live/index.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Skipped rows were not imported. Nearby drive or charge summaries may be incomplete."
 msgstr "略過的資料列未匯入，相鄰的行程或充電摘要可能不完整。"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:106
+#: lib/teslamate_web/live/import_live/index.html.heex:85
+#: lib/teslamate_web/live/import_live/index.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{file}, row %{row}: %{reason}"
 msgstr "%{file}，第 %{row} 列：%{reason}"
@@ -777,20 +778,15 @@ msgstr "當地時間不存在"
 msgid "After a restart, unchanged completed files are skipped. The file active during a crash starts again from its beginning and may replay rows already stored; row-exact crash resume is not provided."
 msgstr "重新啟動後，已完成且未變更的檔案會略過。當機時正在處理的檔案會從頭開始，可能重複寫入已儲存的資料列；目前無法從當機時的那一列精確接續。"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:99
+#: lib/teslamate_web/live/import_live/index.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Rejected-row details are stored without source values so this report survives an interrupted import."
 msgstr "被拒絕資料列的明細儲存時不含原始數值，因此即使匯入中斷，這份報告仍會保留。"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:174
+#: lib/teslamate_web/live/import_live/index.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Discard interrupted import"
 msgstr "捨棄中斷的匯入"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:169
-#, elixir-autogen, elixir-format
-msgid "Discard this interrupted import? Its completed-file checkpoints and rejection report will no longer be used. Imported TeslaMate data is kept."
-msgstr "確定要捨棄這次中斷的匯入嗎？已完成檔案的進度記錄與拒絕報告將不再使用，已匯入 TeslaMate 的資料會保留。"
 
 #: lib/teslamate_web/live/import_live/index.ex:76
 #, elixir-autogen, elixir-format
@@ -827,7 +823,7 @@ msgstr "匯入檔案包含多輛車的資料。"
 msgid "The import is no longer idle. Reload and try again."
 msgstr "匯入已不在待命狀態，請重新整理頁面後再試一次。"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:136
+#: lib/teslamate_web/live/import_live/index.html.heex:151
 #, elixir-autogen, elixir-format
 msgid "This interrupted import will resume with its saved time zone. The time zone cannot be changed while resuming this run."
 msgstr "這次中斷的匯入會沿用已儲存的時區繼續進行，接續期間無法變更時區。"
@@ -949,12 +945,12 @@ msgstr "登入失敗，詳細資訊請查看記錄"
 msgid "drive or charging session could not be stored and was removed"
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.html.heex:116
+#: lib/teslamate_web/live/import_live/index.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{count} skipped rows."
 msgstr "顯示前 %{count} 列略過的資料。"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:86
+#: lib/teslamate_web/live/import_live/index.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Skipped %{count} row. Valid rows continued."
 msgid_plural "Skipped %{count} rows. Valid rows continued."
@@ -978,4 +974,14 @@ msgstr ""
 #: lib/teslamate_web/live/settings_live/index.html.heex:180
 #, elixir-autogen, elixir-format
 msgid "Usable Capacity When New"
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:89
+#, elixir-autogen, elixir-format
+msgid "this row and all following rows were not imported because TeslaMate already has data from that date on"
+msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:184
+#, elixir-autogen, elixir-format
+msgid "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
 msgstr ""
