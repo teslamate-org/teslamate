@@ -10,6 +10,7 @@
         "req_not_unlocked": true,
         "suspend_after_idle_min": 15,
         "suspend_min": 10,
+        "usable_kwh_new": null,
         "use_streaming_api": false
       }
     ],

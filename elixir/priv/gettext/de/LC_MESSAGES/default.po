@@ -113,17 +113,17 @@ msgstr "schläft ein"
 msgid "unavailable"
 msgstr "nicht verfügbar"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:364
+#: lib/teslamate_web/live/settings_live/index.html.heex:392
 #, elixir-autogen, elixir-format
 msgid "Length"
 msgstr "Länge"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:379
+#: lib/teslamate_web/live/settings_live/index.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "Temperature"
 msgstr "Temperatur"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:361
+#: lib/teslamate_web/live/settings_live/index.html.heex:389
 #, elixir-autogen, elixir-format
 msgid "Units"
 msgstr "Einheiten"
@@ -267,22 +267,22 @@ msgstr "Reichweite (rated)"
 msgid "Charger Power"
 msgstr "Ladeleistung"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:275
+#: lib/teslamate_web/live/settings_live/index.html.heex:303
 #, elixir-autogen, elixir-format
 msgid "Preferred Range"
 msgstr "Bevorzugte Reichweite"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:271
+#: lib/teslamate_web/live/settings_live/index.html.heex:299
 #, elixir-autogen, elixir-format
 msgid "Range"
 msgstr "Reichweite"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:283
+#: lib/teslamate_web/live/settings_live/index.html.heex:311
 #, elixir-autogen, elixir-format
 msgid "ideal"
 msgstr "ideal"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:284
+#: lib/teslamate_web/live/settings_live/index.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "rated"
 msgstr "rated"
@@ -292,7 +292,7 @@ msgstr "rated"
 msgid "Range (ideal)"
 msgstr "Reichweite (ideal)"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:274
+#: lib/teslamate_web/live/settings_live/index.html.heex:302
 #, elixir-autogen, elixir-format
 msgid "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
 msgstr "Die Schätzung der verbleibenden Reichweite basiert auf einem fixen Energieverbrauch in Wh/km. Der Wh/km-Faktor wird von Tesla bestimmt und ist nicht länderspezifisch, wohingegen die 'rated' Reichweite auf regulatorischen Tests in den verschiedenen Märkten für dieses Fahrzeug basiert."
@@ -323,7 +323,7 @@ msgid "Outside Temperature"
 msgstr "Außentemperatur"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:484
-#: lib/teslamate_web/live/settings_live/index.html.heex:459
+#: lib/teslamate_web/live/settings_live/index.html.heex:487
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr ""
@@ -343,19 +343,19 @@ msgstr "nicht verschlossen"
 msgid "Remaining Time"
 msgstr "Restlaufzeit"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:434
+#: lib/teslamate_web/live/settings_live/index.html.heex:462
 #: lib/teslamate_web/templates/layout/root.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Dashboards"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:412
+#: lib/teslamate_web/live/settings_live/index.html.heex:440
 #, elixir-autogen, elixir-format
 msgid "URLs"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:301
-#: lib/teslamate_web/live/settings_live/index.html.heex:415
+#: lib/teslamate_web/live/settings_live/index.html.heex:329
+#: lib/teslamate_web/live/settings_live/index.html.heex:443
 #, elixir-autogen, elixir-format
 msgid "Web App"
 msgstr ""
@@ -424,12 +424,12 @@ msgstr "Gespeichert!"
 msgid "Fetching vehicle data ..."
 msgstr "Fahrzeugdaten werden abgerufen ..."
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:316
+#: lib/teslamate_web/live/settings_live/index.html.heex:344
 #, elixir-autogen, elixir-format
 msgid "Addresses"
 msgstr "Adressen"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:297
+#: lib/teslamate_web/live/settings_live/index.html.heex:325
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr "Sprache"
@@ -478,7 +478,7 @@ msgstr "Ladekosten"
 msgid "Free Supercharging"
 msgstr "Gratis Supercharger-Nutzung"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:179
+#: lib/teslamate_web/live/settings_live/index.html.heex:207
 #, elixir-autogen, elixir-format
 msgid "General Settings"
 msgstr "Allgemeine Einstellungen"
@@ -536,17 +536,17 @@ msgstr "Kilometerstand"
 msgid "Streaming API"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:484
+#: lib/teslamate_web/live/settings_live/index.html.heex:512
 #, elixir-autogen, elixir-format
 msgid "Documentation"
 msgstr "Dokumentation"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:474
+#: lib/teslamate_web/live/settings_live/index.html.heex:502
 #, elixir-autogen, elixir-format
 msgid "GitHub"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:469
+#: lib/teslamate_web/live/settings_live/index.html.heex:497
 #: lib/teslamate_web/templates/layout/root.html.heex:190
 #, elixir-autogen, elixir-format
 msgid "Update available"
@@ -573,7 +573,7 @@ msgstr "Pro Minute"
 msgid "Software Update available (%{version})"
 msgstr "Software Update verfügbar (%{version})"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:502
+#: lib/teslamate_web/live/settings_live/index.html.heex:530
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr "Abmelden"
@@ -628,7 +628,7 @@ msgstr "Der automatisch generierte Verschlüsselungscode, der für die aktuelle 
 msgid "To ensure that your <strong>Tesla API tokens are stored securely</strong>, an encryption key must be provided to TeslaMate via the <code>ENCRYPTION_KEY</code> environment variable. Otherwise, a <strong>login will be required after every restart</strong>."
 msgstr "Um sicherzustellen, dass deine <strong>Tesla-API-Tokens sicher gespeichert</strong> werden, muss TeslaMate ein Verschlüsselungscode mittels der Umgebungsvariable <code>ENCRYPTION_KEY</code> übergeben werden. Andernfalls ist <strong>nach jedem Neustart eine erneute Anmeldung erforderlich</strong>."
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:394
+#: lib/teslamate_web/live/settings_live/index.html.heex:422
 #, elixir-autogen, elixir-format
 msgid "Tire Pressure"
 msgstr "Reifendruck"
@@ -678,27 +678,27 @@ msgstr "Wächtermodus zeichnet auf"
 msgid "View car location on Google Maps"
 msgstr "Fahrzeugstandort auf Google Maps anzeigen"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:339
+#: lib/teslamate_web/live/settings_live/index.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:348
+#: lib/teslamate_web/live/settings_live/index.html.heex:376
 #, elixir-autogen, elixir-format
 msgid "Dark"
 msgstr "Dunkel"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:347
+#: lib/teslamate_web/live/settings_live/index.html.heex:375
 #, elixir-autogen, elixir-format
 msgid "Follow System"
 msgstr "Systemeinstellung folgen"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:346
+#: lib/teslamate_web/live/settings_live/index.html.heex:374
 #, elixir-autogen, elixir-format
 msgid "Light"
 msgstr "Hell"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:336
+#: lib/teslamate_web/live/settings_live/index.html.heex:364
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Design"
@@ -845,17 +845,17 @@ msgstr "Zeile gehört zu einem anderen Fahrzeug"
 msgid "VIN %{vin}"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:185
+#: lib/teslamate_web/live/settings_live/index.html.heex:213
 #, elixir-autogen, elixir-format
 msgid "Car Order"
 msgstr "Fahrzeugreihenfolge"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:216
+#: lib/teslamate_web/live/settings_live/index.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Move down"
 msgstr "Nach unten verschieben"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:202
+#: lib/teslamate_web/live/settings_live/index.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Move up"
 msgstr "Nach oben verschieben"
@@ -865,7 +865,7 @@ msgstr "Nach oben verschieben"
 msgid "Data collection is disabled for the known vehicles, or they are no longer in your Tesla account."
 msgstr "Für die bekannten Fahrzeuge ist die Datenerfassung deaktiviert, oder sie sind nicht mehr in deinem Tesla-Konto."
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:238
+#: lib/teslamate_web/live/settings_live/index.html.heex:266
 #, elixir-autogen, elixir-format
 msgid "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted."
 msgstr "Ruft die Fahrzeugliste deines Tesla-Kontos einmal ab und startet die Aufzeichnung für Fahrzeuge, die noch nicht aufgezeichnet werden. Laufende Aufzeichnungen werden nicht unterbrochen."
@@ -891,7 +891,7 @@ msgid "No vehicle was found when TeslaMate started. Once your vehicle shows up i
 msgstr "Beim Start von TeslaMate wurde kein Fahrzeug gefunden. Sobald dein Fahrzeug in der Tesla-App erscheint, lade die Fahrzeugliste neu."
 
 #: lib/teslamate_web/live/car_live/index.html.heex:41
-#: lib/teslamate_web/live/settings_live/index.html.heex:257
+#: lib/teslamate_web/live/settings_live/index.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "Reload vehicles"
 msgstr "Fahrzeuge neu laden"
@@ -911,12 +911,12 @@ msgstr "Aufzeichnung gestartet für: %{names}"
 msgid "The Tesla API rate limit was exceeded while fetching the vehicles. Please wait a few minutes before reloading."
 msgstr "Beim Abrufen der Fahrzeuge wurde das Anfragelimit der Tesla-API überschritten. Bitte warte einige Minuten, bevor du neu lädst."
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:243
+#: lib/teslamate_web/live/settings_live/index.html.heex:271
 #, elixir-autogen, elixir-format
 msgid "Vehicle list"
 msgstr "Fahrzeugliste"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:232
+#: lib/teslamate_web/live/settings_live/index.html.heex:260
 #, elixir-autogen, elixir-format
 msgid "Vehicles"
 msgstr "Fahrzeuge"
@@ -967,3 +967,18 @@ msgstr[1] "%{count} Zeilen übersprungen. Gültige Zeilen wurden weiter importie
 #, elixir-autogen, elixir-format
 msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
 msgstr "Einige Fahrten oder Ladevorgänge des Imports konnten nicht abgeschlossen werden, daher ist der Import nicht vollständig. Starte TeslaMate neu, um es erneut zu versuchen. Wenn du den unterbrochenen Import stattdessen verwirfst, bleiben sie offen."
+
+#: lib/teslamate_web/live/settings_live/index.html.heex:191
+#, elixir-autogen, elixir-format
+msgid "Estimated from charges"
+msgstr ""
+
+#: lib/teslamate_web/live/settings_live/index.html.heex:178
+#, elixir-autogen, elixir-format
+msgid "The usable, not the nominal, battery capacity when new."
+msgstr ""
+
+#: lib/teslamate_web/live/settings_live/index.html.heex:180
+#, elixir-autogen, elixir-format
+msgid "Usable Capacity When New"
+msgstr ""

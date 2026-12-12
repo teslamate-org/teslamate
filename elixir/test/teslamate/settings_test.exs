@@ -159,6 +159,7 @@ defmodule TeslaMate.SettingsTest do
       assert settings.use_streaming_api == true
       assert settings.enabled == true
       assert settings.lfp_battery == false
+      assert settings.usable_kwh_new == nil
     end
 
     test "get_car_settings/0 orders results by {display_priority, id}" do
@@ -185,6 +186,41 @@ defmodule TeslaMate.SettingsTest do
       assert settings.use_streaming_api == false
       assert settings.enabled == true
       assert settings.lfp_battery == false
+    end
+
+    test "update_car_settings/2 stores the usable capacity when new" do
+      _car = car_fixture()
+      [settings] = Settings.get_car_settings()
+
+      assert {:ok, %CarSettings{usable_kwh_new: decimal("75.50")} = settings} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: "75.5"})
+
+      assert [%CarSettings{usable_kwh_new: decimal("75.50")}] = Settings.get_car_settings()
+
+      assert {:ok, %CarSettings{usable_kwh_new: decimal("75.56")} = settings} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: "75.555"})
+
+      assert [%CarSettings{usable_kwh_new: decimal("75.56")}] = Settings.get_car_settings()
+
+      for kwh <- [0, "0.001"] do
+        assert {:error, changeset} =
+                 Settings.update_car_settings(settings, %{usable_kwh_new: kwh})
+
+        assert errors_on(changeset) == %{usable_kwh_new: ["must be greater than 0"]}
+      end
+
+      assert {:error, changeset} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: "999.995"})
+
+      assert errors_on(changeset) == %{usable_kwh_new: ["must be less than 1000"]}
+
+      # Grafana reads the column directly, so the database enforces the rule as well
+      assert_raise Postgrex.Error, ~r/positive_usable_kwh_new/, fn ->
+        TeslaMate.Repo.query!("UPDATE car_settings SET usable_kwh_new = 0")
+      end
+
+      assert {:ok, %CarSettings{usable_kwh_new: nil}} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: nil})
     end
 
     test "update_car_settings/2 publishes the settings" do

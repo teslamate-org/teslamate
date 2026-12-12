@@ -12,6 +12,7 @@ defmodule TeslaMate.Settings.CarSettings do
     field :use_streaming_api, :boolean, default: true
     field :enabled, :boolean, default: true
     field :lfp_battery, :boolean, default: false
+    field :usable_kwh_new, :decimal
 
     has_one :car, Car, foreign_key: :settings_id
   end
@@ -26,10 +27,22 @@ defmodule TeslaMate.Settings.CarSettings do
     :lfp_battery
   ]
 
+  @optional_fields [:usable_kwh_new]
+
   @doc false
   def changeset(units, attrs) do
     units
-    |> cast(attrs, @all_fields)
+    |> cast(attrs, @all_fields ++ @optional_fields)
     |> validate_required(@all_fields)
+    # Rounded to the two places the column stores, so the validation checks the stored value
+    |> update_change(:usable_kwh_new, fn
+      nil -> nil
+      kwh -> Decimal.round(kwh, 2)
+    end)
+    |> validate_number(:usable_kwh_new, greater_than: 0, less_than: 1000)
+    |> check_constraint(:usable_kwh_new,
+      name: :positive_usable_kwh_new,
+      message: "must be greater than 0"
+    )
   end
 end
