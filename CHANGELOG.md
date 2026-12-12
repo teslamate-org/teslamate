@@ -30,6 +30,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(vehicle): give a drive or charge the date of its first data point as soon as it starts, so the dashboards show its actual start while it is still running (#6069 - @JakobLichterfeld)
 - fix(import): keep the data point at which the car falls asleep or goes offline, so imported asleep and offline states start at that point and a single offline data point is no longer lost (#6072 - @JakobLichterfeld)
 - fix(vehicle): log the data point at which a drive or charge starts or ends as one position, which reduces database writes and makes the speed histogram on Drive Stats, the elevation summary on Drive Details and the consumption on Charging Stats, Efficiency, Statistics and Trip correct (#6073 - @JakobLichterfeld)
+- fix(charging): when the charger switches between single and three phases during a session, determine the phase count per reported value, so energy used and the phases and power on Charge Details are right for each part (#6071 - @xxxarmitagexxx)
 
 #### Build, CI, internal
 
