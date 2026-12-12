@@ -452,12 +452,12 @@ msgstr[0] "%{count} Datei gefunden"
 msgstr[1] "%{count} Dateien gefunden"
 
 #: lib/teslamate_web/live/import_live/index.ex:38
-#: lib/teslamate_web/live/import_live/index.html.heex:150
+#: lib/teslamate_web/live/import_live/index.html.heex:165
 #, elixir-autogen, elixir-format
 msgid "Import"
 msgstr "Importieren"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:128
+#: lib/teslamate_web/live/import_live/index.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr "Zeitzone"
@@ -739,12 +739,13 @@ msgstr "ungültige Werte für %{fields}"
 msgid "row could not be parsed"
 msgstr "Zeile konnte nicht gelesen werden"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:94
+#: lib/teslamate_web/live/import_live/index.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Skipped rows were not imported. Nearby drive or charge summaries may be incomplete."
 msgstr "Übersprungene Zeilen wurden nicht importiert. Zusammenfassungen angrenzender Fahrten oder Ladevorgänge können unvollständig sein."
 
-#: lib/teslamate_web/live/import_live/index.html.heex:106
+#: lib/teslamate_web/live/import_live/index.html.heex:85
+#: lib/teslamate_web/live/import_live/index.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{file}, row %{row}: %{reason}"
 msgstr "%{file}, Zeile %{row}: %{reason}"
@@ -779,20 +780,15 @@ msgstr "nicht existierende Ortszeit"
 msgid "After a restart, unchanged completed files are skipped. The file active during a crash starts again from its beginning and may replay rows already stored; row-exact crash resume is not provided."
 msgstr "Nach einem Neustart werden unveränderte, bereits abgeschlossene Dateien übersprungen. Die Datei, die bei einem Absturz gerade verarbeitet wurde, beginnt wieder von vorn und kann bereits gespeicherte Zeilen erneut einspielen; eine zeilengenaue Fortsetzung nach einem Absturz gibt es nicht."
 
-#: lib/teslamate_web/live/import_live/index.html.heex:99
+#: lib/teslamate_web/live/import_live/index.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Rejected-row details are stored without source values so this report survives an interrupted import."
 msgstr "Details zu abgelehnten Zeilen werden ohne die Quellwerte gespeichert, damit dieser Bericht einen unterbrochenen Import übersteht."
 
-#: lib/teslamate_web/live/import_live/index.html.heex:174
+#: lib/teslamate_web/live/import_live/index.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Discard interrupted import"
 msgstr "Unterbrochenen Import verwerfen"
-
-#: lib/teslamate_web/live/import_live/index.html.heex:169
-#, elixir-autogen, elixir-format
-msgid "Discard this interrupted import? Its completed-file checkpoints and rejection report will no longer be used. Imported TeslaMate data is kept."
-msgstr "Diesen unterbrochenen Import verwerfen? Die Checkpoints abgeschlossener Dateien und der Bericht über abgelehnte Zeilen werden dann nicht mehr verwendet. Bereits importierte TeslaMate-Daten bleiben erhalten."
 
 #: lib/teslamate_web/live/import_live/index.ex:76
 #, elixir-autogen, elixir-format
@@ -829,7 +825,7 @@ msgstr "Die Importdateien enthalten Daten für mehr als ein Fahrzeug."
 msgid "The import is no longer idle. Reload and try again."
 msgstr "Der Import ist nicht mehr startbereit. Lade die Seite neu und versuche es erneut."
 
-#: lib/teslamate_web/live/import_live/index.html.heex:136
+#: lib/teslamate_web/live/import_live/index.html.heex:151
 #, elixir-autogen, elixir-format
 msgid "This interrupted import will resume with its saved time zone. The time zone cannot be changed while resuming this run."
 msgstr "Dieser unterbrochene Import wird mit seiner gespeicherten Zeitzone fortgesetzt. Die Zeitzone kann während der Fortsetzung nicht geändert werden."
@@ -951,12 +947,12 @@ msgstr "Anmeldung fehlgeschlagen, Details stehen im Log"
 msgid "drive or charging session could not be stored and was removed"
 msgstr "Fahrt oder Ladevorgang konnte nicht gespeichert werden und wurde entfernt"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:116
+#: lib/teslamate_web/live/import_live/index.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{count} skipped rows."
 msgstr "Die ersten %{count} übersprungenen Zeilen werden angezeigt."
 
-#: lib/teslamate_web/live/import_live/index.html.heex:86
+#: lib/teslamate_web/live/import_live/index.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Skipped %{count} row. Valid rows continued."
 msgid_plural "Skipped %{count} rows. Valid rows continued."
@@ -982,3 +978,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Usable Capacity When New"
 msgstr ""
+
+#: lib/teslamate_web/live/import_live/index.html.heex:89
+#, elixir-autogen, elixir-format
+msgid "this row and all following rows were not imported because TeslaMate already has data from that date on"
+msgstr "diese und alle folgenden Zeilen wurden nicht importiert, weil TeslaMate ab diesem Datum bereits Daten hat"
+
+#: lib/teslamate_web/live/import_live/index.html.heex:184
+#, elixir-autogen, elixir-format
+msgid "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
+msgstr "Diesen unterbrochenen Import verwerfen? Die bereits importierten Daten bleiben erhalten. Ein neuer Import importiert danach nur Daten, die älter sind als die Daten, die TeslaMate bereits hat, und dazu gehört auch, was dieser Import gespeichert hat. Um diesen Import stattdessen fortzusetzen, starte ihn erneut mit Importieren; ist er mit einem Fehler stehen geblieben, starte TeslaMate vorher neu. Um neu zu beginnen, zum Beispiel mit einer anderen Zeitzone oder ersetzten Dateien, stelle das Backup von vor dem Import wieder her."

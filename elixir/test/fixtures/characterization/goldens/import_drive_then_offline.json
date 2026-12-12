@@ -211,6 +211,7 @@
     "crash": null,
     "run": "ok",
     "status": {
+      "date_limit_row": null,
       "files": [
         {
           "complete": true,

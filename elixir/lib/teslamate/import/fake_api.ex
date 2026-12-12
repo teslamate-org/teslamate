@@ -196,6 +196,10 @@ defmodule TeslaMate.Import.FakeApi do
   # moment, so the data fetch right after a check that read an online row reads
   # that row again, and the row served last stays the same. Any other call
   # takes the next row.
+  #
+  # The first row at or after date_limit ends the import as the end of the
+  # files does, unserved. Its source row is reported to the import first:
+  # that row and every row after it are left out.
   defp serve(:get_vehicle_with_state, from, %State{online_check: %Vehicle{} = vehicle} = state) do
     reply(from, vehicle, %State{state | online_check: nil})
   end
@@ -205,8 +209,9 @@ defmodule TeslaMate.Import.FakeApi do
       {:done, %State{} = state} ->
         processing_complete(state)
 
-      {:event, %Vehicle{} = vehicle, _row, %State{} = state}
+      {:event, %Vehicle{} = vehicle, row, %State{} = state}
       when vehicle.drive_state.timestamp >= state.date_limit ->
+        send(state.pid, {:date_limit_reached, row})
         processing_complete(state)
 
       {:event, %Vehicle{} = vehicle, row, %State{} = state} ->

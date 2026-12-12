@@ -175,6 +175,50 @@ defmodule TeslaMate.Import.FakeApiTest do
     assert {:error, :import_complete} = Task.await(next_fetch, 1000)
   end
 
+  test "stops at the first row at or after date_limit and reports it before the import completes, unserved" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    file_id = {"012018.csv", "fingerprint"}
+    before = %Vehicle{drive_state: %Drive{timestamp: 1_514_802_540_000}}
+    at = %Vehicle{drive_state: %Drive{timestamp: 1_514_802_600_000}}
+    later = %Vehicle{drive_state: %Drive{timestamp: 1_514_802_660_000}}
+    rows = [{:vehicle, before, :row_2}, {:vehicle, at, :row_3}, {:vehicle, later, :row_4}]
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [{file_id, Stream.map(rows, & &1)}],
+       date_limit: ~U[2018-01-01 10:30:00Z],
+       pid: self()}
+    )
+
+    assert {:ok, ^before} = FakeApi.get_vehicle(name, 1)
+    assert {:error, :import_complete} = FakeApi.get_vehicle(name, 1)
+
+    # The reply follows the messages to the import, so they are all here.
+    assert [{:date_limit_reached, :row_3}, {:done, ^file_id}, :done] = mailbox()
+    assert FakeApi.last_served_row(name) == :row_2
+    assert {:error, :import_complete} = FakeApi.get_vehicle(name, 1)
+    assert mailbox() == []
+  end
+
+  test "reports no row when the files end before date_limit" do
+    name = :"fake_api_#{System.unique_integer([:positive])}"
+    file_id = {"012018.csv", "fingerprint"}
+    vehicle = %Vehicle{drive_state: %Drive{timestamp: 1_514_802_540_000}}
+
+    start_supervised!(
+      {FakeApi,
+       name: name,
+       event_streams: [{file_id, Stream.map([{:vehicle, vehicle, :row_2}], & &1)}],
+       date_limit: ~U[2018-01-01 10:30:00Z],
+       pid: self()}
+    )
+
+    assert {:ok, ^vehicle} = FakeApi.get_vehicle(name, 1)
+    assert {:error, :import_complete} = FakeApi.get_vehicle(name, 1)
+    assert [{:done, ^file_id}, :done] = mailbox()
+  end
+
   test "finishes cleanly when the final event stream is empty" do
     name = :"fake_api_#{System.unique_integer([:positive])}"
     file_id = {"TeslaFi12018.csv", "fingerprint"}
@@ -286,5 +330,13 @@ defmodule TeslaMate.Import.FakeApiTest do
     assert %{finished?: true, waiters: waiters} = :sys.get_state(name)
     assert :queue.is_empty(waiters)
     assert {:error, :import_complete} = FakeApi.get_vehicle_with_state(name, 1)
+  end
+
+  defp mailbox do
+    receive do
+      message -> [message | mailbox()]
+    after
+      0 -> []
+    end
   end
 end

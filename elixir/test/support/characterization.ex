@@ -331,7 +331,27 @@ defmodule TeslaMate.Characterization do
   database is the seam the harness controls. The trigger lives in the
   test's sandbox transaction and is dropped after each replay. It exists for
   the crash self-test, which must not depend on a data bug that a fix
-  removes. Nothing else is allowed in an import scenario.
+  removes.
+
+  `seed` (optional) inserts TeslaMate's own data before the import, through
+  the same database seam:
+
+      "seed": {
+        "car": {"eid": 42, "vid": 1111111111, "vin": "1YYSA1YYYFF08YYYY"},
+        "states": [{"state": "online", "start_date": "2018-01-01T10:30:00Z"}]
+      }
+
+  `car` is the car TeslaMate already logs, inserted through the production
+  `Log.create_car/1`; `states` the states it logged for it, a non-empty
+  list inserted through the production `Log.State` changeset. The import
+  takes the earliest of them as its `date_limit` and imports only rows
+  before it. Both are required, their keys are checked statically against
+  the schemas (`Import.scenario!/1`), and a row the changeset rejects
+  raises with names. The seed only reaches the import through the car of
+  its run, which `Vehicles.create_or_update/1` matches by vin, vid or eid:
+  a run that names another car or none raises after the replay
+  (`Import.assert_seeded_car!/2`). Nothing else is allowed in an import
+  scenario.
 
   The replay runs the production `TeslaMate.Import`: started with
   `directory:` under a one_for_one supervisor with OTP's default restart
@@ -540,9 +560,12 @@ defmodule TeslaMate.Characterization do
       scenario cannot end in a clock event (`build_events/1`); the
       double-run diff proves the clock value at capture is deterministic.
     * An import scenario takes only `description`, `csv_import`, which
-      names a directory under `test/fixtures/import` and a time zone, and an
-      `inject` of the closed set; anything else raises
-      (`Import.scenario!/1`).
+      names a directory under `test/fixtures/import` and a time zone, an
+      `inject` of the closed set and a `seed` of a car and its states;
+      anything else raises (`Import.scenario!/1`).
+    * A seed reaches the import or fails the replay: a seed row the
+      changeset rejects raises, and so does a run whose car is not the
+      seeded one (`Import.insert_seed/1`, `Import.assert_seeded_car!/2`).
     * An import crash is never lost: the import is monitored before the run
       call, its exit is pinned in `crash`, and an exit after the status
       was read fails the replay (`Import.settle/3`,

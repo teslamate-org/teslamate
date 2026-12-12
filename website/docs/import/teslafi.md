@@ -252,13 +252,18 @@ closes a drive or charging session that was still open. As long as one cannot be
 import is not complete. Restart TeslaMate to try again. If you use **Discard interrupted import**
 instead, the drive or charging session stays open.
 
-If the saved time zone is wrong or the source files were replaced, use **Discard interrupted
-import** before starting again. The saved checkpoints and rejection report for that run are no
-longer used. Data already imported into TeslaMate is not deleted.
+If you use **Discard interrupted import**, the data the import already stored is kept. A new import
+afterwards imports only data older than the data TeslaMate already has, which includes what the
+discarded import stored. To continue an interrupted import, start it again with **Import** instead
+of discarding it; if it stopped with an error, restart TeslaMate first. To start over, for example
+with another time zone or replaced source files,
+[restore](../maintenance/restore.mdx) the backup from before the import.
 :::
 
 :::note
-If there is an overlap between the already existing TeslaMate and TeslaFi data, only the data prior to the first TeslaMate data will be imported.
+Only data older than the data TeslaMate already has is imported, including data an earlier import
+stored. The import stops at the first row from that date on and names it on the import page: that
+row and all following rows are not imported.
 :::
 
 :::note

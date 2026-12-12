@@ -20,7 +20,8 @@ defmodule TeslaMate.Import.Rejection do
         :invalid_timezone,
         :column_count_mismatch,
         :vehicle_conflict,
-        :unstorable_session
+        :unstorable_session,
+        :date_limit_reached
       ]
 
     field :fields, {:array, :string}, default: []

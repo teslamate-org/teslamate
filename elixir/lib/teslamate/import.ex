@@ -51,6 +51,7 @@ defmodule TeslaMate.Import do
       rejection_examples: [],
       rejection_examples_truncated: false,
       rejection_example_limit: RejectionReport.max_examples(),
+      date_limit_row: nil,
       resume_timezone: nil
     )
 
@@ -77,6 +78,7 @@ defmodule TeslaMate.Import do
         rejected_rows: report.count,
         rejection_examples: report.examples,
         rejection_examples_truncated: RejectionReport.truncated?(report),
+        date_limit_row: report.date_limit_row,
         resume_timezone: run_timezone
       }
 
@@ -250,6 +252,23 @@ defmodule TeslaMate.Import do
 
   def handle_event(:info, {:rejected_row, %RejectedRow{} = rejected_row}, _state, data) do
     {:keep_state, record_rejection(data, rejected_row)}
+  end
+
+  # The FakeApi stopped at the first row at or after date_limit, before the
+  # data TeslaMate already has: that row and every row after it are left out.
+  # It is stored as a rejection, once per run, but reported apart from the
+  # rejected rows as the report's date_limit_row.
+  def handle_event(
+        :info,
+        {:date_limit_reached, {path, row_number, fingerprint}},
+        _state,
+        %Data{run_id: run_id, rejection_report: report} = data
+      ) do
+    rejected_row = RejectedRow.new(path, row_number, :date_limit_reached, [], fingerprint)
+    _ = Checkpoint.record_rejection(run_id, rejected_row)
+
+    {:keep_state,
+     %Data{data | rejection_report: RejectionReport.put_date_limit_row(report, rejected_row)}}
   end
 
   def handle_event(

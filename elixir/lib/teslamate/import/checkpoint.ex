@@ -191,24 +191,42 @@ defmodule TeslaMate.Import.Checkpoint do
             r.file_fingerprint == identity.file_fingerprint,
         where: r.run_id == ^run_id
 
-    count = Repo.aggregate(query, :count, :id)
+    # The row at which the import stopped is stored as a rejection but
+    # reported apart from the rejected rows (RejectionReport).
+    date_limit_reached = :date_limit_reached
+    rejected = where(query, [r], r.reason != ^date_limit_reached)
+
+    count = Repo.aggregate(rejected, :count, :id)
 
     examples =
-      query
+      rejected
       |> order_by(asc: :id)
       |> limit(^max_examples)
       |> Repo.all()
-      |> Enum.map(fn rejection ->
-        RejectedRow.new(
-          rejection.file_name,
-          rejection.row,
-          rejection.reason,
-          rejection.fields,
-          rejection.file_fingerprint
-        )
-      end)
+      |> Enum.map(&to_rejected_row/1)
 
-    %RejectionReport{count: count, examples: examples}
+    date_limit_row =
+      query
+      |> where([r], r.reason == ^date_limit_reached)
+      |> order_by(asc: :id)
+      |> limit(1)
+      |> Repo.one()
+      |> case do
+        nil -> nil
+        %Rejection{} = rejection -> to_rejected_row(rejection)
+      end
+
+    %RejectionReport{count: count, examples: examples, date_limit_row: date_limit_row}
+  end
+
+  defp to_rejected_row(%Rejection{} = rejection) do
+    RejectedRow.new(
+      rejection.file_name,
+      rejection.row,
+      rejection.reason,
+      rejection.fields,
+      rejection.file_fingerprint
+    )
   end
 
   defp set_run_status(run_id, status) do

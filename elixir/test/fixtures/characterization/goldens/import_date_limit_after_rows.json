@@ -1,0 +1,157 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [
+      {
+        "enabled": true,
+        "free_supercharging": false,
+        "id": "car_setting_1",
+        "lfp_battery": false,
+        "req_not_unlocked": false,
+        "suspend_after_idle_min": 15,
+        "suspend_min": 21,
+        "usable_kwh_new": null,
+        "use_streaming_api": true
+      }
+    ],
+    "cars": [
+      {
+        "display_priority": 1,
+        "efficiency": null,
+        "eid": "<volatile>",
+        "exterior_color": null,
+        "id": "$car",
+        "inserted_at": "<volatile>",
+        "marketing_name": "LR AWD",
+        "model": "3",
+        "name": "StateChange",
+        "settings_id": "car_setting_1",
+        "spoiler_type": null,
+        "trim_badging": "74D",
+        "updated_at": "<volatile>",
+        "vid": 1111111111,
+        "vin": "1YYSA1YYYFF08YYYY",
+        "wheel_type": "AeroTurbine19"
+      }
+    ],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [
+      {
+        "completed_at": "<volatile>",
+        "file_fingerprint": "176622d73e08d4bf62bf4ab151923620e0c6a3bcecac6761d96e65e954bcf6c4",
+        "file_name": "012018.csv",
+        "id": "import_file_checkpoint_1",
+        "inserted_at": "<volatile>",
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_rejections": [
+      {
+        "fields": [],
+        "file_fingerprint": "176622d73e08d4bf62bf4ab151923620e0c6a3bcecac6761d96e65e954bcf6c4",
+        "file_name": "012018.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "date_limit_reached",
+        "row": 4,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_runs": [
+      {
+        "car_id": "$car",
+        "date_limit": "2018-01-01T10:30:00.000000",
+        "date_limit_captured": true,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "complete",
+        "timezone": "Etc/UTC",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [
+      {
+        "battery_heater": null,
+        "battery_heater_no_power": null,
+        "battery_heater_on": null,
+        "battery_level": 60,
+        "car_id": "$car",
+        "date": "2018-01-01T10:00:00.000000",
+        "drive_id": null,
+        "driver_temp_setting": "21.0",
+        "elevation": null,
+        "est_battery_range_km": "313.82",
+        "fan_status": 1,
+        "id": "position_1",
+        "ideal_battery_range_km": "321.87",
+        "inside_temp": "20.0",
+        "is_climate_on": null,
+        "is_front_defroster_on": null,
+        "is_rear_defroster_on": null,
+        "latitude": "51.500000",
+        "longitude": "-0.120000",
+        "odometer": 1609.344,
+        "outside_temp": "8.0",
+        "passenger_temp_setting": "21.0",
+        "power": 0,
+        "rated_battery_range_km": "318.65",
+        "speed": 0,
+        "tpms_pressure_fl": null,
+        "tpms_pressure_fr": null,
+        "tpms_pressure_rl": null,
+        "tpms_pressure_rr": null,
+        "usable_battery_level": 60
+      }
+    ],
+    "states": [
+      {
+        "car_id": "$car",
+        "end_date": null,
+        "id": "state_1",
+        "start_date": "2018-01-01T10:30:00.000000",
+        "state": "online"
+      },
+      {
+        "car_id": "$car",
+        "end_date": "2018-01-01T10:30:00.000000",
+        "id": "state_2",
+        "start_date": "2018-01-01T10:00:00.000000",
+        "state": "online"
+      }
+    ],
+    "updates": []
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "date_limit_row": {
+        "fields": [],
+        "file": "012018.csv",
+        "file_fingerprint": "176622d73e08d4bf62bf4ab151923620e0c6a3bcecac6761d96e65e954bcf6c4",
+        "reason": "date_limit_reached",
+        "row": 4
+      },
+      "files": [
+        {
+          "complete": true,
+          "date": [2018, 1],
+          "file": "012018.csv"
+        }
+      ],
+      "message": null,
+      "rejected_rows": 0,
+      "rejection_example_limit": 100,
+      "rejection_examples": [],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Etc/UTC",
+      "state": "complete"
+    }
+  }
+}
