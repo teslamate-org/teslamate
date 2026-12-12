@@ -76,6 +76,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - test(grafana): fail CI when a dashboard query tests the drive_id of an adjacent position for null instead of comparing it with the position's own, so the step between two drives cannot count as driving (#6074 - @JakobLichterfeld)
 - build(deps): bump localize from 1.11.0 to 1.12.1 and localize_web from 1.4.0 to 1.7.0 in /elixir (#6051 - @swiffer)
 - ci: author the weekly Grafana PostgreSQL data source update as github-actions[bot] instead of whoever last changed the workflow's schedule (#6078 - @JakobLichterfeld)
+- build(deps): update grafana-postgresql-datasource (#6076)
 
 #### Dashboards
 
