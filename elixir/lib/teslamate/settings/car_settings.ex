@@ -34,6 +34,15 @@ defmodule TeslaMate.Settings.CarSettings do
     units
     |> cast(attrs, @all_fields ++ @optional_fields)
     |> validate_required(@all_fields)
+    # Rounded to the two places the column stores, so the validation checks the stored value
+    |> update_change(:usable_kwh_new, fn
+      nil -> nil
+      kwh -> Decimal.round(kwh, 2)
+    end)
     |> validate_number(:usable_kwh_new, greater_than: 0, less_than: 1000)
+    |> check_constraint(:usable_kwh_new,
+      name: :positive_usable_kwh_new,
+      message: "must be greater than 0"
+    )
   end
 end

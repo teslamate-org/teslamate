@@ -192,13 +192,32 @@ defmodule TeslaMate.SettingsTest do
       _car = car_fixture()
       [settings] = Settings.get_car_settings()
 
-      assert {:ok, %CarSettings{usable_kwh_new: decimal("75.5")} = settings} =
+      assert {:ok, %CarSettings{usable_kwh_new: decimal("75.50")} = settings} =
                Settings.update_car_settings(settings, %{usable_kwh_new: "75.5"})
 
       assert [%CarSettings{usable_kwh_new: decimal("75.50")}] = Settings.get_car_settings()
 
-      assert {:error, changeset} = Settings.update_car_settings(settings, %{usable_kwh_new: 0})
-      assert errors_on(changeset) == %{usable_kwh_new: ["must be greater than 0"]}
+      assert {:ok, %CarSettings{usable_kwh_new: decimal("75.56")} = settings} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: "75.555"})
+
+      assert [%CarSettings{usable_kwh_new: decimal("75.56")}] = Settings.get_car_settings()
+
+      for kwh <- [0, "0.001"] do
+        assert {:error, changeset} =
+                 Settings.update_car_settings(settings, %{usable_kwh_new: kwh})
+
+        assert errors_on(changeset) == %{usable_kwh_new: ["must be greater than 0"]}
+      end
+
+      assert {:error, changeset} =
+               Settings.update_car_settings(settings, %{usable_kwh_new: "999.995"})
+
+      assert errors_on(changeset) == %{usable_kwh_new: ["must be less than 1000"]}
+
+      # Grafana reads the column directly, so the database enforces the rule as well
+      assert_raise Postgrex.Error, ~r/positive_usable_kwh_new/, fn ->
+        TeslaMate.Repo.query!("UPDATE car_settings SET usable_kwh_new = 0")
+      end
 
       assert {:ok, %CarSettings{usable_kwh_new: nil}} =
                Settings.update_car_settings(settings, %{usable_kwh_new: nil})

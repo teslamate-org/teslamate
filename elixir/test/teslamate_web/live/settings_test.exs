@@ -692,22 +692,31 @@ defmodule TeslaMateWeb.SettingsLiveTest do
 
       assert {:ok, view, _html} = live(conn, "/settings")
 
-      assert ["75.5"] =
+      assert ["75.56"] =
                render_change(view, :change, %{
-                 "car_settings_#{car.id}" => %{usable_kwh_new: "75.5"}
+                 "car_settings_#{car.id}" => %{usable_kwh_new: "75.555"}
                })
                |> Floki.parse_document!()
                |> Floki.find("#car_settings_#{car.id}_usable_kwh_new")
                |> Floki.attribute("value")
 
       assert [settings] = Settings.get_car_settings()
-      assert settings.usable_kwh_new == decimal("75.50")
+      assert settings.usable_kwh_new == decimal("75.56")
 
-      html =
-        render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: "-1"}})
-        |> Floki.parse_document!()
+      for {kwh, error} <- [
+            {"-1", "must be greater than 0"},
+            {"0.001", "must be greater than 0"},
+            {"999.995", "must be less than 1000"}
+          ] do
+        html =
+          render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: kwh}})
+          |> Floki.parse_document!()
 
-      assert html |> Floki.find(".help.is-danger") |> Floki.text() =~ "must be greater than 0"
+        assert html |> Floki.find(".help.is-danger") |> Floki.text() =~ error
+      end
+
+      assert [settings] = Settings.get_car_settings()
+      assert settings.usable_kwh_new == decimal("75.56")
 
       render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: ""}})
 
