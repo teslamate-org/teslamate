@@ -77,6 +77,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump localize from 1.11.0 to 1.12.1 and localize_web from 1.4.0 to 1.7.0 in /elixir (#6051 - @swiffer)
 - ci: author the weekly Grafana PostgreSQL data source update as github-actions[bot] instead of whoever last changed the workflow's schedule (#6078 - @JakobLichterfeld)
 - build(deps): update grafana-postgresql-datasource (#6076)
+- build(deps): update flake.lock (#6077)
 
 #### Dashboards
 
