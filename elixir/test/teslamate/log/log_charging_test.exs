@@ -1048,6 +1048,81 @@ defmodule TeslaMate.LogChargingTest do
       assert cproc.charge_energy_used == Decimal.new("5.71")
     end
 
+    test "keeps detecting over all rows when a single reported value comes with rows without it" do
+      # 5 rows without charger_phases, then 15 single-phase rows at 32 A: only one
+      # value is reported, so detection runs over all 20 rows as before and finds
+      # 1 phase, although the 15 single-phase rows alone would not reach the
+      # threshold. Rows without charger_phases use charger_power:
+      # 4 min x 8 kW + 15 min x 7.68 kW = 2.45 kWh
+      charges =
+        for i <- 0..19 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+          phases = if i < 5, do: nil, else: 1
+          {date, i / 10, 8, 250.0, phases, 32, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("2.45")
+    end
+
+    test "detects per reported value when a single stray row reports another phase count" do
+      # the session above with its last row reported as 2 phases: two distinct
+      # values switch to detection per reported value, where neither the 14-row
+      # single-phase group nor the 1-row group reaches the threshold, so every
+      # row uses charger_power: 19 min x 8 kW = 2.53 kWh (detection over all
+      # rows would give 2.45 kWh)
+      charges =
+        for i <- 0..19 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          phases =
+            cond do
+              i < 5 -> nil
+              i < 19 -> 1
+              true -> 2
+            end
+
+          {date, i / 10, 8, 250.0, phases, 32, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("2.53")
+    end
+
+    test "uses charger_power for rows without charger_phases inside a phase switch" do
+      # 20 single-phase rows at 32 A, 5 rows without charger_phases while the
+      # charger switches, then 20 rows at 16 A reported as 2 phases (detected as
+      # 3); the rows without charger_phases are not part of either group and use
+      # charger_power:
+      # 19 min x 7.68 kW + 5 min x 12 kW + 20 min x 11.52 kW = 7.27 kWh
+      charges =
+        for i <- 0..44 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          cond do
+            i < 20 -> {date, i / 10, 8, 250.0, 1, 32, 240, nil}
+            i < 25 -> {date, i / 10, 12, 250.0, nil, 16, 240, nil}
+            true -> {date, i / 10, 12, 250.0, 2, 16, 240, nil}
+          end
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("7.27")
+    end
+
+    test "uses charger_power for a DC session without any phase values" do
+      # no row reports charger_phases, so no phase count is determined and every
+      # row uses charger_power: 19 min x 50 kW = 15.83 kWh
+      charges =
+        for i <- 0..19 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+          {date, i / 2, 50, 250.0, nil, 0, 1, "Tesla"}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("15.83")
+    end
+
     test "handles rows with battery-side current readings" do
       # some vehicles write battery-side DC readings into the AC input fields;
       # 155 A x 230 V overflows the smallint product in Postgres

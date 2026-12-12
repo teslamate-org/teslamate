@@ -790,9 +790,8 @@ defmodule TeslaMate.Log do
   end
 
   defp calculate_energy_used(%ChargingProcess{id: id} = charging_process) do
-    # phases are determined per reported phase count, so that a session in which
-    # the charger switches between single and three phases uses the right count
-    # for each row
+    # each row uses the phase count determined for its reported charger_phases
+    # value (see determine_phases/1)
     {reported, phases} =
       charging_process
       |> determine_phases()
@@ -830,26 +829,55 @@ defmodule TeslaMate.Log do
     )
   end
 
+  # Returns the phase count to use for each reported charger_phases value.
+  # Processes that never switch keep the original detection; only a charger
+  # that switches between phase counts (e.g. single and three phases following
+  # solar surplus) is detected per reported value.
   defp determine_phases(%ChargingProcess{id: id, car_id: car_id}) do
-    from(c in Charge,
-      select: {
-        c.charger_phases,
-        avg(
-          c.charger_power * 1000.0 /
-            nullif(type(c.charger_actual_current, :integer) * c.charger_voltage, 0)
-        )
-        |> type(:float),
-        avg(c.charger_voltage) |> type(:float),
-        count()
-      },
-      group_by: c.charger_phases,
-      where: c.charging_process_id == ^id and not is_nil(c.charger_phases)
-    )
-    |> Repo.all()
-    |> Enum.map(fn {reported, p, v, n} ->
-      # within a group the reported phase count is the group key itself
-      {reported, phases_for_group({p, reported, v, n}, car_id)}
-    end)
+    reported_values =
+      from(c in Charge,
+        select: c.charger_phases,
+        distinct: true,
+        where: c.charging_process_id == ^id and not is_nil(c.charger_phases)
+      )
+      |> Repo.all()
+
+    stats =
+      from(c in Charge,
+        select: {
+          avg(
+            c.charger_power * 1000.0 /
+              nullif(type(c.charger_actual_current, :integer) * c.charger_voltage, 0)
+          )
+          |> type(:float),
+          avg(c.charger_phases) |> type(:integer),
+          avg(c.charger_voltage) |> type(:float),
+          count()
+        },
+        where: c.charging_process_id == ^id
+      )
+
+    # Rule: with at most one distinct reported value, detect over all rows as
+    # before. With two or more, detect per reported value: each group needs
+    # more than 15 rows of its own, and rows without charger_phases use
+    # charger_power. Within a group, the averaged reported value is the key.
+    if length(reported_values) > 1 do
+      stats
+      |> where([c], not is_nil(c.charger_phases))
+      |> group_by([c], c.charger_phases)
+      |> Repo.all()
+      |> Enum.map(fn {_p, reported, _v, _n} = group ->
+        {reported, phases_for_group(group, car_id)}
+      end)
+    else
+      phases =
+        stats
+        |> group_by([c], c.charging_process_id)
+        |> Repo.one()
+        |> phases_for_group(car_id)
+
+      Enum.map(reported_values, &{&1, phases})
+    end
   end
 
   defp phases_for_group(stats, car_id) do
