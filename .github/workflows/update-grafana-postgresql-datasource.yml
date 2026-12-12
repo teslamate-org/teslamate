@@ -50,6 +50,10 @@ jobs:
           add-paths: nix/grafana-postgresql-datasource.json
           branch: update-grafana-postgresql-datasource
           commit-message: "build(deps): update grafana-postgresql-datasource"
+          # Without it, the commit is authored by github.actor, which for a
+          # scheduled run is whoever last changed the cron above. The
+          # committer is github-actions[bot] by default.
+          author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           title: "build(deps): update grafana-postgresql-datasource"
           body: |
             Points the Grafana PostgreSQL data source plugin of the NixOS module at the newest release on grafana.com that is compatible with the Grafana of the flake's nixpkgs, with the hashes grafana.com publishes for it.
