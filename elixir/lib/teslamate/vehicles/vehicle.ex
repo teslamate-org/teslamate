@@ -1307,13 +1307,15 @@ defmodule TeslaMate.Vehicles.Vehicle do
         unless is_nil(drv), do: timeout_drive(drv, data)
 
         # A poll is stored as one position. The charging process starts at the
-        # drive's newest position before the car went offline.
+        # drive's newest position before the car went offline, which ends the
+        # drive, and not before it: the last poll can be older than a frame.
         %Log.Position{} = position = data.newest_drive_position
         address_id = find_address_id(position, data)
+        first_charge = last |> put_charge_defaults() |> dated_not_before(position.date)
 
         {:ok, %Log.ChargingProcess{charge_energy_added: added}} =
           Repo.transaction(fn ->
-            cproc = start_charging_process(position, address_id, put_charge_defaults(last), data)
+            cproc = start_charging_process(position, address_id, first_charge, data)
             :ok = insert_charge(cproc, put_charge_defaults(now), data)
             {:ok, cproc} = call(data.deps.log, :complete_charging_process, [cproc])
 
@@ -1921,6 +1923,11 @@ defmodule TeslaMate.Vehicles.Vehicle do
 
   defp charge_date(%Vehicle{charge_state: charge_state}),
     do: parse_timestamp(charge_state.timestamp)
+
+  defp dated_not_before(%Vehicle{charge_state: %Charge{} = charge} = vehicle, %DateTime{} = date) do
+    timestamp = max(charge.timestamp, DateTime.to_unix(date, :millisecond))
+    %Vehicle{vehicle | charge_state: %Charge{charge | timestamp: timestamp}}
+  end
 
   defp insert_charge(charging_process, %Vehicle{} = vehicle, data) do
     attrs = %{

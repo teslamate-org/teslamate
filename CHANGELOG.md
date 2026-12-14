@@ -37,6 +37,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(vehicle): no longer send a second request to the Tesla API when the stream reports the car as inactive while logging is suspended and a request is still running or Tesla asks to wait (Retry-After), so TeslaMate no longer processes an older answer after a newer one and keeps to Tesla's rate limit (#6087 - @JakobLichterfeld)
 - fix(vehicle): no longer end a drive when an answer from the Tesla API shows the car in park at a moment after which the stream already showed it driving again, such as a short stop at a barrier, so the drive is no longer split in two (#6090 - @JakobLichterfeld)
 - fix(vehicle): start a charge that TeslaMate infers from range gained while the car was offline after a drive at the drive's newest position instead of the one stored last, which can be older (#6090 - @JakobLichterfeld)
+- fix(vehicle): with streaming, a charge that TeslaMate infers after the car charged without a connection right after a drive, such as in an underground garage, no longer starts before the drive ends, so the car no longer appears to charge while still driving (#6092 - @JakobLichterfeld)
 
 #### Build, CI, internal
 
