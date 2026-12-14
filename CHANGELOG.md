@@ -84,6 +84,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump clap from 4.6.9 to 4.6.10 in /rust (#6037)
 - refactor(vehicle): drop two clauses that can never match: a `models2` car type is already identified as Model S by the `models` clause, and the drive timestamp of the last response is never a DateTime (#6083 - @JakobLichterfeld)
 - fix(nix): let `devenv test` run `mix ci` in `elixir/` after waiting for the devenv database, so it runs the same Elixir checks as CI instead of failing with "Could not find a Mix.Project" (#6084 - @JakobLichterfeld)
+- build(nix): fetch the Elixir dependencies silently when the devenv shell loads and show the output only if fetching fails (#6085 - @JakobLichterfeld)
 
 #### Dashboards
 
