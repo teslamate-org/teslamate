@@ -87,6 +87,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 
 - feat(grafana): add a switch to the Visited dashboard to hide the city markers that cover the driven route (#6042 - @jheredianet)
 - feat(grafana): add a consumption trend, consumption by speed and charging KPIs to the Efficiency dashboard (#5895 - @jheredianet)
+- fix(grafana): sort the speed ranges in the Efficiency dashboard by number, so 100–120 no longer comes before 20–40, and color only the consumption, so the color still means something (#6081 - @jheredianet)
 
 #### Translations
 
