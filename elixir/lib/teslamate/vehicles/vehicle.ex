@@ -154,7 +154,6 @@ defmodule TeslaMate.Vehicles.Vehicle do
           with str when is_binary(str) <- type do
             case String.downcase(str) do
               "models" <> _ -> "S"
-              "models2" <> _ -> "S"
               "model3" <> _ -> "3"
               "modelx" <> _ -> "X"
               "modely" <> _ -> "Y"
@@ -2444,7 +2443,6 @@ defmodule TeslaMate.Vehicles.Vehicle do
     last_response_time =
       case last_response do
         %Vehicle{drive_state: %Drive{timestamp: t}} when is_number(t) -> parse_timestamp(t)
-        %Vehicle{drive_state: %Drive{timestamp: %DateTime{} = t}} -> t
         _ -> nil
       end
 

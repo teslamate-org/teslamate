@@ -82,6 +82,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): update grafana-postgresql-datasource (#6076)
 - build(deps): update flake.lock (#6077)
 - build(deps): bump clap from 4.6.9 to 4.6.10 in /rust (#6037)
+- refactor(vehicle): drop two clauses that can never match: a `models2` car type is already identified as Model S by the `models` clause, and the drive timestamp of the last response is never a DateTime (#6083 - @JakobLichterfeld)
 
 #### Dashboards
 
