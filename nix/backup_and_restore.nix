@@ -3,37 +3,36 @@
   lib,
   pkgs,
   writeShellScript,
-  databaseUser,
-  databaseName,
+  databaseConn,
+  postgresqlClient,
   ...
 }:
 let
+  # As the teslamate user, so peer authentication works on the local socket.
+  conn = lib.escapeShellArg databaseConn;
   backup = writeShellScript "teslamate-backup" ''
     set -euo pipefail
     : ''${1?' Please specify a file to save backup'}
-    sudo -u teslamate pg_dump -U ${databaseUser} ${databaseName} > "$1"
+    sudo -u teslamate ${lib.getExe' postgresqlClient "pg_dump"} -d ${conn} > "$1"
   '';
   restore = writeShellScript "teslamate-restore" ''
     set -euo pipefail
     : ''${1?' Please specify a file to restore from'}
 
-    # Stop the teslamate service to avoid write conflicts
+    # Stop the teslamate service to avoid write conflicts; start it again on
+    # any exit, as a failed restore rolls back and leaves the data unchanged.
+    trap 'systemctl start teslamate.service' EXIT
     systemctl stop teslamate.service
 
-    # Drop existing data and reinitialize
-    sudo -u teslamate psql -U ${databaseUser} -d ${databaseName} << .
+    # Drop existing data, reinitialize and restore in a single transaction.
+    # The shell opens the dump, so a missing file fails before anything runs.
+    sudo -u teslamate ${lib.getExe' postgresqlClient "psql"} -X -1 -v ON_ERROR_STOP=1 -d ${conn} -c "
       DROP SCHEMA IF EXISTS public cascade;
       DROP SCHEMA IF EXISTS private CASCADE;
       CREATE SCHEMA public;
       CREATE EXTENSION cube WITH SCHEMA public;
       CREATE EXTENSION earthdistance WITH SCHEMA public;
-    .
-
-    # Restore
-    sudo -u teslamate psql -U ${databaseUser} -d ${databaseName} < "$1"
-
-    # Restart the teslamate container
-    systemctl start teslamate.service
+    " -f - < "$1"
   '';
 in
 stdenv.mkDerivation {

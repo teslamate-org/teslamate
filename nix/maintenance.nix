@@ -3,14 +3,18 @@
   lib,
   pkgs,
   writeShellScript,
-  databaseUser,
-  databaseName,
+  databaseConn,
+  postgresqlClient,
   getExe,
   teslamate,
   environmentFilePath,
   ...
 }:
 let
+  # As the teslamate user, so peer authentication works on the local socket.
+  # -X ignores a ~/.psqlrc that could change the output parsed below.
+  psql = "sudo -u teslamate ${lib.getExe' postgresqlClient "psql"} -X -d ${lib.escapeShellArg databaseConn}";
+
   # Extract a single KEY=value from the environment file literally, without
   # sourcing it. Sourcing would execute the file as a shell script (arbitrary
   # code execution if a secret contains e.g. $(...) or backticks) and break on
@@ -75,14 +79,13 @@ let
       exit 1
     fi
 
-    # Check if drive exists
-    if [ "$(sudo -u teslamate psql -U ${databaseUser} -d ${databaseName} -tAc "SELECT 1 FROM drives WHERE id = ''${1};")" != "1" ]; then
+    echo "Attempt to delete the drive with ID ''${1}."
+    # Delete and count in one statement; a failing psql aborts the script (set -e)
+    deleted="$(${psql} -tAc "WITH d AS (DELETE FROM drives WHERE id = ''${1} RETURNING 1) SELECT count(*) FROM d;")"
+    if [ "$deleted" != "1" ]; then
       echo "Warning: Drive with ID ''${1} does not exist. Nothing to delete." >&2
       exit 0
     fi
-
-    echo "Attempt to delete the drive with ID ''${1}."
-    sudo -u teslamate psql -U ${databaseUser} -d ${databaseName} -c "DELETE FROM drives WHERE id = ''${1};"
     echo "Successfully deleted drive with ID ''${1}."
   '';
 
@@ -95,14 +98,13 @@ let
       exit 1
     fi
 
-    # Check if charging process exists
-    if [ "$(sudo -u teslamate psql -U ${databaseUser} -d ${databaseName} -tAc "SELECT 1 FROM charging_processes WHERE id = ''${1};")" != "1" ]; then
+    echo "Attempt to delete the charge with ID ''${1}."
+    # Delete and count in one statement; a failing psql aborts the script (set -e)
+    deleted="$(${psql} -tAc "WITH d AS (DELETE FROM charging_processes WHERE id = ''${1} RETURNING 1) SELECT count(*) FROM d;")"
+    if [ "$deleted" != "1" ]; then
       echo "Warning: Charging process with ID ''${1} does not exist. Nothing to delete." >&2
       exit 0
     fi
-
-    echo "Attempt to delete the charge with ID ''${1}."
-    sudo -u teslamate psql -U ${databaseUser} -d ${databaseName} -c "DELETE FROM charging_processes WHERE id = ''${1};"
     echo "Successfully deleted charging process with ID ''${1}."
   '';
 in
