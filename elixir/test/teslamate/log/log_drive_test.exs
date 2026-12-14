@@ -245,6 +245,29 @@ defmodule TeslaMate.LogDriveTest do
       assert [] == Repo.all(Address)
     end
 
+    test "ends the drive at the position stored later of two with the same date" do
+      car = car_fixture()
+
+      assert {:ok, drive} = Log.start_drive(car, @start_date)
+      [start] = insert_positions(drive, [poll_attrs(0, nil)])
+
+      # Two ids in the order of storing, written in the opposite order: a scan
+      # returns the later one first, so only the order by id decides.
+      %Postgrex.Result{rows: [[earlier_id], [later_id]]} =
+        Repo.query!(
+          "SELECT nextval(pg_get_serial_sequence('positions', 'id')) FROM generate_series(1, 2)"
+        )
+
+      for id <- [later_id, earlier_id] do
+        %Position{id: id, car_id: car.id, drive_id: drive.id}
+        |> Position.changeset(poll_attrs(1, nil))
+        |> Repo.insert!()
+      end
+
+      assert {:ok, drive} = Log.close_drive(drive)
+      assert {drive.start_position_id, drive.end_position_id} == {start.id, later_id}
+    end
+
     test "deletes a drive and if it has no positions" do
       car = car_fixture()
 

@@ -408,7 +408,7 @@ defmodule TeslaMate.Log do
         },
         windows: [
           w: [
-            order_by: p.date,
+            order_by: [asc: p.date, asc: p.id],
             frame: fragment("RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING")
           ]
         ],
@@ -425,7 +425,7 @@ defmodule TeslaMate.Log do
         },
         windows: [
           w: [
-            order_by: p.date,
+            order_by: [asc: p.date, asc: p.id],
             frame: fragment("RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING")
           ]
         ],

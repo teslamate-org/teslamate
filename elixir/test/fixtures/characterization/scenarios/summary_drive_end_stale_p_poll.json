@@ -11,7 +11,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Summary at a drive end by a P poll dated before an already processed D frame (streaming) — D → P → D within one poll interval, as at a barrier: a D poll starts the drive (15 mph, 00:00:10), a D frame brakes towards the barrier (10 mph, 00:00:20), the car stops and is shifted into P (00:00:25), then drives on through the open barrier (D frame at 6 mph, about 4 m further, 00:00:30). The P poll dated 00:00:25 arrives after that frame, is accepted and ends the drive. Pins #5865: the drive ends with end_date and end_km of the last frame (00:00:30), after the P poll that ended it (00:00:25); the golden changes when that is fixed. The summary shows the newer frame: gear D, speed and position of the last frame, while the state is online; the asleep terminal sleeps the car through :start without resetting them. Pin: shift_state ends D, speed ends 10, latitude ends 52.515426.",
+  "description": "Summary after a P poll dated before an already processed D frame (streaming) — D → P → D within one poll interval, as at a barrier: a D poll starts the drive (15 mph, 00:00:10), a D frame brakes towards the barrier (10 mph, 00:00:20), the car stops and is shifted into P (00:00:25), then drives on through the open barrier (D frame at 6 mph, about 4 m further, 00:00:30). The P poll dated 00:00:25 arrives after that frame and is stored as a position of the drive without ending it, since the drive holds a position dated after it (#5865, see driving_stale_p_poll_continues); the asleep terminal closes the drive by timeout with end_date and end_km of the last frame (00:00:30). The summary shows the newer frame: gear D, speed and position of the last frame, while the state is driving; the asleep terminal sleeps the car through :start without resetting them. Pin: shift_state ends D, speed ends 10, latitude ends 52.515426.",
   "events": [
     {
       "snapshot": true,
@@ -113,10 +113,10 @@
       }
     },
     {
-      "stream": "1704067220000,10,10000.1,60,10,0,52.515346,13.350144,-4,D,180,200,0"
+      "stream": "1704067220000,10,10000.06,60,10,0,52.515346,13.350144,-4,D,180,200,0"
     },
     {
-      "stream": "1704067230000,6,10000.1,60,10,0,52.515426,13.350144,8,D,180,200,0"
+      "stream": "1704067230000,6,10000.06,60,10,0,52.515426,13.350144,8,D,180,200,0"
     },
     {
       "vehicle": {
