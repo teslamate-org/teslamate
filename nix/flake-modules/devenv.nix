@@ -88,8 +88,12 @@
           export MIX_REBAR3="${config.teslamate.rebar3}/bin/rebar3";
           MIX_EXS=elixir/mix.exs mix deps.get
         '';
+        # `devenv test` in the flake integration runs this script without
+        # starting the processes: the database has to be up via `devenv up`.
+        # wait_for_port is defined by devenv's own enterTest prelude.
         enterTest = ''
-          mix test --warnings-as-errors
+          wait_for_port ${toString postgres_port}
+          (cd "$DEVENV_ROOT/elixir" && mix ci)
         '';
         processes.mqtt = {
           exec = "${pkgs.mosquitto}/bin/mosquitto -p ${toString mosquitto_port}";

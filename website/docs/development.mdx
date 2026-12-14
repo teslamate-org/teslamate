@@ -168,6 +168,8 @@ mix gettext.extract --merge
 - Check that the translation templates are up to date (`mix gettext.extract --check-up-to-date`)
 - Run all tests and fail on compiler warnings (`mix test --raise --warnings-as-errors`)
 
+In the nix devenv shell, `devenv test` runs `mix ci` from any directory of the repository. It does not start the services: start them with `devenv up` first, otherwise it stops after 15 seconds because the database is not reachable.
+
 ### Testing with our CI which builds the Docker images automatically per PR
 
 Our CI automatically builds the Docker images for each PR (only for PRs from branches in this repository, not from forks). The image holds exactly the pushed state of the branch, the head of the PR, not merged with the current `main`. To check which commit you run, compare the commit next to the version on the settings page with the latest commit of the PR. To test the changes introduced by a PR you can edit your docker-compose.yml file as follows (replace `pr-3836` with the PR number):
