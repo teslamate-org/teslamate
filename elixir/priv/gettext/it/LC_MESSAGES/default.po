@@ -945,7 +945,7 @@ msgstr "Accesso non riuscito, consulta i log per maggiori dettagli"
 #: lib/teslamate_web/live/import_live/index.ex:126
 #, elixir-autogen, elixir-format
 msgid "drive or charging session could not be stored and was removed"
-msgstr ""
+msgstr "non è stato possibile salvare il viaggio o la sessione di ricarica, che è stata rimossa"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:131
 #, elixir-autogen, elixir-format
@@ -962,29 +962,29 @@ msgstr[1] "Ignorate %{count} righe. L'importazione delle righe valide è prosegu
 #: lib/teslamate_web/live/import_live/index.ex:142
 #, elixir-autogen, elixir-format
 msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
-msgstr ""
+msgstr "Alcuni viaggi o ricariche dell'importazione non sono stati chiusi, quindi l'importazione non è completa. Riavvia TeslaMate per riprovare. Se invece scarti l'importazione interrotta, resteranno aperti."
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:191
 #, elixir-autogen, elixir-format
 msgid "Estimated from charges"
-msgstr ""
+msgstr "Stimata dalle ricariche"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:178
 #, elixir-autogen, elixir-format
 msgid "The usable, not the nominal, battery capacity when new."
-msgstr ""
+msgstr "La capacità utilizzabile della batteria da nuova, non quella nominale."
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:180
 #, elixir-autogen, elixir-format
 msgid "Usable Capacity When New"
-msgstr ""
+msgstr "Capacità utilizzabile da nuova"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:89
 #, elixir-autogen, elixir-format
 msgid "this row and all following rows were not imported because TeslaMate already has data from that date on"
-msgstr ""
+msgstr "questa riga e tutte le successive non sono state importate perché TeslaMate ha già dati a partire da quella data"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:184
 #, elixir-autogen, elixir-format
 msgid "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
-msgstr ""
+msgstr "Scartare questa importazione interrotta? I dati già importati vengono mantenuti. Una nuova importazione importerà solo i dati precedenti a quelli già presenti in TeslaMate, compresi quelli salvati da questa importazione. Per proseguire invece questa importazione, avviala di nuovo con «Importare»; se si è interrotta per un errore, riavvia prima TeslaMate. Per ricominciare da capo, ad esempio con un altro fuso orario o con file diversi, ripristina il backup precedente all'importazione."
