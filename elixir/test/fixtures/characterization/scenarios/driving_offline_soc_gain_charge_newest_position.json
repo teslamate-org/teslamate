@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Variant of driving_offline_soc_gain_charge with streaming: the charging process inferred from range gained while the car was offline starts at the drive's newest position by date, not at the last one stored. A D poll starts the drive (00:00:10), a D frame is stored at 00:00:20, and a D poll dated 00:00:15 arrives after it and is stored last. The car goes offline and comes back online after more than 5 minutes with 20% -> 80%: the drive is closed by timeout and the inferred charging process starts at the frame's position (00:00:20, 52.5172); its start_date stays the charge_state timestamp of the last poll before the offline period (00:00:15), the date of its first charge. Pin: charging_processes.position_id is the 00:00:20 position.",
+  "description": "Variant of driving_offline_soc_gain_charge with streaming: the charging process inferred from range gained while the car was offline starts at the drive's newest position by date, not at the last one stored, and not before the drive ends. A D poll starts the drive (00:00:10), a D frame is stored at 00:00:20, and a D poll dated 00:00:15 arrives after it and is stored last. The car goes offline and comes back online after more than 5 minutes with 20% -> 80%: the drive is closed by timeout at the frame (00:00:20), and the inferred charging process starts at the frame's position (52.5172) at 00:00:20, the drive's end, not at the last poll's charge_state timestamp (00:00:15). Pin: charging_processes.position_id is the 00:00:20 position, and charging_processes.start_date and the first charge's date are 00:00:20.",
   "events": [
     {
       "vehicle": {
