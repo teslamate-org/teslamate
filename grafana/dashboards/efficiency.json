@@ -1262,7 +1262,7 @@
           "custom": {
             "align": "auto",
             "cellOptions": {
-              "type": "color-text"
+              "type": "auto"
             },
             "filterable": false,
             "footer": {
@@ -1295,6 +1295,76 @@
               {
                 "id": "custom.width",
                 "value": 140
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "index": 0,
+                        "text": "0–20"
+                      },
+                      "20": {
+                        "index": 1,
+                        "text": "20–40"
+                      },
+                      "40": {
+                        "index": 2,
+                        "text": "40–60"
+                      },
+                      "60": {
+                        "index": 3,
+                        "text": "60–80"
+                      },
+                      "80": {
+                        "index": 4,
+                        "text": "80–100"
+                      },
+                      "100": {
+                        "index": 5,
+                        "text": "100–120"
+                      },
+                      "120": {
+                        "index": 6,
+                        "text": "120–140"
+                      },
+                      "140": {
+                        "index": 7,
+                        "text": "140–160"
+                      },
+                      "160": {
+                        "index": 8,
+                        "text": "160–180"
+                      },
+                      "180": {
+                        "index": 9,
+                        "text": "180–200"
+                      },
+                      "200": {
+                        "index": 10,
+                        "text": "200–220"
+                      },
+                      "220": {
+                        "index": 11,
+                        "text": "220–240"
+                      },
+                      "240": {
+                        "index": 12,
+                        "text": "240–260"
+                      },
+                      "260": {
+                        "index": 13,
+                        "text": "260–280"
+                      },
+                      "280": {
+                        "index": 14,
+                        "text": "280–300"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -1311,6 +1381,96 @@
               {
                 "id": "custom.width",
                 "value": 140
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "index": 0,
+                        "text": "0–10"
+                      },
+                      "10": {
+                        "index": 1,
+                        "text": "10–20"
+                      },
+                      "20": {
+                        "index": 2,
+                        "text": "20–30"
+                      },
+                      "30": {
+                        "index": 3,
+                        "text": "30–40"
+                      },
+                      "40": {
+                        "index": 4,
+                        "text": "40–50"
+                      },
+                      "50": {
+                        "index": 5,
+                        "text": "50–60"
+                      },
+                      "60": {
+                        "index": 6,
+                        "text": "60–70"
+                      },
+                      "70": {
+                        "index": 7,
+                        "text": "70–80"
+                      },
+                      "80": {
+                        "index": 8,
+                        "text": "80–90"
+                      },
+                      "90": {
+                        "index": 9,
+                        "text": "90–100"
+                      },
+                      "100": {
+                        "index": 10,
+                        "text": "100–110"
+                      },
+                      "110": {
+                        "index": 11,
+                        "text": "110–120"
+                      },
+                      "120": {
+                        "index": 12,
+                        "text": "120–130"
+                      },
+                      "130": {
+                        "index": 13,
+                        "text": "130–140"
+                      },
+                      "140": {
+                        "index": 14,
+                        "text": "140–150"
+                      },
+                      "150": {
+                        "index": 15,
+                        "text": "150–160"
+                      },
+                      "160": {
+                        "index": 16,
+                        "text": "160–170"
+                      },
+                      "170": {
+                        "index": 17,
+                        "text": "170–180"
+                      },
+                      "180": {
+                        "index": 18,
+                        "text": "180–190"
+                      },
+                      "190": {
+                        "index": 19,
+                        "text": "190–200"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -1351,6 +1511,12 @@
                     }
                   ]
                 }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
               }
             ]
           },
@@ -1390,6 +1556,12 @@
                       "value": 300
                     }
                   ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
                 }
               }
             ]
@@ -1494,7 +1666,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH speed_buckets AS (\n    SELECT\n        car_id,\n        FLOOR(\n            convert_km(distance::numeric, '$length_unit') / NULLIF(duration_min, 0) * 60\n            / CASE WHEN '$length_unit' = 'km' THEN 20 ELSE 10 END\n        ) * CASE WHEN '$length_unit' = 'km' THEN 20 ELSE 10 END AS speed_bucket,\n        start_${preferred_range}_range_km - end_${preferred_range}_range_km AS range_loss,\n        distance,\n        duration_min\n    FROM drives\n    WHERE distance IS NOT NULL\n        AND car_id = $car_id\n        AND convert_km(distance::numeric, '$length_unit') >= $min_distance\n        AND $__timeFilter(start_date)\n        AND start_${preferred_range}_range_km - end_${preferred_range}_range_km > 0.1\n        AND duration_min > 0\n),\nspeed_stats AS (\n    SELECT\n        sb.speed_bucket,\n        sum(sb.range_loss * c.efficiency) / NULLIF(convert_km(sum(sb.distance)::numeric, '$length_unit'), 0) * 1000 AS consumption,\n        convert_km(sum(sb.distance)::numeric, '$length_unit') AS total_distance,\n        count(*) AS drives,\n        sum(sb.range_loss * c.efficiency) AS energy_kwh\n    FROM speed_buckets sb\n    JOIN cars c ON c.id = sb.car_id\n    WHERE sb.speed_bucket IS NOT NULL\n    GROUP BY sb.speed_bucket, c.efficiency\n)\nSELECT\n    concat(speed_bucket, '–', speed_bucket + CASE WHEN '$length_unit' = 'km' THEN 20 ELSE 10 END) AS speed_$length_unit,\n    consumption AS consumption_$length_unit,\n    total_distance AS total_distance_$length_unit,\n    drives,\n    energy_kwh\nFROM speed_stats\nORDER BY speed_bucket",
+          "rawSql": "WITH speed_buckets AS (\n    SELECT\n        car_id,\n        FLOOR(\n            convert_km(distance::numeric, '$length_unit') / NULLIF(duration_min, 0) * 60\n            / CASE WHEN '$length_unit' = 'km' THEN 20 ELSE 10 END\n        ) * CASE WHEN '$length_unit' = 'km' THEN 20 ELSE 10 END AS speed_bucket,\n        start_${preferred_range}_range_km - end_${preferred_range}_range_km AS range_loss,\n        distance,\n        duration_min\n    FROM drives\n    WHERE distance IS NOT NULL\n        AND car_id = $car_id\n        AND convert_km(distance::numeric, '$length_unit') >= $min_distance\n        AND $__timeFilter(start_date)\n        AND start_${preferred_range}_range_km - end_${preferred_range}_range_km > 0.1\n        AND duration_min > 0\n),\nspeed_stats AS (\n    SELECT\n        sb.speed_bucket,\n        sum(sb.range_loss * c.efficiency) / NULLIF(convert_km(sum(sb.distance)::numeric, '$length_unit'), 0) * 1000 AS consumption,\n        convert_km(sum(sb.distance)::numeric, '$length_unit') AS total_distance,\n        count(*) AS drives,\n        sum(sb.range_loss * c.efficiency) AS energy_kwh\n    FROM speed_buckets sb\n    JOIN cars c ON c.id = sb.car_id\n    WHERE sb.speed_bucket IS NOT NULL\n    GROUP BY sb.speed_bucket, c.efficiency\n)\nSELECT\n    speed_bucket AS speed_$length_unit,\n    consumption AS consumption_$length_unit,\n    total_distance AS total_distance_$length_unit,\n    drives,\n    energy_kwh\nFROM speed_stats\nORDER BY speed_bucket",
           "refId": "A",
           "sql": {
             "columns": [
@@ -1856,6 +2028,6 @@
   "timezone": "browser",
   "title": "Efficiency",
   "weekStart": "",
-  "version": 2,
+  "version": 3,
   "uid": "fu4SiQgWz"
 }
