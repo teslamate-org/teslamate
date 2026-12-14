@@ -87,6 +87,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(nix): let `devenv test` run `mix ci` in `elixir/` after waiting for the devenv database, so it runs the same Elixir checks as CI instead of failing with "Could not find a Mix.Project" (#6084 - @JakobLichterfeld)
 - build(nix): fetch the Elixir dependencies silently when the devenv shell loads and show the output only if fetching fails (#6085 - @JakobLichterfeld)
 - build(nix): rebuild the devenv shell in direnv when a flake module in `nix/flake-modules/` changes, so the shell no longer stays on an outdated configuration (#6086 - @JakobLichterfeld)
+- ci: pin the OSV-Scanner reusable workflows to the v2.7.1 release commit instead of an untagged commit, so the pin matches a published release (#6088 - @JakobLichterfeld)
 
 #### Dashboards
 
