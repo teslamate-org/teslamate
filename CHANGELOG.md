@@ -34,6 +34,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(charging): when the charger switches between single and three phases during a session, determine the phase count per reported value, so energy used and the phases and power on Charge Details are right for each part (#6071 - @xxxarmitagexxx)
 - fix(import): list the row from which the import leaves out data because TeslaMate already has data from that date on, and explain what discarding an interrupted import means for the next import (#6079 - @JakobLichterfeld)
 - fix(nix): let the backup, restore and delete scripts work with any database role name and with an external database server, and restore in a single transaction (#6082 - @JakobLichterfeld)
+- fix(vehicle): no longer send a second request to the Tesla API when the stream reports the car as inactive while logging is suspended and a request is still running or Tesla asks to wait (Retry-After), so TeslaMate no longer processes an older answer after a newer one and keeps to Tesla's rate limit (#6087 - @JakobLichterfeld)
 
 #### Build, CI, internal
 

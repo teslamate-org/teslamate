@@ -728,6 +728,51 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
     end
 
     @tag :capture_log
+    test "does not fetch again if the stream becomes inactive while a fetch is in progress",
+         %{test: name} do
+      # the test config logs warnings and up only
+      Logger.put_module_level(Vehicle, :info)
+      on_exit(fn -> Logger.delete_module_level(Vehicle) end)
+
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        held({:ok, %TeslaApi.Vehicle{state: "asleep"}}),
+        fn -> Process.sleep(10_000) end
+      ]
+
+      :ok = start_vehicle(name, events, settings: %{use_streaming_api: true})
+
+      assert_receive {:start_state, car, :online, date: _}
+      assert_receive {:insert_position, ^car, %{}}
+      assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func)
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
+
+      assert :ok = Vehicle.suspend_logging(name)
+      assert_receive {:insert_position, ^car, %{}}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :suspended}}}
+
+      # the suspend poll is held: a fetch is in progress
+      assert_receive :continue?
+
+      assert capture_log(@log_opts, fn ->
+               send(name, {:stream, :inactive})
+               :sys.get_state(name)
+             end) =~ "[info] Fetch already in progress ..."
+
+      send(:"api_#{name}", :continue)
+
+      assert_receive {:start_state, ^car, :asleep, [date: _]}
+      assert_receive {:"$websockex_cast", :disconnect}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :asleep}}}
+
+      refute_receive _
+    end
+
+    @tag :capture_log
     test "discards stale stream data when suspended", %{test: name} do
       now = DateTime.utc_now()
       now_ts = DateTime.to_unix(now, :millisecond)
