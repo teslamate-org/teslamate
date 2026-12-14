@@ -1,7 +1,4 @@
 {
-  "await": {
-    "state": "asleep"
-  },
   "car": {
     "efficiency": 0.153,
     "eid": 42,
@@ -10,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'fetches the vehicle state if the stream becomes inactive' (streaming, suspended): logging is suspended via the declared suspend_logging call (strict-fetch response follows the call), then the inactive stream control triggers an immediate state fetch which reports asleep — the machine follows and the replay ends asleep.",
+  "description": "Conversion of 'does not fetch again if the stream becomes inactive while a fetch is in progress' (streaming, suspended): logging is suspended via the declared suspend_logging call (strict-fetch response follows the call), then the inactive stream control arrives while the suspend poll is in flight and starts no second fetch; the suspend poll reports asleep — the machine follows and the replay ends asleep.",
   "events": [
     {
       "snapshot": true,

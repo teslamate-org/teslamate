@@ -93,8 +93,10 @@ defmodule ApiMock do
   # A repair (the Terrain pass that adds the missing elevation, or a manual
   # fix such as closing a drive by hand) runs at the serve boundary through a
   # proxy task, so a repair that never completes raises with a named timeout;
-  # it returns once the repair is over. It takes no part in the
-  # vehicle's calls, so a fetch arriving meanwhile waits for the parked one.
+  # it returns once the repair is over. The vehicle takes no part in it and
+  # sends no fetch call meanwhile: the parked poll is its one fetch in
+  # flight. A call breaking this invariant would stay in the mailbox
+  # (:ignore_fetch) until the parked caller has been served.
   def handle_call(
         {action, id},
         from,
@@ -287,9 +289,11 @@ defmodule ApiMock do
         :ok
       end)
 
-    # A fetch call arriving during the delivery is a concurrent poll (the
-    # fetch_state task of a stream control), not part of the delivery: it
-    # stays in the mailbox until the parked caller has been served.
+    # A delivery makes the vehicle send no fetch call: the parked poll is
+    # its one fetch in flight, so a fetch the delivery triggers finds it in
+    # progress and sends no request. A call breaking this invariant would
+    # stay in the mailbox (:ignore_fetch) until the parked caller has been
+    # served.
     await_proxy(proxy, "stream delivery", state, nil, :ignore_fetch, fn :ok, state, _last ->
       {:continue, state}
     end)
@@ -404,14 +408,15 @@ defmodule ApiMock do
     end)
   end
 
-  # The proxy loop shared by the call seam and the stream seam: while the
-  # proxy task drives the vehicle, the vehicle may call back into this mock
-  # (a strict fetch, a stream connect) or the stub may report a disconnect;
-  # the selective receive answers them until the proxy's result arrives,
-  # which `finish` turns into the delivery's outcome. Only the call seam
-  # answers fetch calls (:answer_fetch): the strict fetch is part of the
-  # call handler, whereas a fetch arriving during a stream delivery is a
-  # concurrent poll that must wait for the parked caller to be served.
+  # The proxy loop shared by the call seam and the stream seam, and by the
+  # repair seam, whose proxy runs a repair the vehicle takes no part in:
+  # while the proxy task drives the vehicle, the vehicle may call back into
+  # this mock (a strict fetch, a stream connect) or the stub may report a
+  # disconnect; the selective receive answers them until the proxy's result
+  # arrives, which `finish` turns into the delivery's outcome. Only the call
+  # seam answers fetch calls (:answer_fetch): the strict fetch is part of
+  # the call handler, whereas a stream delivery causes none, since the
+  # parked poll is the vehicle's one fetch in flight (see deliver_stream/2).
   defp await_proxy(%Task{ref: ref} = proxy, label, %State{} = state, last, fetch, finish) do
     receive do
       {:"$gen_call", from, {action, _id}}
