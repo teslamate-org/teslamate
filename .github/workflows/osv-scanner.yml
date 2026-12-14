@@ -41,7 +41,7 @@ jobs:
       actions: read # required to upload the SARIF results
       security-events: write # required to upload SARIF results to code scanning
       contents: read
-    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@d3c1414ded37de590f207572e37a7d180f1d0ef7" # v2.3.8
+    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
     with:
       # Don't fail on push to main, scheduled or manual runs: vulnerabilities
       # are still reported via the SARIF upload, but the CI run stays green so
@@ -60,7 +60,7 @@ jobs:
       actions: read # required to upload the SARIF results
       security-events: write # required to upload SARIF results to code scanning
       contents: read
-    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@d3c1414ded37de590f207572e37a7d180f1d0ef7" # v2.3.8
+    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
     with:
       # Fail on real pull_request runs (catch vulns before merge), but don't fail
       # merge_group runs so a merge to main isn't blocked / shown as failed.
