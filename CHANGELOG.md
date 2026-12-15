@@ -91,6 +91,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(nix): fetch the Elixir dependencies silently when the devenv shell loads and show the output only if fetching fails (#6085 - @JakobLichterfeld)
 - build(nix): rebuild the devenv shell in direnv when a flake module in `nix/flake-modules/` changes, so the shell no longer stays on an outdated configuration (#6086 - @JakobLichterfeld)
 - ci: pin the OSV-Scanner reusable workflows to the v2.7.1 release commit instead of an untagged commit, so the pin matches a published release (#6088 - @JakobLichterfeld)
+- test(vehicle): assert in unit tests how a poll older than the drive's newest stream position is handled, so a regression fails CI even if the goldens are re-recorded (#6095 - @JakobLichterfeld)
 
 #### Dashboards
 

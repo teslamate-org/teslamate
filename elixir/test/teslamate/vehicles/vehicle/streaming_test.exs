@@ -50,6 +50,13 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
   # Starts a drive with a stream position while the next poll is held, then
   # serves that poll.
   defp start_streamed_drive(name, now) do
+    drive = start_streamed_drive_holding_poll(name, now)
+    serve_held_poll(name)
+
+    drive
+  end
+
+  defp start_streamed_drive_holding_poll(name, now) do
     assert_receive {:start_state, car, :online, date: _}
     assert_receive {:insert_position, ^car, %{}}
     assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func)
@@ -58,10 +65,11 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
     stream(name, %{shift_state: "D", est_lat: 0.1, est_lng: 0.1, elevation: 7, time: now})
     assert_receive {:start_drive, ^car, ^now}
     assert_receive {:insert_position, %Drive{} = drive, %{date: ^now, elevation: 7}}
-    send(:"api_#{name}", :continue)
 
     drive
   end
+
+  defp serve_held_poll(name), do: send(:"api_#{name}", :continue)
 
   defp date(ts), do: DateTime.from_unix!(ts, :millisecond)
 
@@ -633,6 +641,154 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
       # The poll that ended the drive is the drive's last position.
       refute_receive {:insert_position, _car_or_drive, %{date: ^d3}}
+    end
+  end
+
+  describe "a poll without a driving gear while driving" do
+    for {gear, shift_state} <- [{"in P", "P"}, {"without a gear", nil}] do
+      @tag :capture_log
+      @tag shift_state: shift_state
+      test "#{gear} dated before the newest stream position does not end the drive",
+           %{test: name, shift_state: shift_state} do
+        now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+        [start, poll, frame, parked] = for n <- 1..4, do: date(now_ts + n)
+
+        events = [
+          {:ok, online_event(now_ts)},
+          held({:ok, drive_event(now_ts + 2, shift_state, 0)}),
+          held({:ok, drive_event(now_ts + 4, "P", 0)}),
+          fn -> Process.sleep(10_000) end
+        ]
+
+        :ok = start_vehicle(name, events)
+        drive = start_streamed_drive_holding_poll(name, start)
+
+        stream(name, %{shift_state: "D", time: frame})
+        assert_receive {:insert_position, ^drive, %{date: ^frame}}
+
+        serve_held_poll(name)
+        assert_receive {:insert_position, ^drive, %{date: ^poll}}
+
+        # The next fetch proves that the poll has been handled.
+        assert_receive :continue?
+        refute_received {:close_drive, _drive}
+
+        serve_held_poll(name)
+        assert_receive {:insert_position, ^drive, %{date: ^parked}}
+        assert_receive {:close_drive, ^drive}
+      end
+    end
+
+    @tag :capture_log
+    test "dated like the newest stream position ends the drive", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+      [start, newest] = for n <- 1..2, do: date(now_ts + n)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        held({:ok, drive_event(now_ts + 2, "P", 0)}),
+        fn -> Process.sleep(10_000) end
+      ]
+
+      :ok = start_vehicle(name, events)
+      drive = start_streamed_drive_holding_poll(name, start)
+
+      stream(name, %{shift_state: "D", est_lat: 0.2, time: newest})
+      assert_receive {:insert_position, ^drive, %{date: ^newest, latitude: 0.2}}
+
+      serve_held_poll(name)
+      assert_receive {:insert_position, ^drive, %{date: ^newest, latitude: 0.1}}
+      assert_receive {:close_drive, ^drive}
+    end
+  end
+
+  # The drive ends at its newest position, whichever of poll and frame arrived
+  # last, so a charging process that starts earlier would overlap the drive.
+  describe "a charging process inferred from range gained offline while driving" do
+    defp soc_event(ts, battery_level, range) do
+      online_event(ts,
+        drive_state: %{
+          timestamp: ts,
+          latitude: 0.1,
+          longitude: 0.1,
+          shift_state: "D",
+          speed: 30
+        },
+        charge_state: %{
+          timestamp: ts,
+          battery_level: battery_level,
+          ideal_battery_range: range
+        }
+      )
+    end
+
+    defp offline(n), do: List.duplicate({:ok, %TeslaApi.Vehicle{state: "offline"}}, n)
+
+    @tag :capture_log
+    test "starts at the newest stream position if an older poll arrived after it",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+      [start, poll, frame] = for n <- 1..3, do: date(now_ts + n)
+
+      events =
+        [{:ok, online_event(now_ts)}, held({:ok, soc_event(now_ts + 2, 20, 200)})] ++
+          offline(20) ++
+          [
+            {:ok, soc_event(now_ts + 3 + :timer.minutes(5), 80, 300)},
+            fn -> Process.sleep(10_000) end
+          ]
+
+      :ok = start_vehicle(name, events)
+      drive = start_streamed_drive_holding_poll(name, start)
+
+      stream(name, %{shift_state: "D", est_lat: 0.2, soc: 19, time: frame})
+      assert_receive {:insert_position, ^drive, %{date: ^frame}}
+
+      serve_held_poll(name)
+      assert_receive {:insert_position, ^drive, %{date: ^poll}}
+
+      assert_receive {:close_drive, ^drive}
+
+      assert_receive {:start_charging_process, _car, %{date: ^frame, latitude: 0.2}, ^frame,
+                      _opts}
+
+      assert_receive {:insert_charge, _cproc, %{date: ^frame, battery_level: 20}}
+    end
+
+    @tag :capture_log
+    test "starts at the newest stream position if it arrived after the last poll",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+      [start, poll, frame] = for n <- 1..3, do: date(now_ts + n)
+      [first_offline | offline] = offline(20)
+
+      events =
+        [
+          {:ok, online_event(now_ts)},
+          held({:ok, soc_event(now_ts + 2, 20, 200)}),
+          held(first_offline)
+        ] ++
+          offline ++
+          [
+            {:ok, soc_event(now_ts + 3 + :timer.minutes(5), 80, 300)},
+            fn -> Process.sleep(10_000) end
+          ]
+
+      :ok = start_vehicle(name, events)
+      drive = start_streamed_drive(name, start)
+      assert_receive {:insert_position, ^drive, %{date: ^poll}}
+
+      assert_receive :continue?
+      stream(name, %{shift_state: "D", est_lat: 0.2, soc: 19, time: frame})
+      assert_receive {:insert_position, ^drive, %{date: ^frame}}
+      serve_held_poll(name)
+
+      assert_receive {:close_drive, ^drive}
+
+      assert_receive {:start_charging_process, _car, %{date: ^frame, latitude: 0.2}, ^frame,
+                      _opts}
+
+      assert_receive {:insert_charge, _cproc, %{date: ^frame, battery_level: 19}}
     end
   end
 
