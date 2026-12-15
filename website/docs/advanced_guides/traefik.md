@@ -105,7 +105,7 @@ services:
       - mosquitto-data:/mosquitto/data
 
   proxy:
-    image: traefik:v3.6
+    image: traefik:v3.8
     restart: always
     command:
       - "--global.sendAnonymousUsage=false"
