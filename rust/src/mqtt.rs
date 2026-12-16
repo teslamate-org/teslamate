@@ -6,7 +6,7 @@ use rumqttc::v5::mqttbytes::QoS;
 use rumqttc::v5::mqttbytes::v5::{Packet, Publish};
 use rumqttc::v5::{AsyncClient, Event, Incoming, MqttOptions};
 use serde::Serialize;
-use std::collections::VecDeque;
+use std::collections::HashMap;
 use std::convert::Infallible;
 use std::fmt;
 use std::str;
@@ -27,7 +27,6 @@ use crate::config::Mqtt as Config;
 
 const NUMBER_OF_STARTUP_MESSAGES: usize = 100;
 const NUMBER_OF_STARTUP_SUBSCRIPTIONS: usize = 100;
-const OFFLINE_BUFFER_SIZE: usize = 1000;
 
 /// The retain flag for a MQTT message.
 #[derive(Debug, Clone, Copy)]
@@ -383,26 +382,39 @@ pub struct MqttRx {
     rx: mpsc::Receiver<MqttCommand>,
 }
 
+/// Buffers outgoing messages while the MQTT broker is unreachable, keeping
+/// only the latest message per topic.
 struct OfflineBuffer {
-    messages: VecDeque<MqttMessage>,
+    messages: HashMap<String, MqttMessage>,
 }
 
 impl OfflineBuffer {
     fn new() -> Self {
         Self {
-            messages: VecDeque::with_capacity(OFFLINE_BUFFER_SIZE),
+            messages: HashMap::new(),
         }
     }
 
+    /// Buffer a message, replacing any message previously buffered for the
+    /// same topic.
     fn push(&mut self, msg: MqttMessage) {
-        if self.messages.len() >= OFFLINE_BUFFER_SIZE {
-            self.messages.pop_front();
-        }
-        self.messages.push_back(msg);
+        self.messages.insert(msg.topic.clone(), msg);
     }
 
-    fn drain(&mut self) -> impl Iterator<Item = MqttMessage> + '_ {
-        self.messages.drain(..)
+    /// Try to publish all buffered messages, removing only the ones that
+    /// were published successfully. Failed messages stay buffered so they
+    /// are retried on the next flush.
+    fn flush(&mut self, client: &AsyncClient) {
+        self.messages.retain(|topic, msg| {
+            let retain = matches!(msg.retain, Retain::Retain);
+            match client.try_publish(topic.clone(), msg.qos, retain, msg.payload.clone()) {
+                Ok(()) => false,
+                Err(err) => {
+                    error!("Failed to publish buffered message: {:?}.", err);
+                    true
+                }
+            }
+        });
     }
 }
 
@@ -519,23 +531,7 @@ pub fn run_client(
                                 info!("MQTT connected, flushing offline buffer");
                                 is_connected = true;
                                 backoff_deadline = None;
-                                let mut failed = Vec::new();
-                                for msg in offline_buffer.drain() {
-                                    let retain = matches!(msg.retain, Retain::Retain);
-                                    if let Err(err) = client.try_publish(
-                                        msg.topic.clone(),
-                                        msg.qos,
-                                        retain,
-                                        msg.payload.clone(),
-                                    ) {
-                                        error!("Failed to publish buffered message: {:?}.", err);
-                                        failed.push(msg);
-                                        break;
-                                    }
-                                }
-                                for msg in failed {
-                                    offline_buffer.push(msg);
-                                }
+                                offline_buffer.flush(&client);
                             }
                             incoming_event(/*&client,*/ i);
                         },
@@ -1000,6 +996,70 @@ mod tests {
         assert_eq!(msg.qos, QoS::AtLeastOnce);
         assert!(matches!(msg.retain, Retain::NoRetain));
     }
+
+    fn offline_buffer_with_messages() -> OfflineBuffer {
+        let mut buffer = OfflineBuffer::new();
+        buffer.push(MqttMessage::new(
+            "teslamate/car/1/latitude",
+            "1",
+            Retain::Retain,
+            QoS::AtLeastOnce,
+        ));
+        buffer.push(MqttMessage::new(
+            "teslamate/car/1/longitude",
+            "2",
+            Retain::Retain,
+            QoS::AtLeastOnce,
+        ));
+        buffer
+    }
+
+    #[test]
+    fn test_offline_buffer_keeps_latest_message_per_topic() {
+        let mut buffer = offline_buffer_with_messages();
+
+        // A newer message on the same topic replaces the buffered one.
+        buffer.push(MqttMessage::new(
+            "teslamate/car/1/latitude",
+            "3",
+            Retain::Retain,
+            QoS::AtLeastOnce,
+        ));
+
+        assert_eq!(buffer.messages.len(), 2);
+
+        let mut payloads: HashMap<_, _> = buffer
+            .messages
+            .into_iter()
+            .map(|(topic, msg)| (topic, String::from_utf8(msg.payload).unwrap()))
+            .collect();
+        assert_eq!(payloads.remove("teslamate/car/1/latitude").unwrap(), "3");
+        assert_eq!(payloads.remove("teslamate/car/1/longitude").unwrap(), "2");
+    }
+
+    #[test]
+    fn test_offline_buffer_flush_removes_published_messages() {
+        let options = MqttOptions::new("test", "localhost", 1883);
+        let (client, _event_loop) = AsyncClient::new(options, 10);
+
+        let mut buffer = offline_buffer_with_messages();
+        buffer.flush(&client);
+
+        assert!(buffer.messages.is_empty());
+    }
+
+    #[test]
+    fn test_offline_buffer_flush_keeps_failed_messages() {
+        let options = MqttOptions::new("test", "localhost", 1883);
+        let (client, event_loop) = AsyncClient::new(options, 10);
+        drop(event_loop); // Closes the request channel: publishes will fail.
+
+        let mut buffer = offline_buffer_with_messages();
+        buffer.flush(&client);
+
+        assert_eq!(buffer.messages.len(), 2);
+    }
+
     // #[test]
     // fn test_message_to_bool() {
     //     let msg = MqttMessage {
