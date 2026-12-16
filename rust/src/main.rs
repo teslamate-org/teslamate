@@ -15,7 +15,7 @@ use tracing::{debug, info, instrument};
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    if let Err(e) = rustls::crypto::aws_lc_rs::default_provider().install_default() {
+    if let Err(e) = rustls::crypto::ring::default_provider().install_default() {
         eprintln!("Failed to install rustls crypto provider: {e:?}");
         std::process::exit(1);
     }

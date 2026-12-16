@@ -23,7 +23,20 @@ unimplemented = "deny"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 # MQTT
-rumqttc = "0.25.0"
+# default-features = false: the default "use-rustls" feature would enable
+# tokio-rustls/default and with it the aws-lc-rs crypto provider, whose
+# aws-lc-sys cannot be built in the Nix sandbox. The provider is selected
+# through our own tokio-rustls dependency below instead.
+rumqttc = { version = "0.25.0", default-features = false, features = [
+    "use-rustls-no-provider",
+] }
+# Selects the ring crypto provider for the rustls stack shared with rumqttc,
+# matching the OpenTelemetry gRPC exporter's tls-ring feature.
+tokio-rustls = { version = "0.26", default-features = false, features = [
+    "ring",
+    "tls12",
+    "logging",
+] }
 serde = { version = "1.0.227", features = ["derive"] }
 serde_json = "1.0.157"
 gethostname = "1.1.0"
