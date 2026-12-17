@@ -1,0 +1,37 @@
+# Advisories for crates pinned by rumqttc 0.25.1 — the latest release —
+# through its `use-rustls` feature (`rustls-webpki = "^0.102.8"`,
+# `rustls-pemfile = "^2.2.0"`). No version bump can reach their fixed
+# versions until rumqttc publishes a release depending on
+# rustls-webpki 0.103+; revisit these entries then.
+#
+# Neither crate is on the runtime TLS path of this build: rumqttc
+# references rustls-webpki solely for an error conversion it never
+# performs, and rustls-pemfile is only used by its `Transport::tls`
+# API for embedded PEM files, which teslamate does not use — it
+# injects a prebuilt rustls ClientConfig instead. Certificate
+# validation goes through rustls 0.23.46 -> rustls-webpki 0.103.16,
+# which already contains all these fixes.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0134"
+reason = "rustls-pemfile is unmaintained, with no fixed version of any kind. Pinned by rumqttc 0.25.1 (latest release); its PEM-loading Transport::tls path is unused here, as teslamate injects a prebuilt rustls ClientConfig."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0049"
+reason = "rustls-webpki 0.102.8 is pinned by rumqttc 0.25.1 (latest release, requires ^0.102.8). rumqttc only references it for an error conversion it never performs; live certificate validation uses rustls 0.23.46 -> rustls-webpki 0.103.16, which contains the fix."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0098"
+reason = "rustls-webpki 0.102.8 is pinned by rumqttc 0.25.1 (latest release, requires ^0.102.8). rumqttc only references it for an error conversion it never performs; live certificate validation uses rustls 0.23.46 -> rustls-webpki 0.103.16, which contains the fix."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0099"
+reason = "rustls-webpki 0.102.8 is pinned by rumqttc 0.25.1 (latest release, requires ^0.102.8). rumqttc only references it for an error conversion it never performs; live certificate validation uses rustls 0.23.46 -> rustls-webpki 0.103.16, which contains the fix."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0104"
+reason = "rustls-webpki 0.102.8 is pinned by rumqttc 0.25.1 (latest release, requires ^0.102.8). rumqttc only references it for an error conversion it never performs; live certificate validation uses rustls 0.23.46 -> rustls-webpki 0.103.16, which contains the fix."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0382"
+reason = "rustls-webpki 0.102.8 is pinned by rumqttc 0.25.1 (latest release, requires ^0.102.8). rumqttc only references it for an error conversion it never performs; live certificate validation uses rustls 0.23.46 -> rustls-webpki 0.103.16, which contains the fix."
