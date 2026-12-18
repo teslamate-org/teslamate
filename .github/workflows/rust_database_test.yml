@@ -1,0 +1,41 @@
+name: Rust database test
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  rust_database_test:
+    name: Test against PostgreSQL
+    runs-on: ubuntu-24.04
+
+    # The server only: .#rust-database-tests creates its own database on it,
+    # migrates it and drops it again.
+    services:
+      db:
+        image: postgres:19-trixie
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+    env:
+      DATABASE_USER: postgres
+      DATABASE_PASS: postgres
+      DATABASE_HOST: localhost
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Nix and the store cache
+        uses: $/.github/actions/setup-nix
+        with:
+          purpose: rust-database
+
+      - name: Run the tests and the query cache check against a migrated database
+        run: nix run .#rust-database-tests

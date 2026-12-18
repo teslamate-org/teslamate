@@ -95,6 +95,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump semver from 6.3.1 to 6.3.2 in /website (#6098)
 - test(characterization): pin the order of a drive's positions with the same date (#6100 - @JakobLichterfeld)
 - feat(rust): port the Vampire Drain, Drives and close_drive queries with sqlx (#5881 - @JakobLichterfeld)
+- ci(rust): run the Rust tests that need a database and the sqlx query cache check against a database that the Ecto migrations set up (#5881 - @JakobLichterfeld)
 
 #### Dashboards
 

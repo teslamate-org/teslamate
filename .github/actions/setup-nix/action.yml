@@ -3,7 +3,8 @@ description: "Install Nix and restore/save the Nix store cache"
 inputs:
   purpose:
     # Each job caches a different Nix closure (lint: treefmt + Elixir; rust:
-    # rustc, cargo, clippy; reuse: reuse; nixos-test: the TeslaMate package and
+    # rustc, cargo, clippy; rust-database: the TeslaMate package, the Rust
+    # toolchain and sqlx-cli; reuse: reuse; nixos-test: the TeslaMate package and
     # the NixOS test VM; nix-hashes: the mix deps fetch; flake-lock: the flake
     # inputs; grafana-postgresql-datasource: its update script;
     # github-actions-security: zizmor; typos: typos). One shared key would

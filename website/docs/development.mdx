@@ -170,6 +170,16 @@ mix gettext.extract --merge
 
 In the nix devenv shell, `devenv test` runs `mix ci` from any directory of the repository. It does not start the services: start them with `devenv up` first, otherwise it stops after 15 seconds because the database is not reachable.
 
+### Rust tests that need a database
+
+```bash
+nix run .#rust-database-tests
+```
+
+Run from the project root, this runs every Rust test, including the ones that are ignored without a database, and checks the query cache in `rust/.sqlx` (`cargo sqlx prepare --check`). CI runs the same command.
+
+It needs a running PostgreSQL server, named by `DATABASE_USER`, `DATABASE_PASS`, `DATABASE_HOST` and `DATABASE_PORT`. The nix devenv shell sets these for the server that `devenv up` starts. Each run creates its own database on that server, applies the Ecto migrations to it with the Elixir release and drops it again, so it never touches an existing database. The role must be allowed to create a database and the `cube` and `earthdistance` extensions.
+
 ### Testing with our CI which builds the Docker images automatically per PR
 
 Our CI automatically builds the Docker images for each PR (only for PRs from branches in this repository, not from forks). The image holds exactly the pushed state of the branch, the head of the PR, not merged with the current `main`. To check which commit you run, compare the commit next to the version on the settings page with the latest commit of the PR. To test the changes introduced by a PR you can edit your docker-compose.yml file as follows (replace `pr-3836` with the PR number):
