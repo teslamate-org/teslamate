@@ -1,5 +1,5 @@
 -- Port of the "Drive" panel SQL in grafana/dashboards/drives.json.
--- Kept as close to it as possible; tests/drives.rs compares the two.
+-- Kept as close to it as possible; src/db/tests/drives.rs compares the two.
 -- Deviations, all value-preserving for the dashboard's settings:
 -- * The Grafana variables are bind parameters:
 --   $1 $car_id, $2 and $3 the range of $__timeFilter, $4 $length_unit,

@@ -28,8 +28,9 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 # `bigdecimal` rather than `rust_decimal` for NUMERIC: it decodes any NUMERIC
 # value losslessly, whereas rust_decimal stops at 28 significant digits and
 # unconstrained NUMERIC results (e.g. a division) can carry more. The
-# bigdecimal type is used through sqlx's re-export (`sqlx::types`), so its
-# version always matches sqlx's.
+# bigdecimal type is used through sqlx's re-export (`sqlx::types`), which
+# the database layer re-exports as `db::BigDecimal`, so its version always
+# matches sqlx's.
 # Dates and times are Jiff's, not chrono's: chrono is unmaintained
 # (RUSTSEC-2026-0543). sqlx has no Jiff feature; jiff-sqlx, by Jiff's author,
 # provides wrapper types that implement sqlx's traits, and `sqlx-toml` lets
@@ -53,8 +54,9 @@ opentelemetry-otlp = { version = "0.33", default-features = false, features = ["
 opentelemetry-appender-tracing = "0.33"
 
 [dev-dependencies]
-# Reads the Grafana dashboard JSON in tests/vampire_drain.rs and
-# tests/drives.rs, and the characterization goldens in tests/close_drive.rs.
+# Reads the Grafana dashboard JSON in src/db/tests/vampire_drain.rs and
+# src/db/tests/drives.rs, and the characterization goldens in
+# src/db/tests/close_drive.rs.
 # `float_roundtrip`: that test compares float8 values from the goldens
 # exactly; serde_json's default float parsing can be off by one ulp.
 serde_json = { version = "1", features = ["float_roundtrip"] }

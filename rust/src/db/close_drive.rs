@@ -6,21 +6,21 @@
 //! calls an external geocoder and is not ported, so the address columns are
 //! left as they are. The geofences are looked up as in Elixir.
 //!
-//! `tests/close_drive.rs` replays the drives of the Elixir characterization
+//! `src/db/tests/close_drive.rs` replays the drives of the Elixir characterization
 //! goldens and compares the result.
 
-use jiff_sqlx::DateTime;
-use sqlx::{Acquire, Postgres, types::BigDecimal};
+use jiff::Timestamp;
+use sqlx::{Acquire, Postgres};
+
+use super::{BigDecimal, Error, Pool, types};
 
 /// The drive as `close_drive` leaves it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Drive {
     pub id: i32,
     pub car_id: i16,
-    /// UTC
-    pub start_date: DateTime,
-    /// UTC
-    pub end_date: Option<DateTime>,
+    pub start_date: Timestamp,
+    pub end_date: Option<Timestamp>,
     pub start_position_id: Option<i32>,
     pub end_position_id: Option<i32>,
     pub start_address_id: Option<i32>,
@@ -58,16 +58,22 @@ pub enum Outcome {
 ///
 /// # Errors
 ///
-/// Fails if a query fails, if the drive does not exist (Elixir raises a
-/// stale entry error then), or if an aggregate does not fit its smallint
-/// column.
-pub async fn close_drive<'c>(
+/// Fails with [`Error::DriveNotFound`] if the drive does not exist (Elixir
+/// raises a stale entry error then), and otherwise if a query fails or an
+/// aggregate does not fit its smallint column.
+pub async fn close_drive(pool: &Pool, drive_id: i32) -> Result<Outcome, Error> {
+    close_drive_on(&pool.0, drive_id).await
+}
+
+/// [`close_drive`] on any connection, so that the tests can run it in their
+/// transaction, where it uses a savepoint.
+pub(super) async fn close_drive_on<'c>(
     connection: impl Acquire<'c, Database = Postgres>,
     drive_id: i32,
-) -> Result<Outcome, sqlx::Error> {
+) -> Result<Outcome, Error> {
     let mut transaction = connection.begin().await?;
 
-    let aggregate = sqlx::query_file!("src/close_drive/aggregate.sql", drive_id)
+    let aggregate = sqlx::query_file!("src/db/close_drive/aggregate.sql", drive_id)
         .fetch_optional(&mut *transaction)
         .await?;
 
@@ -83,7 +89,7 @@ pub async fn close_drive<'c>(
             .execute(&mut *transaction)
             .await?;
         if deleted.rows_affected() == 0 {
-            return Err(sqlx::Error::RowNotFound);
+            return Err(Error::DriveNotFound { drive_id });
         }
         transaction.commit().await?;
         return Ok(Outcome::Deleted);
@@ -92,9 +98,8 @@ pub async fn close_drive<'c>(
     let start_geofence_id = find_geofence(&mut transaction, aggregate.start_position_id).await?;
     let end_geofence_id = find_geofence(&mut transaction, aggregate.end_position_id).await?;
 
-    let drive = sqlx::query_file_as!(
-        Drive,
-        "src/close_drive/update.sql",
+    let drive = sqlx::query_file!(
+        "src/db/close_drive/update.sql",
         drive_id,
         aggregate.start_date,
         aggregate.end_date,
@@ -118,22 +123,51 @@ pub async fn close_drive<'c>(
         start_geofence_id,
         end_geofence_id,
     )
-    .fetch_one(&mut *transaction)
-    .await?;
+    .fetch_optional(&mut *transaction)
+    .await?
+    .ok_or(Error::DriveNotFound { drive_id })?;
 
     transaction.commit().await?;
-    Ok(Outcome::Closed(Box::new(drive)))
+    Ok(Outcome::Closed(Box::new(Drive {
+        id: drive.id,
+        car_id: drive.car_id,
+        start_date: types::from_column(drive.start_date)?,
+        end_date: types::from_nullable_column(drive.end_date)?,
+        start_position_id: drive.start_position_id,
+        end_position_id: drive.end_position_id,
+        start_address_id: drive.start_address_id,
+        end_address_id: drive.end_address_id,
+        start_geofence_id: drive.start_geofence_id,
+        end_geofence_id: drive.end_geofence_id,
+        outside_temp_avg: drive.outside_temp_avg,
+        inside_temp_avg: drive.inside_temp_avg,
+        speed_max: drive.speed_max,
+        power_max: drive.power_max,
+        power_min: drive.power_min,
+        start_ideal_range_km: drive.start_ideal_range_km,
+        end_ideal_range_km: drive.end_ideal_range_km,
+        start_rated_range_km: drive.start_rated_range_km,
+        end_rated_range_km: drive.end_rated_range_km,
+        start_km: drive.start_km,
+        end_km: drive.end_km,
+        distance: drive.distance,
+        duration_min: drive.duration_min,
+        ascent: drive.ascent,
+        descent: drive.descent,
+    })))
 }
 
 /// The geofence of position `position_id`, if any.
 async fn find_geofence(
     transaction: &mut sqlx::Transaction<'_, Postgres>,
     position_id: Option<i32>,
-) -> Result<Option<i32>, sqlx::Error> {
+) -> Result<Option<i32>, Error> {
     let Some(position_id) = position_id else {
         return Ok(None);
     };
-    sqlx::query_file_scalar!("src/close_drive/find_geofence.sql", position_id)
-        .fetch_optional(&mut **transaction)
-        .await
+    Ok(
+        sqlx::query_file_scalar!("src/db/close_drive/find_geofence.sql", position_id)
+            .fetch_optional(&mut **transaction)
+            .await?,
+    )
 }

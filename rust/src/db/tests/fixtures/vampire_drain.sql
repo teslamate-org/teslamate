@@ -1,4 +1,4 @@
--- Fixtures for tests/vampire_drain.rs. The test runs them in a transaction
+-- Fixtures for src/db/tests/vampire_drain.rs. The test runs them in a transaction
 -- that it rolls back, so the database is unchanged afterwards.
 --
 -- Every row has a negative id: real ids come from sequences and are

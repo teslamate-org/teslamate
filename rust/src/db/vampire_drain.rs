@@ -4,13 +4,13 @@
 //!
 //! The SQL in `vampire_drain.sql` is the dashboard's, with the Grafana
 //! variables turned into bind parameters; the file lists every deviation.
-//! `tests/vampire_drain.rs` runs both against the same data and compares
+//! `src/db/tests/vampire_drain.rs` runs both against the same data and compares
 //! the rows.
 
-use jiff::{Timestamp, tz::Offset};
-use jiff_sqlx::{DateTime, ToSqlx as _};
-use sqlx::{PgExecutor, types::BigDecimal};
+use jiff::Timestamp;
+use sqlx::PgExecutor;
 
+use super::{BigDecimal, Error, Pool, types};
 use crate::settings::{LengthUnit, PreferredRange};
 
 /// The dashboard's variables.
@@ -49,10 +49,8 @@ pub struct Row {
     /// End of the parked period in milliseconds since the epoch, rounded up
     /// to the second.
     pub end_date_ts: Option<BigDecimal>,
-    /// UTC
-    pub start_date: Option<DateTime>,
-    /// UTC
-    pub end_date: Option<DateTime>,
+    pub start_date: Option<Timestamp>,
+    pub end_date: Option<Timestamp>,
     /// Seconds
     pub duration: Option<BigDecimal>,
     /// Share of the period the car was asleep or offline, 0 to 1.
@@ -75,23 +73,46 @@ pub struct Row {
 /// # Errors
 ///
 /// Fails if the query fails, e.g. because the database is unreachable.
-pub async fn fetch<'e>(
+pub async fn fetch(pool: &Pool, params: &Params) -> Result<Vec<Row>, Error> {
+    fetch_on(&pool.0, params).await
+}
+
+/// [`fetch`] on any connection, so that the tests can run it in their
+/// transaction.
+pub(super) async fn fetch_on<'e>(
     executor: impl PgExecutor<'e>,
     params: &Params,
-) -> Result<Vec<Row>, sqlx::Error> {
-    sqlx::query_file_as!(
-        Row,
-        "src/vampire_drain.sql",
+) -> Result<Vec<Row>, Error> {
+    sqlx::query_file!(
+        "src/db/vampire_drain.sql",
         params.car_id,
-        Offset::UTC.to_datetime(params.from).to_sqlx(),
-        Offset::UTC.to_datetime(params.to).to_sqlx(),
+        types::to_column(params.from),
+        types::to_column(params.to),
         params.min_duration_hours,
         // sqlx has no built-in mapping for the Postgres enums; `as` names
         // the Rust type to encode them with. Only the Rust type is checked
         // at compile time, not that it matches the Postgres enum.
-        params.preferred_range as PreferredRange,
-        params.length_unit as LengthUnit,
+        types::PreferredRange::from(params.preferred_range) as types::PreferredRange,
+        types::LengthUnit::from(params.length_unit) as types::LengthUnit,
     )
     .fetch_all(executor)
-    .await
+    .await?
+    .into_iter()
+    .map(|row| {
+        Ok(Row {
+            start_date_ts: row.start_date_ts,
+            end_date_ts: row.end_date_ts,
+            start_date: types::from_nullable_column(row.start_date)?,
+            end_date: types::from_nullable_column(row.end_date)?,
+            duration: row.duration,
+            standby: row.standby,
+            soc_diff: row.soc_diff,
+            has_reduced_range: row.has_reduced_range,
+            range_diff: row.range_diff,
+            consumption: row.consumption,
+            avg_power: row.avg_power,
+            range_lost_per_hour: row.range_lost_per_hour,
+        })
+    })
+    .collect()
 }

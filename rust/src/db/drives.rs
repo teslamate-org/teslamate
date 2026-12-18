@@ -4,13 +4,13 @@
 //!
 //! The SQL in `drives.sql` is the dashboard's, with the Grafana variables
 //! turned into bind parameters and a sort added; the file lists every
-//! deviation. `tests/drives.rs` runs both against the same data and compares
+//! deviation. `src/db/tests/drives.rs` runs both against the same data and compares
 //! the rows.
 
-use jiff::{Timestamp, tz::Offset};
-use jiff_sqlx::{DateTime, ToSqlx as _};
-use sqlx::{PgExecutor, types::BigDecimal};
+use jiff::Timestamp;
+use sqlx::PgExecutor;
 
+use super::{BigDecimal, Error, Pool, types};
 use crate::settings::{LengthUnit, PreferredRange, TemperatureUnit};
 
 /// The dashboard's `$geofence`: "All", or the drives that start or end in
@@ -83,7 +83,7 @@ impl SortKey {
 
     /// The column name, which the SQL's ORDER BY compares against. Nothing
     /// checks at compile time that the SQL spells it the same way;
-    /// `tests/drives.rs` sorts by every key.
+    /// `src/db/tests/drives.rs` sorts by every key.
     const fn as_str(self) -> &'static str {
         match self {
             Self::StartDate => "start_date",
@@ -166,20 +166,20 @@ pub struct Params {
 /// `BigDecimal`. Distances and speeds are in [`Params::length_unit`],
 /// temperatures in [`Params::temperature_unit`]; the dashboard puts the
 /// unit into the column names instead (`distance_km`, ...). sqlx infers
-/// every column as nullable, see `vampire_drain::Row`.
+/// every column but `car_id`, `drive_id` and `start_date` as nullable, see
+/// `vampire_drain::Row`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
     pub start_date_ts: Option<BigDecimal>,
     pub end_date_ts: Option<BigDecimal>,
-    pub car_id: Option<i16>,
+    pub car_id: i16,
     /// Link target into the web UI: the geofence, or a new one there.
     pub start_path: Option<String>,
     pub end_path: Option<String>,
     /// `HH24:MI`
     pub duration_str: Option<String>,
-    pub drive_id: Option<i32>,
-    /// UTC
-    pub start_date: Option<DateTime>,
+    pub drive_id: i32,
+    pub start_date: Timestamp,
     pub start_address: Option<String>,
     pub end_address: Option<String>,
     pub duration_min: Option<i16>,
@@ -208,26 +208,31 @@ pub struct Row {
 /// # Errors
 ///
 /// Fails if the query fails, e.g. because the database is unreachable.
-pub async fn fetch<'e>(
+pub async fn fetch(pool: &Pool, params: &Params) -> Result<Vec<Row>, Error> {
+    fetch_on(&pool.0, params).await
+}
+
+/// [`fetch`] on any connection, so that the tests can run it in their
+/// transaction.
+pub(super) async fn fetch_on<'e>(
     executor: impl PgExecutor<'e>,
     params: &Params,
-) -> Result<Vec<Row>, sqlx::Error> {
+) -> Result<Vec<Row>, Error> {
     let geofences = match &params.geofences {
         Geofences::All => None,
         Geofences::Any(ids) => Some(ids.as_slice()),
     };
-    sqlx::query_file_as!(
-        Row,
-        "src/drives.sql",
+    sqlx::query_file!(
+        "src/db/drives.sql",
         params.car_id,
-        Offset::UTC.to_datetime(params.from).to_sqlx(),
-        Offset::UTC.to_datetime(params.to).to_sqlx(),
+        types::to_column(params.from),
+        types::to_column(params.to),
         // sqlx has no built-in mapping for the Postgres enums; `as` names
         // the Rust type to encode them with. Only the Rust type is checked
         // at compile time, not that it matches the Postgres enum.
-        params.length_unit as LengthUnit,
-        params.temperature_unit as TemperatureUnit,
-        params.preferred_range as PreferredRange,
+        types::LengthUnit::from(params.length_unit) as types::LengthUnit,
+        types::TemperatureUnit::from(params.temperature_unit) as types::TemperatureUnit,
+        types::PreferredRange::from(params.preferred_range) as types::PreferredRange,
         params.min_distance,
         params.min_speed,
         geofences,
@@ -237,5 +242,33 @@ pub async fn fetch<'e>(
         params.sort.map(|sort| sort.direction.as_str()),
     )
     .fetch_all(executor)
-    .await
+    .await?
+    .into_iter()
+    .map(|row| {
+        Ok(Row {
+            start_date_ts: row.start_date_ts,
+            end_date_ts: row.end_date_ts,
+            car_id: row.car_id,
+            start_path: row.start_path,
+            end_path: row.end_path,
+            duration_str: row.duration_str,
+            drive_id: row.drive_id,
+            start_date: types::from_column(row.start_date)?,
+            start_address: row.start_address,
+            end_address: row.end_address,
+            duration_min: row.duration_min,
+            distance: row.distance,
+            start_battery_level: row.start_battery_level,
+            end_battery_level: row.end_battery_level,
+            outside_temp: row.outside_temp,
+            speed_avg: row.speed_avg,
+            speed_max: row.speed_max,
+            power_max: row.power_max,
+            has_reduced_range: row.has_reduced_range,
+            efficiency: row.efficiency,
+            consumption_kwh: row.consumption_kwh,
+            consumption_wh_per_distance: row.consumption_wh_per_distance,
+        })
+    })
+    .collect()
 }

@@ -1,21 +1,25 @@
-//! Compares `teslamate_rust::vampire_drain` with the SQL of the Grafana
-//! dashboard it ports, read from `grafana/dashboards/vampire-drain.json` at
-//! run time, so a change to either side shows up here. See `common` for
-//! what it needs; run it with
+//! Compares `db::vampire_drain` with the SQL of the Grafana dashboard it
+//! ports, read from `grafana/dashboards/vampire-drain.json` at run time, so
+//! a change to either side shows up here. See `database` for what it needs;
+//! run it with
 //!
 //! ```sh
-//! cargo test --test vampire_drain -- --ignored
+//! cargo test db::tests::vampire_drain -- --ignored
 //! ```
-
-mod common;
 
 use std::cmp::Reverse;
 
-use common::{Result, column_names, dashboard_sql, expand, length_unit, preferred_range, utc};
-use sqlx::{AssertSqlSafe, Row as _, postgres::PgRow, types::BigDecimal};
-use teslamate_rust::{
+use sqlx::{AssertSqlSafe, Row as _, postgres::PgRow};
+
+use super::common::{
+    self, Result, column_names, dashboard_sql, expand, length_unit, preferred_range, utc,
+};
+use crate::{
+    db::{
+        BigDecimal, types,
+        vampire_drain::{self, Params, Row},
+    },
     settings::{LengthUnit, PreferredRange},
-    vampire_drain::{self, Params, Row},
 };
 
 /// The car all fixtures belong to.
@@ -24,7 +28,7 @@ const CAR_ID: i16 = -1;
 const FIXTURES: &str = include_str!("fixtures/vampire_drain.sql");
 
 #[tokio::test]
-#[ignore = "needs a Postgres database, see the module docs; fails without one"]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
 async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
     let dashboard_sql = dashboard_sql("vampire-drain.json", "Vampire Drain")?;
     let mut transaction = common::transaction_with(FIXTURES).await?;
@@ -51,7 +55,7 @@ async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
                 expected_column_names(length_unit),
                 "{case}: the dashboard's columns changed",
             );
-            let mut expected = rows.iter().map(decode).collect::<sqlx::Result<Vec<_>>>()?;
+            let mut expected = rows.iter().map(decode).collect::<Result<Vec<_>>>()?;
             // The dashboard leaves the order to its CTE; the port orders
             // newest first. The fixtures have no two equal start dates.
             expected.sort_by_key(|row| Reverse(row.start_date));
@@ -69,7 +73,7 @@ async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
                 "{case}: the fixtures no longer cover standby",
             );
 
-            let actual = vampire_drain::fetch(&mut *transaction, &params).await?;
+            let actual = vampire_drain::fetch_on(&mut *transaction, &params).await?;
             assert_eq!(actual, expected, "{case}: port and dashboard differ");
         }
     }
@@ -120,12 +124,12 @@ fn expected_column_names(length_unit: LengthUnit) -> Vec<String> {
 
 /// A dashboard row as a [`Row`], by column position; `column_names`
 /// checks the positions.
-fn decode(row: &PgRow) -> sqlx::Result<Row> {
+fn decode(row: &PgRow) -> Result<Row> {
     Ok(Row {
         start_date_ts: row.try_get(0)?,
         end_date_ts: row.try_get(1)?,
-        start_date: row.try_get(2)?,
-        end_date: row.try_get(3)?,
+        start_date: types::from_nullable_column(row.try_get(2)?)?,
+        end_date: types::from_nullable_column(row.try_get(3)?)?,
         duration: row.try_get(4)?,
         standby: row.try_get(5)?,
         soc_diff: row.try_get(6)?,

@@ -2,15 +2,15 @@
 //! it ports. Each inserts its fixtures and runs both queries in one
 //! transaction that it rolls back; see `database` for what they need.
 
-pub mod database;
-
 use std::{fmt::Write as _, fs, path::Path};
 
-pub use database::Result;
 use jiff::{Timestamp, fmt::strtime};
 use serde_json::Value;
 use sqlx::{Postgres, Row as _, Transaction, postgres::PgRow};
-use teslamate_rust::settings::{LengthUnit, PreferredRange};
+
+use super::database;
+pub use super::database::Result;
+use crate::settings::{LengthUnit, PreferredRange};
 
 /// A transaction on the test database with `fixtures` inserted.
 pub async fn transaction_with(fixtures: &'static str) -> Result<Transaction<'static, Postgres>> {

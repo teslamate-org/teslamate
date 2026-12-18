@@ -1,20 +1,25 @@
-//! Compares `teslamate_rust::drives` with the SQL of the "Drive" table in
-//! the Grafana dashboard `grafana/dashboards/drives.json`, read at run time,
-//! so a change to either side shows up here. See `common` for what it
-//! needs; run it with
+//! Compares `db::drives` with the SQL of the "Drive" table in the Grafana
+//! dashboard `grafana/dashboards/drives.json`, read at run time, so a change
+//! to either side shows up here. See `database` for what it needs; run it
+//! with
 //!
 //! ```sh
-//! cargo test --test drives -- --ignored
+//! cargo test db::tests::drives -- --ignored
 //! ```
-
-mod common;
 
 use std::{cmp::Ordering, collections::BTreeSet};
 
-use common::{Result, column_names, dashboard_sql, expand, length_unit, preferred_range, utc};
-use sqlx::{AssertSqlSafe, Postgres, Row as _, Transaction, postgres::PgRow, types::BigDecimal};
-use teslamate_rust::{
-    drives::{self, Direction, Efficiency, Geofences, Params, Row, Sort, SortKey},
+use sqlx::{AssertSqlSafe, Postgres, Row as _, Transaction, postgres::PgRow};
+
+use super::common::{
+    self, Result, column_names, dashboard_sql, expand, length_unit, preferred_range, utc,
+};
+use crate::{
+    db::{
+        BigDecimal,
+        drives::{self, Direction, Efficiency, Geofences, Params, Row, Sort, SortKey},
+        types,
+    },
     settings::{LengthUnit, PreferredRange, TemperatureUnit},
 };
 
@@ -24,7 +29,7 @@ const FIXTURES: &str = include_str!("fixtures/drives.sql");
 const LISTED: [i32; 8] = [-1, -2, -3, -4, -5, -6, -7, -8];
 
 #[tokio::test]
-#[ignore = "needs a Postgres database, see tests/common; fails without one"]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
 async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
     let sql = dashboard_sql("drives.json", "Drive")?;
     let mut transaction = common::transaction_with(FIXTURES).await?;
@@ -167,11 +172,11 @@ async fn compare(
         expected_column_names(params),
         "{params:?}: the dashboard's columns changed",
     );
-    let mut expected = rows.iter().map(decode).collect::<sqlx::Result<Vec<_>>>()?;
+    let mut expected = rows.iter().map(decode).collect::<Result<Vec<_>>>()?;
     // Without a sort key, this is the dashboard's own ORDER BY.
     expected.sort_by(|a, b| compare_rows(a, b, params.sort));
 
-    let actual = drives::fetch(&mut **transaction, params).await?;
+    let actual = drives::fetch_on(&mut **transaction, params).await?;
     assert_eq!(actual, expected, "{params:?}: port and dashboard differ");
     Ok(actual)
 }
@@ -272,7 +277,7 @@ fn expected_column_names(params: &Params) -> Vec<String> {
 
 /// A dashboard row as a [`Row`], by column position; `column_names`
 /// checks the positions.
-fn decode(row: &PgRow) -> sqlx::Result<Row> {
+fn decode(row: &PgRow) -> Result<Row> {
     Ok(Row {
         start_date_ts: row.try_get(0)?,
         end_date_ts: row.try_get(1)?,
@@ -281,7 +286,7 @@ fn decode(row: &PgRow) -> sqlx::Result<Row> {
         end_path: row.try_get(4)?,
         duration_str: row.try_get(5)?,
         drive_id: row.try_get(6)?,
-        start_date: row.try_get(7)?,
+        start_date: types::from_column(row.try_get(7)?)?,
         start_address: row.try_get(8)?,
         end_address: row.try_get(9)?,
         duration_min: row.try_get(10)?,
@@ -305,7 +310,7 @@ fn decode(row: &PgRow) -> sqlx::Result<Row> {
 fn compare_rows(a: &Row, b: &Row, sort: Option<Sort>) -> Ordering {
     let by_key = sort.map_or(Ordering::Equal, |sort| {
         let ordering = match sort.key {
-            SortKey::StartDate => nulls_last(a.start_date.as_ref(), b.start_date.as_ref()),
+            SortKey::StartDate => nulls_last(Some(&a.start_date), Some(&b.start_date)),
             SortKey::StartAddress => nulls_last(a.start_address.as_ref(), b.start_address.as_ref()),
             SortKey::EndAddress => nulls_last(a.end_address.as_ref(), b.end_address.as_ref()),
             SortKey::DurationMin => nulls_last(a.duration_min.as_ref(), b.duration_min.as_ref()),
@@ -360,5 +365,5 @@ fn nulls_last<T: PartialOrd>(a: Option<&T>, b: Option<&T>) -> Order {
 }
 
 fn drive_ids(rows: &[Row]) -> BTreeSet<i32> {
-    rows.iter().filter_map(|row| row.drive_id).collect()
+    rows.iter().map(|row| row.drive_id).collect()
 }

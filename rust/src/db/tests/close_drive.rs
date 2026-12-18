@@ -1,4 +1,4 @@
-//! Compares `teslamate_rust::close_drive` with Elixir's `close_drive`, as
+//! Compares `db::close_drive` with Elixir's `close_drive`, as
 //! pinned by the characterization goldens in
 //! `elixir/test/fixtures/characterization/goldens`, read at run time.
 //!
@@ -16,26 +16,28 @@
 //! and the deletion sets its positions' `drive_id` to NULL, so the golden
 //! does not show which positions belonged to it (`driving_without_odometer`).
 //!
-//! See `common/database.rs` for what the test needs; run it with
+//! See `database` for what the test needs; run it with
 //!
 //! ```sh
-//! cargo test --test close_drive -- --ignored --nocapture
+//! cargo test db::tests::close_drive -- --ignored --nocapture
 //! ```
 //!
 //! `--nocapture` shows how many goldens and drives were replayed.
-
-#[path = "common/database.rs"]
-mod database;
 
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 
-use database::Result;
 use serde_json::{Map, Value, json};
 use sqlx::{PgConnection, Row as _, postgres::PgRow};
-use teslamate_rust::close_drive::{self, Drive, Outcome};
+
+use super::database::{self, Result};
+use crate::db::{
+    Error,
+    close_drive::{self, Drive, Outcome},
+    types,
+};
 
 /// Goldens with a drive that the test cannot replay, and why.
 const SKIP: [(&str, &str); 1] = [(
@@ -48,7 +50,7 @@ const SKIP: [(&str, &str); 1] = [(
 const TABLES: [&str; 5] = ["car_settings", "cars", "geofences", "drives", "positions"];
 
 #[tokio::test]
-#[ignore = "needs a Postgres database, see tests/common/database.rs; fails without one"]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
 async fn port_closes_drives_like_the_characterization_goldens() -> Result<()> {
     let mut transaction = database::transaction().await?;
     let mut skipped = Vec::new();
@@ -110,7 +112,7 @@ async fn port_closes_drives_like_the_characterization_goldens() -> Result<()> {
             expected.start_address_id = None;
             expected.end_address_id = None;
 
-            let outcome = close_drive::close_drive(&mut *savepoint, drive_id).await?;
+            let outcome = close_drive::close_drive_on(&mut *savepoint, drive_id).await?;
             assert_eq!(
                 outcome,
                 Outcome::Closed(Box::new(expected)),
@@ -134,6 +136,24 @@ async fn port_closes_drives_like_the_characterization_goldens() -> Result<()> {
         return Err("no golden with a drive found".into());
     }
     println!("replayed {replayed} goldens with {drives_closed} drives");
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
+async fn closing_a_drive_that_does_not_exist_fails() -> Result<()> {
+    // Drive ids come from a sequence that starts at 1, and the tests' own
+    // ids are far above this one.
+    const NO_DRIVE: i32 = i32::MIN;
+    let mut transaction = database::transaction().await?;
+
+    let outcome = close_drive::close_drive_on(&mut *transaction, NO_DRIVE).await;
+    assert!(
+        matches!(outcome, Err(Error::DriveNotFound { drive_id: NO_DRIVE })),
+        "{outcome:?}"
+    );
+
+    transaction.rollback().await?;
     Ok(())
 }
 
@@ -269,15 +289,15 @@ async fn golden_row(connection: &mut PgConnection, row: &Value) -> Result<Drive>
         .bind(row.to_string())
         .fetch_one(connection)
         .await?;
-    Ok(decode(&row)?)
+    decode(&row)
 }
 
-fn decode(row: &PgRow) -> sqlx::Result<Drive> {
+fn decode(row: &PgRow) -> Result<Drive> {
     Ok(Drive {
         id: row.try_get("id")?,
         car_id: row.try_get("car_id")?,
-        start_date: row.try_get("start_date")?,
-        end_date: row.try_get("end_date")?,
+        start_date: types::from_column(row.try_get("start_date")?)?,
+        end_date: types::from_nullable_column(row.try_get("end_date")?)?,
         start_position_id: row.try_get("start_position_id")?,
         end_position_id: row.try_get("end_position_id")?,
         start_address_id: row.try_get("start_address_id")?,

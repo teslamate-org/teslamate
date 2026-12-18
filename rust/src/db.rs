@@ -1,3 +1,18 @@
+//! The database layer: the only module that talks to PostgreSQL.
+//!
+//! It is also the only module that uses the database driver, sqlx (with
+//! jiff-sqlx for dates and times). No public item here names a type of the
+//! driver, so replacing the driver changes this module and nothing that
+//! calls it.
+
+pub mod close_drive;
+pub mod drives;
+pub mod vampire_drain;
+
+#[cfg(test)]
+mod tests;
+mod types;
+
 use sqlx::{
     PgPool,
     postgres::{PgConnectOptions, PgPoolOptions, PgSslMode},
@@ -5,16 +20,50 @@ use sqlx::{
 
 use crate::config;
 
+/// The type of NUMERIC values. Re-exported from the driver, so that its
+/// version always matches the one the driver decodes into.
+pub use sqlx::types::BigDecimal;
+
+/// A pool of connections to the database, from [`connect`].
+#[derive(Clone, Debug)]
+pub struct Pool(PgPool);
+
+/// Why a call into this module failed.
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    /// The drive to close does not exist.
+    #[error("drive {drive_id} does not exist")]
+    DriveNotFound { drive_id: i32 },
+    /// Anything else: the database is unreachable, a query failed, or a
+    /// value fits neither its column nor its Rust type. The cause is the
+    /// driver's error, boxed so that this type does not name it.
+    #[error(transparent)]
+    Database(Box<dyn std::error::Error + Send + Sync>),
+}
+
+impl From<sqlx::Error> for Error {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Database(Box::new(error))
+    }
+}
+
+impl From<jiff::Error> for Error {
+    fn from(error: jiff::Error) -> Self {
+        Self::Database(Box::new(error))
+    }
+}
+
 /// Opens a connection pool to the database in `config` and checks that it
 /// can connect.
 ///
 /// # Errors
 ///
 /// Fails if no connection to the database can be established.
-pub async fn connect(config: &config::Database) -> Result<PgPool, sqlx::Error> {
-    PgPoolOptions::new()
+pub async fn connect(config: &config::Database) -> Result<Pool, Error> {
+    let pool = PgPoolOptions::new()
         .connect_with(connect_options(config))
-        .await
+        .await?;
+    Ok(Pool(pool))
 }
 
 /// TLS is off, like in the Elixir app while `DATABASE_SSL` is unset; sqlx is
@@ -31,27 +80,4 @@ fn connect_options(config: &config::Database) -> PgConnectOptions {
         .password(config.pass.as_str())
         .database(&config.name)
         .ssl_mode(PgSslMode::Disable)
-}
-
-#[cfg(test)]
-mod tests {
-    use sqlx::postgres::PgSslMode;
-
-    use super::{config, connect_options};
-
-    #[test]
-    fn connects_as_configured_without_tls() {
-        let options = connect_options(&config::Database {
-            user: "user".to_owned(),
-            pass: "pass".to_owned().into(),
-            host: "host".to_owned(),
-            port: 7000,
-            name: "name".to_owned(),
-        });
-        assert_eq!(options.get_host(), "host");
-        assert_eq!(options.get_port(), 7000);
-        assert_eq!(options.get_username(), "user");
-        assert_eq!(options.get_database(), Some("name"));
-        assert!(matches!(options.get_ssl_mode(), PgSslMode::Disable));
-    }
 }

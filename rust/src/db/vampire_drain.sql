@@ -1,5 +1,6 @@
 -- Port of the "Vampire Drain" panel SQL in grafana/dashboards/vampire-drain.json.
--- Kept as close to it as possible; tests/vampire_drain.rs compares the two.
+-- Kept as close to it as possible; src/db/tests/vampire_drain.rs compares
+-- the two.
 -- Deviations, all value-preserving:
 -- * The Grafana variables are bind parameters:
 --   $1 $car_id, $2 and $3 the range of $__timeFilter(start_date),
