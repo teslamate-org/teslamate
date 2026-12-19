@@ -97,6 +97,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - feat(rust): port the Vampire Drain, Drives and close_drive queries with sqlx (#5881 - @JakobLichterfeld)
 - ci(rust): run the Rust tests that need a database and the sqlx query cache check against a database that the Ecto migrations set up (#5881 - @JakobLichterfeld)
 - refactor(rust): confine sqlx to the database layer `db`, so replacing the driver changes one module: the queries take a `db::Pool`, fail with `db::Error` and return no sqlx types (#5881 - @JakobLichterfeld)
+- build(deps): update flake.lock (#6101)
 
 #### Dashboards
 
