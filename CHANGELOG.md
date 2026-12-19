@@ -94,6 +94,9 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - test(vehicle): assert in unit tests how a poll older than the drive's newest stream position is handled, so a regression fails CI even if the goldens are re-recorded (#6095 - @JakobLichterfeld)
 - build(deps): bump semver from 6.3.1 to 6.3.2 in /website (#6098)
 - test(characterization): pin the order of a drive's positions with the same date (#6100 - @JakobLichterfeld)
+- feat(rust): port the Vampire Drain, Drives and close_drive queries with sqlx (#5881 - @JakobLichterfeld)
+- ci(rust): run the Rust tests that need a database and the sqlx query cache check against a database that the Ecto migrations set up (#5881 - @JakobLichterfeld)
+- refactor(rust): confine sqlx to the database layer `db`, so replacing the driver changes one module: the queries take a `db::Pool`, fail with `db::Error` and return no sqlx types (#5881 - @JakobLichterfeld)
 
 #### Dashboards
 

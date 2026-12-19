@@ -95,6 +95,16 @@ jobs:
     if: (needs.check_paths.outputs.githubfolder == 'false' && needs.check_paths.outputs.rust == 'true') || github.event_name == 'workflow_dispatch'
     uses: $/.github/workflows/rust_test.yml
 
+  rust_database_test:
+    needs:
+      - check_paths
+      - ensure_linting
+    # Checks the Rust queries against the schema of the Ecto migrations and
+    # builds the Elixir release to apply them, so it runs on Rust and on
+    # Elixir changes.
+    if: (needs.check_paths.outputs.githubfolder == 'false' && (needs.check_paths.outputs.rust == 'true' || needs.check_paths.outputs.elixir == 'true')) || github.event_name == 'workflow_dispatch'
+    uses: $/.github/workflows/rust_database_test.yml
+
   # The single required status check for this workflow in the ruleset for
   # main, since a ruleset can only require jobs, not whole workflows.
   # `if: always()` is required: without it, this job is skipped when a needed
@@ -116,6 +126,7 @@ jobs:
       - nix_test
       - rust_static_analysis
       - rust_test
+      - rust_database_test
     if: always()
     runs-on: ubuntu-24.04
     permissions: {}
