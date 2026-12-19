@@ -98,6 +98,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - ci(rust): run the Rust tests that need a database and the sqlx query cache check against a database that the Ecto migrations set up (#5881 - @JakobLichterfeld)
 - refactor(rust): confine sqlx to the database layer `db`, so replacing the driver changes one module: the queries take a `db::Pool`, fail with `db::Error` and return no sqlx types (#5881 - @JakobLichterfeld)
 - build(deps): update flake.lock (#6101)
+- sec(deps): bump postgrex from 0.23.0 to 0.23.1 (#6102 - @JakobLichterfeld)
 
 #### Dashboards
 
