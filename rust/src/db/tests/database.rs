@@ -11,7 +11,10 @@ use std::error::Error;
 use clap::Parser;
 use sqlx::{Postgres, Transaction};
 
-use crate::{config, db};
+use crate::{
+    config,
+    db::{self, Pool},
+};
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -20,6 +23,19 @@ pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 struct Env {
     #[command(flatten)]
     database: config::Database,
+}
+
+/// A pool of connections to the configured database.
+pub async fn pool() -> Result<Pool> {
+    let database = Env::try_parse_from(["test"])
+        .map_err(|e| format!("configure the test database with DATABASE_*: {e}"))?
+        .database;
+    Ok(db::connect(&database).await.map_err(|e| {
+        format!(
+            "cannot connect to database {:?} on {}:{}: {e}",
+            database.name, database.host, database.port
+        )
+    })?)
 }
 
 /// The key of the advisory lock that [`transaction`] takes. Arbitrary; it
@@ -34,15 +50,7 @@ const LOCK_KEY: i64 = 5881;
 /// lock, the order in which they wait for each other would depend on the
 /// order of their inserts, and an unlucky one would end in a deadlock.
 pub async fn transaction() -> Result<Transaction<'static, Postgres>> {
-    let database = Env::try_parse_from(["test"])
-        .map_err(|e| format!("configure the test database with DATABASE_*: {e}"))?
-        .database;
-    let pool = db::connect(&database).await.map_err(|e| {
-        format!(
-            "cannot connect to database {:?} on {}:{}: {e}",
-            database.name, database.host, database.port
-        )
-    })?;
+    let pool = pool().await?;
     let mut transaction = pool.0.begin().await?;
     // Waits until no other transaction holds the lock, and releases it
     // when this transaction ends.

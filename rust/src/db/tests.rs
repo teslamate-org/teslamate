@@ -10,6 +10,7 @@ mod close_drive;
 mod common;
 mod database;
 mod drives;
+mod pool;
 mod vampire_drain;
 
 use sqlx::postgres::PgSslMode;

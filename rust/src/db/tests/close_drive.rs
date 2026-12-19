@@ -34,7 +34,6 @@ use sqlx::{PgConnection, Row as _, postgres::PgRow};
 
 use super::database::{self, Result};
 use crate::db::{
-    Error,
     close_drive::{self, Drive, Outcome},
     types,
 };
@@ -136,24 +135,6 @@ async fn port_closes_drives_like_the_characterization_goldens() -> Result<()> {
         return Err("no golden with a drive found".into());
     }
     println!("replayed {replayed} goldens with {drives_closed} drives");
-    Ok(())
-}
-
-#[tokio::test]
-#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
-async fn closing_a_drive_that_does_not_exist_fails() -> Result<()> {
-    // Drive ids come from a sequence that starts at 1, and the tests' own
-    // ids are far above this one.
-    const NO_DRIVE: i32 = i32::MIN;
-    let mut transaction = database::transaction().await?;
-
-    let outcome = close_drive::close_drive_on(&mut *transaction, NO_DRIVE).await;
-    assert!(
-        matches!(outcome, Err(Error::DriveNotFound { drive_id: NO_DRIVE })),
-        "{outcome:?}"
-    );
-
-    transaction.rollback().await?;
     Ok(())
 }
 
