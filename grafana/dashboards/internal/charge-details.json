@@ -571,7 +571,7 @@
           "orderByTime": "ASC",
           "policy": "default",
           "rawQuery": true,
-          "rawSql": "SELECT EXTRACT(EPOCH FROM (end_date - start_date)) AS \"Duration\" FROM \r\n  (SELECT min(date) as start_date FROM charges where charging_process_id=$charging_process_id) s\r\n  CROSS JOIN \r\n  (SELECT max(date) as end_date FROM charges where charging_process_id=$charging_process_id) e",
+          "rawSql": "SELECT EXTRACT(EPOCH FROM (max(date) - min(date))) AS \"Duration\"\nFROM (\n  -- OFFSET 0 keeps the scan on the charging_process_id index; without it the planner may answer min and max by walking charges in date order\n  SELECT date\n  FROM charges\n  WHERE charging_process_id = $charging_process_id\n  OFFSET 0\n) s",
           "refId": "A",
           "resultFormat": "time_series",
           "select": [

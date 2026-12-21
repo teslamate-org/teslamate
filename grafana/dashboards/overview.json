@@ -310,7 +310,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "WITH charging_process AS (\n  SELECT id, end_date\n  FROM charging_processes\n  WHERE car_id = $car_id\n  ORDER BY start_date DESC\n  LIMIT 1\n)\nSELECT\n  $__time(date),\n  CASE WHEN charging_process.end_date IS NULL THEN\n    CASE WHEN c.fast_charger_present IS NOT TRUE THEN c.charger_voltage END\n    ELSE 0\n  END AS \"AC Input Voltage [V]\"\nFROM charges c, charging_process\nWHERE charging_process.id = charging_process_id\nORDER BY date DESC\nLIMIT 1;",
+          "rawSql": "WITH charging_process AS (\n  SELECT id, end_date\n  FROM charging_processes\n  WHERE car_id = $car_id\n  ORDER BY start_date DESC\n  LIMIT 1\n)\nSELECT\n  $__time(date),\n  CASE WHEN charging_process.end_date IS NULL THEN\n    CASE WHEN c.fast_charger_present IS NOT TRUE THEN c.charger_voltage END\n    ELSE 0\n  END AS \"AC Input Voltage [V]\"\nFROM charging_process\nCROSS JOIN LATERAL (\n  SELECT date, charger_voltage, fast_charger_present\n  FROM charges\n  WHERE charging_process_id = charging_process.id\n    -- complete_charging_process sets end_date to the date of the session's last sample, so no sample is newer; if the planner walks charges_date_index backward, the bound starts the walk at the end of the session instead of at the newest row of all cars\n    AND date <= COALESCE(charging_process.end_date, 'infinity')\n  ORDER BY date DESC\n  LIMIT 1\n) c;",
           "refId": "A",
           "sql": {
             "columns": [
@@ -406,7 +406,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH charging_process AS (\n  SELECT id, end_date\n  FROM charging_processes\n  WHERE car_id = $car_id\n  ORDER BY start_date DESC\n  LIMIT 1\n)\nSELECT\n  $__time(date),\n  CASE WHEN charging_process.end_date IS NULL THEN charger_power\n       ELSE 0\n  END AS \"Power [kW]\"\nFROM charges, charging_process\nWHERE charging_process.id = charging_process_id\nORDER BY date DESC\nLIMIT 1;",
+          "rawSql": "WITH charging_process AS (\n  SELECT id, end_date\n  FROM charging_processes\n  WHERE car_id = $car_id\n  ORDER BY start_date DESC\n  LIMIT 1\n)\nSELECT\n  $__time(date),\n  CASE WHEN charging_process.end_date IS NULL THEN charger_power\n       ELSE 0\n  END AS \"Power [kW]\"\nFROM charging_process\nCROSS JOIN LATERAL (\n  SELECT date, charger_power\n  FROM charges\n  WHERE charging_process_id = charging_process.id\n    -- complete_charging_process sets end_date to the date of the session's last sample, so no sample is newer; if the planner walks charges_date_index backward, the bound starts the walk at the end of the session instead of at the newest row of all cars\n    AND date <= COALESCE(charging_process.end_date, 'infinity')\n  ORDER BY date DESC\n  LIMIT 1\n) c;",
           "refId": "A",
           "sql": {
             "columns": [
