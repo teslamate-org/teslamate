@@ -80,7 +80,8 @@ defmodule TeslaMate.VehicleCase do
   end
 
   # An API event that announces :continue? to the calling test and is served
-  # only once the test sends :continue to the API mock (:"api_<name>").
+  # only once the test sends :continue to the API mock (:"api_<name>"). Like
+  # any API event, a function is served by calling it, at that moment.
   def held(event) do
     me = self()
 
@@ -88,6 +89,7 @@ defmodule TeslaMate.VehicleCase do
       send(me, :continue?)
 
       receive do
+        :continue when is_function(event, 0) -> event.()
         :continue -> event
       after
         5_000 -> raise "No :continue after 5s"

@@ -132,4 +132,52 @@ defmodule TeslaApi.StreamTest do
       assert Process.cancel_timer(state.timer) > 0
     end
   end
+
+  describe "reporting the stream as blind" do
+    test "on replacing a connection for garbled data" do
+      {:ok, %State{replace_timer: ref} = state} = handle(@other_layout, state())
+      Process.cancel_timer(ref)
+
+      refute_received {:received, _}
+      assert {:close, _state} = Stream.handle_info({:timeout, ref, :replace}, state)
+      assert_received {:received, {:blind, :garbled}}
+    end
+
+    @tag :capture_log
+    test "on a connection the server closed, that failed or that it refused" do
+      state = state()
+
+      # Each waits out the backoff of its first attempt, 1 s: in parallel.
+      results =
+        [
+          {:remote, :closed},
+          %WebSockex.ConnError{original: :econnrefused},
+          %WebSockex.RequestError{code: 503, message: "Service Unavailable"}
+        ]
+        |> Enum.map(fn reason ->
+          Task.async(fn ->
+            Stream.handle_disconnect(%{reason: reason, attempt_number: 0}, state)
+          end)
+        end)
+        |> Task.await_many()
+
+      assert [{:reconnect, _}, {:reconnect, _}, {:reconnect, _}] = results
+
+      for _ <- results, do: assert_received({:received, {:blind, :connection}})
+    end
+
+    test "not on closing a connection itself to replace it" do
+      disconnect = %{reason: {:local, :normal}, attempt_number: 1}
+
+      assert {:reconnect, _state} = Stream.handle_disconnect(disconnect, state())
+      refute_received {:received, _}
+    end
+  end
+
+  test "reports every connection it makes, which ends a connection failure" do
+    assert {:ok, _state} = Stream.handle_connect(%WebSockex.Conn{}, state())
+
+    assert_received {:received, :connected}
+    assert_received :subscribe
+  end
 end
