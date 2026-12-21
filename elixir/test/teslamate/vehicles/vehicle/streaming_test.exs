@@ -71,6 +71,27 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
   defp serve_held_poll(name), do: send(:"api_#{name}", :continue)
 
+  # Starts streaming and suspends logging; the first poll while suspended is
+  # held. Relying on the stream, it only asks whether the car is online.
+  defp suspend_holding_poll(name, events, settings \\ %{}) do
+    :ok = start_vehicle(name, events, settings: Map.put(settings, :use_streaming_api, true))
+
+    assert_receive {:start_state, car, :online, date: _}
+    assert_receive {:insert_position, ^car, %{}}
+    assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func)
+    assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
+
+    assert :ok = Vehicle.suspend_logging(name)
+    assert_receive {:insert_position, ^car, %{}}
+    assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :suspended}}}
+    assert_receive :continue?
+
+    car
+  end
+
+  # The answer of the vehicle endpoint, which tells only the state.
+  defp online_only, do: {:ok, %TeslaApi.Vehicle{state: "online"}}
+
   defp date(ts), do: DateTime.from_unix!(ts, :millisecond)
 
   describe "driving" do
@@ -967,6 +988,341 @@ defmodule TeslaMate.Vehicles.Vehicle.StreamingTest do
 
                refute_receive _
              end) =~ "Received stale stream data"
+    end
+
+    # A poll that relies on the stream only asks whether the car is online; as
+    # without streaming, it fetches the vehicle data once the car is online.
+    test "polls as without streaming once the stream reports a disconnect loop",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        {:get_vehicle, online_only()},
+        {:get_vehicle_with_state, {:ok, drive_event(now_ts + 3, "D", 30)}},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      car = suspend_holding_poll(name, events)
+
+      send(name, {:stream, :too_many_disconnects})
+      assert_receive {:"$websockex_cast", :disconnect}
+      # The held poll blocks the API mock, which the reconnect calls too. The
+      # test process stands in for the stream and does not go down: the
+      # vehicle waits up to 1 s for that before it reconnects.
+      serve_held_poll(name)
+      assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func), 1_500
+
+      assert_receive {:start_drive, ^car, _date}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
+    end
+
+    test "polls as without streaming once the stream reports garbled data", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        {:get_vehicle, online_only()},
+        {:get_vehicle_with_state, {:ok, drive_event(now_ts + 3, "D", 30)}},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      car = suspend_holding_poll(name, events)
+
+      send(name, {:stream, {:blind, :garbled}})
+      serve_held_poll(name)
+
+      assert_receive {:start_drive, ^car, _date}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
+    end
+
+    test "relies on the stream again once it delivers a valid frame", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      # Every poll only asks whether the car is online, until it is asleep.
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        {:get_vehicle, online_only()},
+        {:get_vehicle, {:ok, %TeslaApi.Vehicle{state: "asleep"}}},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      car = suspend_holding_poll(name, events)
+
+      send(name, {:stream, {:blind, :garbled}})
+      stream(name, %{time: DateTime.utc_now()})
+      serve_held_poll(name)
+
+      assert_receive {:start_state, ^car, :asleep, [date: _]}
+    end
+
+    test "polls as without streaming once the stream was silent for suspend_min",
+         %{test: name} do
+      me = self()
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        {:get_vehicle, online_only()},
+        {:get_vehicle_with_state,
+         fn ->
+           send(me, :vehicle_data)
+           {:ok, online_event(now_ts + 3)}
+         end},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      # The test clock lets a minute pass in 60 ms: the stream, which sent no
+      # frame since it connected, is silent for suspend_min after 600 ms.
+      _car = suspend_holding_poll(name, events, %{suspend_min: 10})
+
+      Process.sleep(700)
+      refute_received :vehicle_data
+      serve_held_poll(name)
+
+      assert_receive :vehicle_data
+    end
+
+    @tag :capture_log
+    test "stays blind to silence across a connection until a frame, and logs both once",
+         %{test: name} do
+      # the test config logs warnings and up only
+      Logger.put_module_level(Vehicle, :info)
+      on_exit(fn -> Logger.delete_module_level(Vehicle) end)
+
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        # Polling as without streaming, a poll asks whether the car is online
+        # and then fetches its data.
+        {:get_vehicle, online_only()},
+        {:get_vehicle_with_state, held({:ok, online_event(now_ts + 3)})},
+        {:get_vehicle, online_only()},
+        {:get_vehicle_with_state, held({:ok, online_event(now_ts + 4)})},
+        {:get_vehicle, {:ok, %TeslaApi.Vehicle{state: "asleep"}}},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      log =
+        capture_log(@log_opts, fn ->
+          # Idle for good, the car keeps trying to sleep at short intervals.
+          car =
+            suspend_holding_poll(name, events, %{suspend_min: 10, suspend_after_idle_min: 999_999})
+
+          # The test clock lets a minute pass in 60 ms: the stream, which sent
+          # no frame since it connected, is silent for suspend_min after 600 ms.
+          Process.sleep(700)
+          serve_held_poll(name)
+
+          # Silent, the poll fetches the vehicle data; connecting ends no silence.
+          assert_receive :continue?
+          send(name, {:stream, {:blind, :connection}})
+          send(name, {:stream, :connected})
+          :sys.get_state(name)
+          serve_held_poll(name)
+
+          # Still silent, the poll fetches the vehicle data; a frame ends it.
+          assert_receive :continue?
+          stream(name, %{time: DateTime.utc_now()})
+          :sys.get_state(name)
+          serve_held_poll(name)
+
+          # Relying on the stream, the poll only asks whether the car is online.
+          assert_receive {:start_state, ^car, :asleep, [date: _]}
+        end)
+
+      assert [_] = Regex.scan(~r/Stream is blind/, log)
+      assert log =~ "[info] Stream is blind (silent), not relying on it"
+      assert [_] = Regex.scan(~r/Stream delivers data again/, log)
+      refute log =~ "Stream connected again"
+    end
+
+    test "relies on the stream again once it connects after a connection failure",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      # Every poll only asks whether the car is online, until it is asleep.
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        {:get_vehicle, online_only()},
+        {:get_vehicle, {:ok, %TeslaApi.Vehicle{state: "asleep"}}},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      car = suspend_holding_poll(name, events)
+
+      send(name, {:stream, {:blind, :connection}})
+      send(name, {:stream, :connected})
+      serve_held_poll(name)
+
+      assert_receive {:start_state, ^car, :asleep, [date: _]}
+    end
+
+    test "stays blind to garbled data across a connection failure", %{test: name} do
+      me = self()
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        {:ok, online_event(now_ts + 1)},
+        {:ok, online_event(now_ts + 2)},
+        {:get_vehicle, held(online_only())},
+        {:get_vehicle, online_only()},
+        {:get_vehicle_with_state,
+         fn ->
+           send(me, :vehicle_data)
+           {:ok, online_event(now_ts + 3)}
+         end},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      _car = suspend_holding_poll(name, events)
+
+      send(name, {:stream, {:blind, :garbled}})
+      send(name, {:stream, {:blind, :connection}})
+      send(name, {:stream, :connected})
+      serve_held_poll(name)
+
+      assert_receive :vehicle_data
+    end
+
+    test "relies on the stream again after the car slept, once blind before", %{test: name} do
+      car = sleep_and_wake_suspended(name, :before_sleep)
+
+      assert_receive {:start_state, ^car, :asleep, [date: _]}
+    end
+
+    test "relies on the stream again after the car slept, despite a late blind report",
+         %{test: name} do
+      car = sleep_and_wake_suspended(name, :after_sleep)
+
+      assert_receive {:start_state, ^car, :asleep, [date: _]}
+    end
+  end
+
+  # Suspends logging and reports the stream blind before the car falls asleep
+  # or, late, once it is asleep and the stream stopped. The car then wakes
+  # and logging is suspended again. Of the polls since, the first relies on
+  # the stream unless the stream is still blind; tagged as the vehicle
+  # endpoint, the second poll accepts only that. The caller asserts that the
+  # car fell asleep again.
+  defp sleep_and_wake_suspended(name, blind_at) when blind_at in [:before_sleep, :after_sleep] do
+    now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+    asleep = {:ok, %TeslaApi.Vehicle{state: "asleep"}}
+    # The car reports its data as of when it is asked: once it woke, after
+    # the asleep state started. Rounded up to the millisecond of a payload
+    # timestamp, it cannot lie before that start even within its millisecond.
+    reported = fn ->
+      ts = DateTime.utc_now() |> DateTime.add(999, :microsecond) |> DateTime.to_unix(:millisecond)
+      {:ok, online_event(ts)}
+    end
+
+    events = [
+      {:ok, online_event(now_ts)},
+      {:ok, online_event(now_ts + 1)},
+      {:ok, online_event(now_ts + 2)},
+      {:get_vehicle, held(asleep)},
+      # asleep, the poll finds the car online with vehicle data
+      held(reported),
+      reported,
+      reported,
+      {:get_vehicle, online_only()},
+      {:get_vehicle, asleep},
+      fn -> Process.sleep(10_000) end
+    ]
+
+    car = suspend_holding_poll(name, events)
+
+    if blind_at == :before_sleep, do: send(name, {:stream, {:blind, :garbled}})
+    :sys.get_state(name)
+    serve_held_poll(name)
+    assert_receive {:start_state, ^car, :asleep, [date: _]}
+
+    assert_receive :continue?
+    if blind_at == :after_sleep, do: send(name, {:stream, {:blind, :connection}})
+    :sys.get_state(name)
+    serve_held_poll(name)
+
+    assert_receive {:start_state, ^car, :online, date: _}
+    assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func)
+    assert :ok = Vehicle.suspend_logging(name)
+    assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :suspended}}}
+
+    car
+  end
+
+  describe "online" do
+    test "waits the idle time of the settings before suspending while the stream is blind",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      # Relying on the stream, logging is suspended after 3 min idle: 180 ms
+      # on the test clock.
+      :ok =
+        start_vehicle(name, [{:ok, online_event(now_ts)}],
+          settings: %{use_streaming_api: true, suspend_after_idle_min: 999_999}
+        )
+
+      assert_receive {:start_state, _car, :online, date: _}
+      assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func)
+      send(name, {:stream, {:blind, :garbled}})
+
+      refute_receive {:pubsub, {:broadcast, _, _, %Summary{state: :suspended}}}, 500
+    end
+
+    test "waits the idle time of the settings once the stream connects after a silence",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts)},
+        held({:ok, online_event(now_ts + 1)}),
+        held({:ok, online_event(now_ts + 2)}),
+        fn -> Process.sleep(10_000) end
+      ]
+
+      # Relying on the stream, logging is suspended after 3 min idle: 180 ms
+      # on the test clock; the stream is silent for suspend_min after 600 ms.
+      :ok =
+        start_vehicle(name, events,
+          settings: %{use_streaming_api: true, suspend_min: 10, suspend_after_idle_min: 999_999}
+        )
+
+      assert_receive {:start_state, _car, :online, date: _}
+      assert_receive {ApiMock, {:stream, _eid, func}} when is_function(func)
+
+      # The connection fails, and the stream outlasts suspend_min unheard.
+      assert_receive :continue?
+      send(name, {:stream, {:blind, :connection}})
+      Process.sleep(700)
+      serve_held_poll(name)
+
+      # The poll after it starts before the stream connects again.
+      assert_receive :continue?
+      send(name, {:stream, :connected})
+      :sys.get_state(name)
+      serve_held_poll(name)
+
+      refute_receive {:pubsub, {:broadcast, _, _, %Summary{state: :suspended}}}, 300
     end
   end
 

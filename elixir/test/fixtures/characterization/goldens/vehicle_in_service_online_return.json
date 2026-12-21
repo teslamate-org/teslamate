@@ -254,6 +254,10 @@
     {
       "after_serve": 4,
       "stream": "disconnect"
+    },
+    {
+      "after_serve": 5,
+      "stream": "connect"
     }
   ],
   "mqtt": {

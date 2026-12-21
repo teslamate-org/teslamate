@@ -74,9 +74,12 @@ defmodule TeslaApi.Stream do
     {:reply, frame!(%{msg_type: "data:unsubscribe", tag: "#{vid}"}), state}
   end
 
+  # A connection ends a connection failure; what the server delivers on it
+  # is still to be seen.
   @impl true
   def handle_connect(_conn, state) do
     Logger.debug("Connection established")
+    state.receiver.(:connected)
     send(self(), :subscribe)
     {:ok, state}
   end
@@ -109,8 +112,11 @@ defmodule TeslaApi.Stream do
     {:close, %State{state | timeouts: t + 1}}
   end
 
+  # The connection sent garbled data and no valid frame since: the stream is
+  # blind until a valid frame arrives on a new one.
   def handle_info({:timeout, ref, :replace}, %State{replace_timer: ref, garbled: g} = state) do
     cancel_timer(state.timer)
+    state.receiver.({:blind, :garbled})
 
     {:close, %State{state | garbled: g + 1}}
   end
@@ -245,6 +251,10 @@ defmodule TeslaApi.Stream do
     cancel_timer(state.timer)
     cancel_timer(state.replace_timer)
     state = %State{state | replace_timer: nil}
+
+    # Only a connection closed here to replace it was no failure; until the
+    # next connection is made, the stream is blind.
+    unless match?({:local, :normal}, reason), do: state.receiver.({:blind, :connection})
 
     case reason do
       {:local, :normal} ->
