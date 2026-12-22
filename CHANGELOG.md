@@ -104,6 +104,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump the actions-deps group across 2 directories with 2 updates (#6119)
 - build(deps): bump tokio from 1.54.1 to 1.54.2 in /rust (#6109)
 - build(deps): bump tracing from 0.1.44 to 0.1.45 in /rust (#6110)
+- build(deps): bump jiff from 1.0.3 to 1.1.1 in /rust (#6113)
 
 #### Dashboards
 
