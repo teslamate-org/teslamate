@@ -52,7 +52,7 @@
         inherit src version;
         # See src above for why the root is the repository, not elixir/.
         sourceRoot = "${srcName}/elixir";
-        hash = "sha256-p643o/RxVzwijXHgyG9Hjz8bPl7jShHvhg3aNahVb0k="; # if you change the mix deps, you need to update this hash
+        hash = "sha256-ti4DqqYMgK0Z+fx5OJL+NcbtPBsoWW4SogQSIpD4mhA="; # if you change the mix deps, you need to update this hash
         # hash = pkgs.lib.fakeHash;
       };
 
