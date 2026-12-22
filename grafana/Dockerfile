@@ -8,7 +8,7 @@ COPY --chmod=444 NOTICE LICENSE /legal/
 # multi-platform index; Docker pulls by digest alone, so update both. Get it:
 #   nix shell nixpkgs#crane -c crane digest grafana/grafana:13.3.2
 #   docker buildx imagetools inspect grafana/grafana:13.3.2  (Digest: line)
-FROM grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+FROM grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
 
 ENV GF_ANALYTICS_REPORTING_ENABLED=false \
     GF_ANALYTICS_CHECK_FOR_UPDATES=false \
