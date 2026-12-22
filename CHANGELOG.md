@@ -101,6 +101,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - refactor(rust): confine sqlx to the database layer `db`, so replacing the driver changes one module: the queries take a `db::Pool`, fail with `db::Error` and return no sqlx types (#5881 - @JakobLichterfeld)
 - build(deps): update flake.lock (#6101)
 - sec(deps): bump postgrex from 0.23.0 to 0.23.1 (#6102 - @JakobLichterfeld)
+- build(deps): bump the actions-deps group across 2 directories with 2 updates (#6119)
 
 #### Dashboards
 
