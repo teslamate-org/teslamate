@@ -136,7 +136,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -226,7 +226,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -329,7 +329,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "adHocFiltersEnabled": false,
@@ -433,7 +433,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -549,7 +549,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -679,7 +679,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -972,6 +972,7 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "sortBy": [
           {
             "desc": true,
@@ -980,7 +981,7 @@
         ],
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1217,7 +1218,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1300,7 +1301,6 @@
                 "id": "mappings",
                 "value": [
                   {
-                    "type": "value",
                     "options": {
                       "0": {
                         "index": 0,
@@ -1362,7 +1362,8 @@
                         "index": 14,
                         "text": "280–300"
                       }
-                    }
+                    },
+                    "type": "value"
                   }
                 ]
               }
@@ -1386,7 +1387,6 @@
                 "id": "mappings",
                 "value": [
                   {
-                    "type": "value",
                     "options": {
                       "0": {
                         "index": 0,
@@ -1468,7 +1468,8 @@
                         "index": 19,
                         "text": "190–200"
                       }
-                    }
+                    },
+                    "type": "value"
                   }
                 ]
               }
@@ -1654,9 +1655,10 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1764,9 +1766,10 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1874,9 +1877,10 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {

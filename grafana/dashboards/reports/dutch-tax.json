@@ -302,6 +302,7 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "sortBy": [
           {
             "desc": true,
@@ -310,7 +311,7 @@
         ],
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
