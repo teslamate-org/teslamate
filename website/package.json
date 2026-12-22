@@ -26,7 +26,9 @@
     "joi": "^17.13.9",
     "tinypool": "^2.1.2",
     "postcss-selector-parser": "^7.1.6",
-    "websocket-driver": "^0.8.3"
+    "websocket-driver": "^0.8.3",
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1"
   },
   "browserslist": {
     "production": [
