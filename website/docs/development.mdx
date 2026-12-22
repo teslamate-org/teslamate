@@ -85,7 +85,7 @@ When contributing, please use the versions listed below, which match those used 
 
 - **Elixir** >= 1.20.4-otp-29
 - **Postgres** >= 19.0
-- **Grafana** = 13.3.2
+- **Grafana** = 13.4.1
 - An **MQTT broker** e.g. mosquitto (_optional_)
 - **NodeJS** >= 22.22.0
 
@@ -238,9 +238,27 @@ _(on Linux use the actual IP address of the host as `DATABASE_HOST` instead of `
 docker compose up grafana
 ```
 
-Open [http://localhost:3000](http://localhost:3000) (`admin` / `admin`), edit the dashboard, then **Export** → **Export as code**. Under **Advanced options**, set **Model** to **Classic** (not **V2 Resource**), then **Download file** into `./grafana/dashboards/`.
+Open [http://localhost:3000](http://localhost:3000) (`admin` / `admin`), edit and save the dashboard, then **Export** → **Export as code**. Under **Advanced options**, set **Model** to **Classic** (not **V2 Resource**), then **Download file** and replace the existing file in `./grafana/dashboards/` or its subfolders. Grafana exports the last saved state, so changes you have not saved are missing from the file.
+
+Before you commit the file, remove the top-level `id` and set `version` back to the value in the repository, as both only reflect your local Grafana instance and would clutter the diff. End the file with a newline.
 
 When making larger changes to Grafana Dashboards please include updated screenshots (1920x1080 @ x2, Grafana running in Kiosk mode) in `./website/static/screenshots`. Ensure to blur sensitive information.
+
+### Updating the Grafana version
+
+A new Grafana version can migrate panel options. Re-export all dashboards with it, so that they match the version we ship:
+
+1. Update the tag and the digest in `grafana/Dockerfile`, and the version on this page and in the Debian installation guide.
+2. Build the image from your working tree with `make grafana`. Use it as `image: teslamate-grafana` in the compose file above, with an empty `grafana-data` volume.
+3. For each dashboard, scroll to the end so that every panel loads, as Grafana migrates a panel only when it loads. Then select **Edit** → **Save dashboard**, even without a change of your own, and leave **Update default variable values** off.
+4. Export each dashboard as described above.
+5. Check that only the new version is left:
+
+   ```bash
+   grep -rhoE '"pluginVersion": "[^"]+"' grafana/dashboards | sort | uniq -c
+   ```
+
+6. Review the diff. Apart from `pluginVersion`, it should contain only options that Grafana migrated. Queries and variables stay unchanged.
 
 ### Best Practices
 

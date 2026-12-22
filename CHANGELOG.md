@@ -40,6 +40,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - fix(vehicle): with streaming, a charge that TeslaMate infers after the car charged without a connection right after a drive, such as in an underground garage, no longer starts before the drive ends, so the car no longer appears to charge while still driving (#6092 - @JakobLichterfeld)
 - fix(vehicle): no longer stay in "trying to sleep" for hours and miss drives when the stream stops delivering data, for example because Tesla's stream server keeps reporting the car as disconnected or sends garbled data (#6106 - @JakobLichterfeld)
 - fix(vehicle): with streaming, no longer record drives with less detail after service mode began during a drive, until the car has slept once (#6106 - @JakobLichterfeld)
+- feat: use Grafana 13.4.1 (#6124 - @JakobLichterfeld)
 
 #### Build, CI, internal
 
@@ -142,6 +143,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - docs(projects): remove the projects that read the database, as MQTT is the only supported integration surface (#6048 - @JakobLichterfeld)
 - docs(projects): remove TeslaMate Guru, as its AI-generated answers are neither written nor reviewed by us (#6049 - @JakobLichterfeld)
 - docs(traefik): update to v3.8, as v3.6 no longer receives security fixes (#6096 - @JakobLichterfeld)
+- docs(development): describe how to re-export the dashboards when updating Grafana (#6124 - @JakobLichterfeld)
 
 ## [4.5.0] - 2026-11-17
 

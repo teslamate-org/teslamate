@@ -103,7 +103,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -182,7 +182,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -304,7 +304,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -386,7 +386,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -507,7 +507,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -744,7 +744,7 @@
           "zoom": 15
         }
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -896,9 +896,10 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1081,9 +1082,10 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1285,9 +1287,10 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "zebraStriping": false
       },
-      "pluginVersion": "13.3.0",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
