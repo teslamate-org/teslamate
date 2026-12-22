@@ -110,6 +110,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump phoenix_live_view from 1.2.15 to 1.2.17 in /elixir (#6108)
 - build(deps): bump phoenix_ecto from 4.7.0 to 4.7.1 in /elixir (#6116)
 - build(deps): bump http-cache-semantics from 4.2.0 to 4.3.0 in /website (#6120)
+- build(deps): bump nimble_csv from 1.3.0 to 1.3.1 in /elixir (#6117)
 
 #### Dashboards
 
