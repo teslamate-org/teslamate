@@ -114,6 +114,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump localize from 1.12.1 to 1.14.3 in /elixir (#6118)
 - build(deps): bump localize_web from 1.7.0 to 1.8.0 in /elixir (#6115)
 - build(deps): bump @geoman-io/leaflet-geoman-free from 2.20.8 to 2.20.9 in /elixir/assets (#6114)
+- sec(deps): add css-what override at version 8.1.0 and parse5 override at version 8.1.1 in /website (#6122 - @JakobLichterfeld)
 
 #### Dashboards
 
