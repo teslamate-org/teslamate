@@ -106,6 +106,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - build(deps): bump tracing from 0.1.44 to 0.1.45 in /rust (#6110)
 - build(deps): bump jiff from 1.0.3 to 1.1.1 in /rust (#6113)
 - build(deps): bump tracing-subscriber from 0.3.23 to 0.3.24 in /rust (#6112)
+- build(deps-dev): bump sass from 1.108.2 to 1.109.0 in /elixir/assets (#6111)
 
 #### Dashboards
 
