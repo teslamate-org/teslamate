@@ -9,6 +9,7 @@
 ### Improvements and bug fixes
 
 - sec(nix): let the Erlang node and epmd listen on loopback only, also when `teslamate-close-drive` or `teslamate-close-charge` starts epmd, as they were reachable on every address (#6137 - @JakobLichterfeld)
+- sec(docker): let the Erlang node and epmd in the Docker image listen on loopback only, as other containers in the same network could reach them (#6138 - @JakobLichterfeld)
 
 #### Build, CI, internal
 
