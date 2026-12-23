@@ -1,12 +1,24 @@
 # Changelog
 
-## [unreleased]
+## [4.6.0] - 2026-12-23
+
+One of your most requested features is here: TeslaMate now saves the battery capacity your car had when new, for each car. Enter it once on the settings page, and Battery Health always shows the degradation against it. It is the only value you need: the range when new is calculated from it. Until you enter it, the dashboard estimates both from your charges as before.
 
 TeslaMate stores the data point at which a drive or charge starts or ends as one position. This reduces database writes and makes the speed histogram on Drive Stats, the elevation summary on Drive Details and the consumption on Charging Stats, Efficiency, Statistics and Trip correct.
 
-### NixOS: Grafana plugins come from the configuration
+Incomplete Charges, Battery Health, Charge Details and the charging values on Overview load much faster, especially with a large database or several cars.
 
-Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana 13.2 or later the [NixOS module](https://docs.teslamate.org/docs/installation/nixos) now installs it through `services.grafana.declarativePlugins`. From then on, Grafana loads plugins only from that list: plugins you installed by hand into Grafana's data directory are no longer loaded. Add them to `services.grafana.declarativePlugins` in your configuration.
+The Efficiency dashboard now shows how your consumption develops over time, how it depends on your speed and how much you have charged. We use the latest Grafana (13.4.1) with its security fixes.
+PostgreSQL 19 is officially supported ([upgrade guide](https://docs.teslamate.org/docs/maintenance/upgrading_postgres)).
+An import no longer stops at data TeslaMate cannot save, but skips and lists it.
+
+**Note for Home Assistant users:** Home Assistant now names newly discovered entities after your car, for example `sensor.<car name>_state` instead of `sensor.tesla_state`. Entities it already knows keep their IDs. If you set up discovery anew, check the IDs in your dashboards, automations and scripts.
+
+**Note for NixOS users:** With Grafana 13.2 or later, the [NixOS module](https://docs.teslamate.org/docs/installation/nixos) now makes Grafana load only the plugins listed in `services.grafana.declarativePlugins`. If you installed plugins by hand, add them there.
+
+To make your TeslaMate experience even better, we have made 120 improvements.
+
+Enjoy, and happy holidays!
 
 ### New features
 
@@ -3598,7 +3610,7 @@ New users need to sign in via the web interface.
 
 ## [1.0.0] - 2019-07-25
 
-[unreleased]: https://github.com/teslamate-org/teslamate/compare/v4.5.0...HEAD
+[4.6.0]: https://github.com/teslamate-org/teslamate/compare/v4.5.0...v4.6.0
 [4.5.0]: https://github.com/teslamate-org/teslamate/compare/v4.4.0...v4.5.0
 [4.4.0]: https://github.com/teslamate-org/teslamate/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/teslamate-org/teslamate/compare/v4.2.0...v4.3.0
