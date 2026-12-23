@@ -136,6 +136,60 @@
 
                 retry(health_check_ran)
                 assert health["status"] == "OK", health
+
+
+                def listeners(process: str) -> set[tuple[str, str]]:
+                    """Return the address and port of each TCP listener of a process."""
+                    sockets = server.succeed(
+                        "ss --no-header --listening --tcp --numeric --processes"
+                    )
+                    found: set[tuple[str, str]] = set()
+                    for socket in sockets.splitlines():
+                        _, _, _, local, _, *owner = socket.split()
+                        if f'"{process}"' in " ".join(owner):
+                            address, _, port = local.rpartition(":")
+                            found.add((address, port))
+                    return found
+
+
+                def assert_loopback_only(found: set[tuple[str, str]]) -> None:
+                    assert found, "no listener found"
+                    assert {address for address, _ in found} <= {"127.0.0.1", "[::1]"}, found
+
+
+                # Anyone who reaches the Erlang distribution and knows the cookie
+                # can run code in TeslaMate.
+                with subtest("Erlang distribution listens on loopback only"):
+                    assert_loopback_only(listeners("epmd"))
+                    # The web interface is TeslaMate's only other listener.
+                    assert_loopback_only(
+                        {
+                            (address, port)
+                            for address, port in listeners("beam.smp")
+                            if port != "4000"
+                        }
+                    )
+
+                # There is no drive in this database, so the script fails either
+                # way. This error can only come from the running TeslaMate.
+                with subtest("maintenance scripts reach the running TeslaMate"):
+                    _, output = server.execute("teslamate-close-drive 1 2>&1")
+                    assert "Ecto.NoResultsError" in output, output
+
+                # ExecStop asks the running TeslaMate to stop. If it fails,
+                # systemd kills the process and the result is not "success".
+                with subtest("TeslaMate stops cleanly"):
+                    server.succeed("systemctl stop teslamate.service")
+                    result = server.succeed(
+                        "systemctl show --property=Result --value teslamate.service"
+                    ).strip()
+                    assert result == "success", result
+
+                # epmd stopped together with TeslaMate, so the script starts it.
+                with subtest("maintenance scripts start epmd on loopback only"):
+                    assert not listeners("epmd"), "epmd is still running"
+                    server.fail("teslamate-close-drive 1")
+                    assert_loopback_only(listeners("epmd"))
               '';
             }
           ];

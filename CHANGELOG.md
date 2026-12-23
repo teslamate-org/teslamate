@@ -8,6 +8,8 @@
 
 ### Improvements and bug fixes
 
+- sec(nix): let the Erlang node and epmd listen on loopback only, also when `teslamate-close-drive` or `teslamate-close-charge` starts epmd, as they were reachable on every address (#6137 - @JakobLichterfeld)
+
 #### Build, CI, internal
 
 - sec(deps): raise postcss-selector-parser override to version 7.2.1 in /website (#6127 - @JakobLichterfeld)

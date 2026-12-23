@@ -33,6 +33,18 @@ let
     else
       pkgs.postgresql;
 
+  # Anyone who reaches the Erlang distribution and knows RELEASE_COOKIE can run
+  # code in TeslaMate. Only clients on this host use it (ExecStop and the
+  # maintenance scripts), so the nodes and epmd, their name server, listen on
+  # loopback. The node is named after localhost, as clients connect to the
+  # address the name resolves to, and the hostname may resolve to another one.
+  # Every client needs the same values: a client starts epmd if none is running.
+  distributionEnvironment = {
+    RELEASE_NODE = "teslamate@localhost";
+    ERL_EPMD_ADDRESS = "127.0.0.1";
+    ERL_AFLAGS = "-kernel inet_dist_use_interface {127,0,0,1}";
+  };
+
   inherit (lib)
     mkEnableOption
     mkOption
@@ -292,6 +304,7 @@ in
           EnvironmentFile = cfg.secretsFile;
         };
         environment = mkMerge [
+          distributionEnvironment
           {
             PORT = toString cfg.port;
             DATABASE_USER = cfg.postgres.user;
@@ -328,7 +341,7 @@ in
       environment.systemPackages = with pkgs; [
         (callPackage ./backup_and_restore.nix { inherit databaseConn postgresqlClient; })
         (callPackage ./maintenance.nix {
-          inherit databaseConn postgresqlClient;
+          inherit databaseConn postgresqlClient distributionEnvironment;
           environmentFilePath = cfg.secretsFile;
           getExe = getExe;
           teslamate = teslamate;

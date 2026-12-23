@@ -5,6 +5,7 @@
   writeShellScript,
   databaseConn,
   postgresqlClient,
+  distributionEnvironment,
   getExe,
   teslamate,
   environmentFilePath,
@@ -36,6 +37,11 @@ let
     export ${key}
   '';
 
+  # Connect to the running node with the same settings as its systemd unit.
+  exportDistributionEnvironment = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (key: value: "export ${key}=${lib.escapeShellArg value}") distributionEnvironment
+  );
+
   closeDrive = writeShellScript "teslamate-close-drive" ''
     set -euo pipefail
     : ''${1?'Please provide a drive ID to close'}
@@ -48,6 +54,7 @@ let
     # load RELEASE_COOKIE from the env file
     ${loadFromEnvFile "RELEASE_COOKIE"}
     : ''${RELEASE_COOKIE:?'RELEASE_COOKIE must be set in the environment file'}
+    ${exportDistributionEnvironment}
 
     echo "Attempt to close the drive with ID ''${1}."
     ${getExe teslamate} rpc "TeslaMate.Repo.get!(TeslaMate.Log.Drive, ''${1}) |> TeslaMate.Log.close_drive()"
@@ -65,6 +72,7 @@ let
     # load RELEASE_COOKIE from the env file
     ${loadFromEnvFile "RELEASE_COOKIE"}
     : ''${RELEASE_COOKIE:?'RELEASE_COOKIE must be set in the environment file'}
+    ${exportDistributionEnvironment}
 
     echo "Attempt to close the charge with ID ''${1}."
     ${getExe teslamate} rpc "TeslaMate.Repo.get!(TeslaMate.Log.ChargingProcess, ''${1}) |> TeslaMate.Log.complete_charging_process()"
