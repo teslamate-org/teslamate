@@ -242,6 +242,8 @@ Open [http://localhost:3000](http://localhost:3000) (`admin` / `admin`), edit an
 
 Before you commit the file, remove the top-level `id` and set `version` back to the value in the repository, as both only reflect your local Grafana instance and would clutter the diff. End the file with a newline.
 
+If Grafana exports `"timezone": "browser"`, change it back to `"timezone": ""` so the dashboard respects the time zone set in Grafana. Without a preference, Grafana uses browser time.
+
 When making larger changes to Grafana Dashboards please include updated screenshots (1920x1080 @ x2, Grafana running in Kiosk mode) in `./website/static/screenshots`. Ensure to blur sensitive information.
 
 ### Updating the Grafana version
@@ -252,10 +254,11 @@ A new Grafana version can migrate panel options. Re-export all dashboards with i
 2. Build the image from your working tree with `make grafana`. Use it as `image: teslamate-grafana` in the compose file above, with an empty `grafana-data` volume.
 3. For each dashboard, scroll to the end so that every panel loads, as Grafana migrates a panel only when it loads. Then select **Edit** → **Save dashboard**, even without a change of your own, and leave **Update default variable values** off.
 4. Export each dashboard as described above.
-5. Check that only the new version is left:
+5. Check that only the new plugin version is left and that all dashboards inherit the Grafana time zone.
 
    ```bash
    grep -rhoE '"pluginVersion": "[^"]+"' grafana/dashboards | sort | uniq -c
+   jq -se 'length > 0 and all(.[]; .timezone == "")' grafana/dashboards/*.json grafana/dashboards/*/*.json
    ```
 
 6. Review the diff. Apart from `pluginVersion`, it should contain only options that Grafana migrated. Queries and variables stay unchanged.
