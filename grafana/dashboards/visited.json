@@ -1515,7 +1515,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Visited",
   "weekStart": "",
   "version": 3,

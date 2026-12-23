@@ -615,7 +615,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Vampire Drain",
   "weekStart": "",
   "version": 1,

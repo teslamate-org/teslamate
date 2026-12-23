@@ -518,7 +518,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "States",
   "weekStart": "",
   "version": 1,

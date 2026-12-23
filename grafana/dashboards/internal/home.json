@@ -78,7 +78,7 @@
   "timepicker": {
     "hidden": true
   },
-  "timezone": "browser",
+  "timezone": "",
   "title": "Home",
   "weekStart": "",
   "version": 1,

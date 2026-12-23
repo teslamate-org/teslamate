@@ -729,7 +729,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Timeline",
   "weekStart": "",
   "version": 1,
