@@ -28,7 +28,12 @@
     "postcss-selector-parser": "^7.2.1",
     "websocket-driver": "^0.8.3",
     "css-what": "^8.1.0",
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "domutils": "^4.1.2",
+    "renderkid": {
+      "css-select": "^7.0.0",
+      "htmlparser2": "^12.0.0"
+    }
   },
   "browserslist": {
     "production": [
