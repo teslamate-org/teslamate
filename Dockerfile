@@ -67,6 +67,17 @@ ENV LANG=C.UTF-8 \
     SRTM_CACHE=/opt/app/.srtm_cache \
     HOME=/opt/app
 
+# Anyone who reaches the Erlang distribution and knows the cookie can run code
+# in TeslaMate. Only commands inside the container use it (bin/teslamate rpc),
+# so the node and epmd, its name server, listen on loopback. The node is named
+# after localhost, as clients connect to the address the name resolves to and
+# the container's hostname resolves to another one. Set here and not in
+# entrypoint.sh, which `docker compose exec` does not run. nix/module.nix sets
+# the same values for NixOS.
+ENV RELEASE_NODE=teslamate@localhost \
+    ERL_EPMD_ADDRESS=127.0.0.1 \
+    ERL_AFLAGS="-kernel inet_dist_use_interface {127,0,0,1}"
+
 WORKDIR $HOME
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
