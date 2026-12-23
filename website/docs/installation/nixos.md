@@ -32,7 +32,7 @@ Behind a reverse proxy, set both `listenAddress` options to `"127.0.0.1"` as in 
 
 We provide a flake module that can be used to install TeslaMate on NixOS. To use it, you need to have Nix flakes enabled. If you don't have them enabled yet, follow the [NixOS documentation](https://nixos.wiki/wiki/Flakes).
 
-The options for the module are documented in the [module.nix](https://github.com/teslamate-org/teslamate/blob/48fb4fa2675ed742bf1b125a784dbbbcb1aceb24/nix/module.nix).
+The options for the module are documented in the [module.nix](https://github.com/teslamate-org/teslamate/blob/main/nix/module.nix).
 
 In the `inputs` section of your flake add:
 
@@ -65,6 +65,8 @@ config = services.teslamate = {
       #  - `ENCRYPTION_KEY` - encryption key used to encrypt database
       #  - `DATABASE_PASS` - password used to authenticate to database
       #  - `RELEASE_COOKIE` - unique value used by elixir for clustering
+      # if the MQTT broker requires a password, it must also contain:
+      #  - `MQTT_PASSWORD` - password of `mqtt.user`
       autoStart = true;
       listenAddress = "127.0.0.1";
       port = 4000;
@@ -90,6 +92,13 @@ config = services.teslamate = {
         enable = true;
         host = "127.0.0.1";
         port = 1883;
+
+        # Optional: username, with `MQTT_PASSWORD` in the secrets file
+        # user = "teslamate";
+
+        # Optional: connect over TLS, recommended if the broker runs on another machine.
+        # Set `host` to the name in the broker's certificate and `port` to its TLS port, usually 8883.
+        # tls.enable = true;
 
         # Optional: Home Assistant MQTT discovery
         discovery = {

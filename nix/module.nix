@@ -61,6 +61,9 @@ in
         - `ENCRYPTION_KEY` - encryption key used to encrypt database
         - `DATABASE_PASS` - password used to authenticate to database
         - `RELEASE_COOKIE` - unique value used by elixir for clustering
+
+        If the MQTT broker requires a password, it must also contain:
+        - `MQTT_PASSWORD` - password of `services.teslamate.mqtt.user`
       '';
     };
 
@@ -207,7 +210,31 @@ in
         type = with types; nullOr port;
         default = null;
         example = 1883;
-        description = "MQTT port.";
+        description = "MQTT port. `null` uses 1883, or 8883 with `tls.enable`.";
+      };
+
+      user = mkOption {
+        type = with types; nullOr str;
+        default = null;
+        example = "teslamate";
+        description = ''
+          MQTT username, or `null` to connect without one.
+
+          Set the password as `MQTT_PASSWORD` in `services.teslamate.secretsFile`,
+          so that it does not end up in the world-readable Nix store.
+        '';
+      };
+
+      tls.enable = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Whether to connect to the MQTT broker over TLS. Without it, the
+          username and password are sent unencrypted.
+
+          TeslaMate verifies the certificate of the broker: it must be issued by
+          a publicly trusted certificate authority and be valid for `host`.
+        '';
       };
 
       discovery = {
@@ -286,6 +313,8 @@ in
           (mkIf cfg.mqtt.enable {
             MQTT_HOST = cfg.mqtt.host;
             MQTT_PORT = mkIf (cfg.mqtt.port != null) (toString cfg.mqtt.port);
+            MQTT_USERNAME = mkIf (cfg.mqtt.user != null) cfg.mqtt.user;
+            MQTT_TLS = mkIf cfg.mqtt.tls.enable "true";
             MQTT_HOME_ASSISTANT_DISCOVERY = mkIf cfg.mqtt.discovery.enable "true";
             MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX = mkIf cfg.mqtt.discovery.enable cfg.mqtt.discovery.prefix;
             MQTT_HOME_ASSISTANT_DISCOVERY_URL = mkIf (

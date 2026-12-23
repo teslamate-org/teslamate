@@ -4,6 +4,8 @@
 
 ### New features
 
+- feat(nix): add the options `mqtt.user` and `mqtt.tls.enable` to the NixOS module and document `MQTT_PASSWORD` for the secrets file (#6130 - @JakobLichterfeld)
+
 ### Improvements and bug fixes
 
 #### Build, CI, internal
@@ -16,6 +18,8 @@
 #### Translations
 
 #### Documentation
+
+- docs(nixos): link the module options on main instead of an old commit, which lacked the newer options (#6130 - @JakobLichterfeld)
 
 ## [4.6.0] - 2026-12-23
 
