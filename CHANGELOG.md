@@ -9,6 +9,7 @@
 #### Build, CI, internal
 
 - sec(deps): raise postcss-selector-parser override to version 7.2.1 in /website (#6127 - @JakobLichterfeld)
+- sec(deps): add domutils override at version 4.1.2 and disable the unused blog in /website (#6129 - @JakobLichterfeld)
 
 #### Dashboards
 

@@ -42,6 +42,9 @@ module.exports = {
     [
       "@docusaurus/preset-classic",
       {
+        // There is no blog. The preset enables the plugin by default, and it
+        // loads cheerio, which does not work with the overridden domutils 4.
+        blog: false,
         docs: {
           sidebarCollapsible: false,
           sidebarPath: require.resolve("./sidebars.js"),
