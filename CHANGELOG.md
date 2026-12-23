@@ -118,6 +118,7 @@ Grafana no longer bundles its PostgreSQL data source since 13.2, so with Grafana
 - sec(deps): add css-what override at version 8.1.0 and parse5 override at version 8.1.1 in /website (#6122 - @JakobLichterfeld)
 - sec(deps): bump mint from 1.11.0 to 1.12.1 and hpax from 1.1.0 to 1.1.1 in /elixir (#6123 - @JakobLichterfeld)
 - build(deps): bump websockex from 0.5.1 to 0.5.2 in /elixir (#6121)
+- build(deps): update flake.lock (#6125)
 
 #### Dashboards
 
