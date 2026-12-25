@@ -1,0 +1,984 @@
+{
+  "description": "The streaming connection: what TeslaMate sends to the server, and what it makes of the messages it gets.",
+  "cases": [
+    {
+      "name": "subscribes once connected and gives up on a silent connection after 10 s",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "connected": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "TOKEN authenticates to a proxy in place of the access token",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "connected": true
+          }
+        ],
+        "env": {
+          "TOKEN": "proxy-token"
+        }
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "proxy-token",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "the greeting of the server",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "control:hello",
+              "connection_timeout": 0
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a frame while driving",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": 60,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 15,
+              "shift_state": "D",
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a frame while parked: an empty value is null",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,80,34,120,52.514521,13.350144,0,,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": null,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 0,
+              "shift_state": null,
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "regenerated power is negative",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,-42,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": 60,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": -42,
+              "shift_state": "D",
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a frame of another vehicle is ignored",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1001",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a text that is not JSON is ignored",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": "{"
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a frame with values in the wrong columns is dropped, and the connection replaced",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "connected": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": "blind: garbled",
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "a valid frame cancels the replacement",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": 60,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 15,
+              "shift_state": "D",
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a coordinate that does not exist is garbled",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,90.1,13.350144,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "a frame without a time",
+      "source": "garbled, like any other frame that cannot be read",
+      "pins": "#6153: a frame without a time raises",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": ",,621.4,80,34,120,52.514521,13.350144,0,,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "crash": "ArgumentError"
+      }
+    },
+    {
+      "name": "a silent connection is replaced, for longer each time",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 16
+          },
+          {
+            "close": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "the fifth silent connection in a row after a frame means that the car is inactive",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,80,34,120,52.514521,13.350144,0,,240,230,121"
+            }
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": null,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 0,
+              "shift_state": null,
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 10
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading",
+              "tag": "1000"
+            },
+            "next_action_in_s": 16
+          },
+          {
+            "close": true,
+            "deliver": "inactive"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a parked car that disconnects is subscribed to again after 15 to 30 s, and given up on after ten times",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 16
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": "too_many_disconnects"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a car that disconnects while driving is subscribed to again within seconds",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": 60,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 15,
+              "shift_state": "D",
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 1
+          },
+          {
+            "next_action_in_s": 1
+          },
+          {
+            "next_action_in_s": 2
+          },
+          {
+            "next_action_in_s": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "an offline vehicle",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_error",
+              "value": "Vehicle is offline"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": "vehicle_offline",
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "an expired token",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "client_error",
+              "value": "Can't validate token. "
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": "tokens_expired",
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "an error of the owner API closes the connection",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "client_error",
+              "value": "owner_api error: 500"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "close": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "a connection the server closes is made again after 2 s, and the vehicle does not rely on it meanwhile",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "closed"
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a connection that fails is made again after 2 s, and the vehicle does not rely on it meanwhile",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "failed"
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a connection that TeslaMate replaces is made again at once, which is no failure",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "replaced"
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a car that is no longer followed is unsubscribed",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "stop": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "send": {
+              "msg_type": "data:unsubscribe",
+              "tag": "1000"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

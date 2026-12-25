@@ -1,0 +1,99 @@
+{
+  "description": "The language a page is shown in.",
+  "cases": [
+    {
+      "name": "English is the default",
+      "given": {},
+      "expect": {
+        "result": "en"
+      }
+    },
+    {
+      "name": "the language of the browser",
+      "given": {
+        "accept_language": "de-DE,de;q=0.9,en;q=0.8"
+      },
+      "expect": {
+        "result": "de"
+      }
+    },
+    {
+      "name": "the browser's preferences count by their quality, not their order",
+      "source": "RFC 9110, section 12.5.4",
+      "given": {
+        "accept_language": "de;q=0.5,fr;q=0.9"
+      },
+      "expect": {
+        "result": "fr"
+      }
+    },
+    {
+      "name": "a language without a translation leaves it to the next preference",
+      "given": {
+        "accept_language": "ru,de;q=0.5"
+      },
+      "expect": {
+        "result": "de"
+      }
+    },
+    {
+      "name": "a close relative is better than English",
+      "given": {
+        "accept_language": "nn"
+      },
+      "expect": {
+        "result": "nb"
+      }
+    },
+    {
+      "name": "Chinese in Taiwan is written in traditional characters",
+      "source": "CLDR, likely subtags",
+      "given": {
+        "accept_language": "zh-TW"
+      },
+      "expect": {
+        "result": "zh-Hant"
+      }
+    },
+    {
+      "name": "the session comes before the browser",
+      "given": {
+        "session": "it",
+        "accept_language": "de"
+      },
+      "expect": {
+        "result": "it"
+      }
+    },
+    {
+      "name": "the URL comes before the session",
+      "given": {
+        "query": "sv",
+        "session": "it",
+        "accept_language": "de"
+      },
+      "expect": {
+        "result": "sv"
+      }
+    },
+    {
+      "name": "a URL with a language without a translation is ignored",
+      "given": {
+        "query": "ru",
+        "session": "it"
+      },
+      "expect": {
+        "result": "it"
+      }
+    },
+    {
+      "name": "a URL with nonsense is ignored",
+      "given": {
+        "query": "'; drop table"
+      },
+      "expect": {
+        "result": "en"
+      }
+    }
+  ]
+}

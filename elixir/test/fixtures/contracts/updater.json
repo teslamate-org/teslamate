@@ -1,0 +1,305 @@
+{
+  "description": "Whether a newer TeslaMate is out, from GitHub's latest release.",
+  "cases": [
+    {
+      "name": "a newer release",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.1",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "4.6.1",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the running release",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "versions are compared as numbers",
+      "given": {
+        "version": "4.9.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.10.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "4.10.0",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release is newer than its development version",
+      "source": "Semantic Versioning 2.0.0, item 11",
+      "given": {
+        "version": "4.7.0-dev",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.7.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "4.7.0",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a development version is newer than the release before it",
+      "given": {
+        "version": "4.7.0-dev",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a prerelease is no update",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v5.0.0",
+              "prerelease": true,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a draft is no update",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v5.0.0",
+              "prerelease": false,
+              "draft": true
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a tag that is no version",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "vnext",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "GitHub's rate limit",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 403,
+            "body": {
+              "message": "API rate limit exceeded"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "GitHub cannot be reached",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "error": "nxdomain"
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that is no release",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "message": "moved"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

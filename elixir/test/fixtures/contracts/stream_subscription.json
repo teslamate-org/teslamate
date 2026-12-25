@@ -1,0 +1,62 @@
+{
+  "description": "The id a car's stream is requested with.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "the vehicle id",
+      "given": {
+        "car": "cars_1"
+      },
+      "expect": {
+        "result": 2001,
+        "database": {}
+      }
+    },
+    {
+      "name": "TESLA_WSS_USE_VIN=true requests the stream by VIN",
+      "source": "website/docs/configuration/environment_variables.md, TESLA_WSS_USE_VIN: if `true`",
+      "given": {
+        "car": "cars_1",
+        "env": {
+          "TESLA_WSS_USE_VIN": "true"
+        }
+      },
+      "expect": {
+        "result": "5YJ3E1EA1KF000001",
+        "database": {}
+      }
+    },
+    {
+      "name": "TESLA_WSS_USE_VIN=false",
+      "source": "website/docs/configuration/environment_variables.md, TESLA_WSS_USE_VIN: if `true`",
+      "pins": "#6147: TESLA_WSS_USE_VIN=false requests the stream by VIN",
+      "given": {
+        "car": "cars_1",
+        "env": {
+          "TESLA_WSS_USE_VIN": "false"
+        }
+      },
+      "expect": {
+        "result": "5YJ3E1EA1KF000001",
+        "database": {}
+      }
+    }
+  ]
+}

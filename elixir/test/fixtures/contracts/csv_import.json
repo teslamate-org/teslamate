@@ -1,0 +1,1459 @@
+{
+  "description": "The course of a CSV import: starting, resuming and discarding it, and what it leaves behind when something fails.",
+  "cases": [
+    {
+      "name": "an import from start to end",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    },
+    {
+      "name": "a directory that does not exist",
+      "given": {
+        "files": null,
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "enoent",
+              "error": "not_allowed"
+            }
+          ],
+          "runs": [],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "a directory without a file to import",
+      "given": {
+        "files": {
+          "notes.txt": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "idle",
+              "error": "no_files"
+            }
+          ],
+          "runs": [],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "an import runs once",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          },
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "error": "not_allowed"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    },
+    {
+      "name": "nothing is there to discard",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": ["discard"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "idle",
+              "pending": ["012018.csv"],
+              "error": "not_allowed"
+            }
+          ],
+          "runs": [],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "nothing is there to discard after the import",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          },
+          "discard"
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "error": "not_allowed"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    },
+    {
+      "name": "TeslaMate goes down during a drive: the drive is closed at the next start",
+      "source": "website/docs/import/teslafi.md: when TeslaMate starts again after an interruption, it closes the drives and charges",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T11:04:00"
+          },
+          "start"
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            "down",
+            {
+              "state": "idle",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 6
+        }
+      }
+    },
+    {
+      "name": "an interrupted import goes on in the time zone it was started with, from the beginning of the file",
+      "source": "website/docs/import/teslafi.md: rows already stored from the file that was active may be imported again",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T11:04:00"
+          },
+          "start",
+          {
+            "run": "Europe/Berlin"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            "down",
+            {
+              "state": "idle",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            },
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 14
+        }
+      }
+    },
+    {
+      "name": "a file that was imported before the interruption is not imported again",
+      "source": "website/docs/import/teslafi.md: only files that reached a committed file boundary are skipped",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv",
+          "022018.csv": "31_drive_next_month/022018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-02-01T10:03:00"
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            "down",
+            {
+              "state": "idle",
+              "imported": ["012018.csv"],
+              "pending": ["022018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv", "022018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            },
+            {
+              "start": "2018-02-01T10:02:00",
+              "end": "2018-02-01T10:04:00",
+              "rows": 3
+            }
+          ],
+          "charging_processes": [],
+          "positions": 13
+        }
+      }
+    },
+    {
+      "name": "a discarded import keeps what it stored",
+      "source": "website/docs/import/teslafi.md",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T11:04:00"
+          },
+          "start",
+          "discard"
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            "down",
+            {
+              "state": "idle",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "idle",
+              "pending": ["012018.csv"]
+            }
+          ],
+          "runs": [
+            {
+              "status": "abandoned",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 6
+        }
+      }
+    },
+    {
+      "name": "an import after a discarded one stops before the data that is there",
+      "source": "website/docs/import/teslafi.md",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T11:04:00"
+          },
+          "start",
+          "discard",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            "down",
+            {
+              "state": "idle",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "idle",
+              "pending": ["012018.csv"]
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "stopped_at": "012018.csv:2"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 6
+        }
+      }
+    },
+    {
+      "name": "a position that cannot be stored aborts the import, the drive is closed",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "fails_at": "2018-01-01T11:04:00"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "cannot store the position",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 6
+        }
+      }
+    },
+    {
+      "name": "an aborted import goes on only after a restart",
+      "source": "website/docs/import/teslafi.md: if it stopped with an error, restart TeslaMate first",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "fails_at": "2018-01-01T11:04:00"
+          },
+          {
+            "run": "Etc/UTC"
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "cannot store the position",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "error",
+              "message": "cannot store the position",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "error": "not_allowed"
+            },
+            {
+              "state": "idle",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            },
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 14
+        }
+      }
+    },
+    {
+      "name": "an aborted import is discarded without a restart",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "fails_at": "2018-01-01T11:04:00"
+          },
+          "discard"
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "cannot store the position",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "idle",
+              "pending": ["012018.csv"]
+            }
+          ],
+          "runs": [
+            {
+              "status": "abandoned",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 6
+        }
+      }
+    },
+    {
+      "name": "a drive that cannot be closed keeps the import from completing until the next start",
+      "source": "website/docs/import/teslafi.md",
+      "given": {
+        "files": {
+          "012018.csv": "22_open_drive_at_end/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "closing_fails": true
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "sessions_left_open",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "idle",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 3
+        }
+      }
+    },
+    {
+      "name": "a drive that is open at the end is closed",
+      "given": {
+        "files": {
+          "012018.csv": "22_open_drive_at_end/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:03:00",
+              "rows": 2
+            }
+          ],
+          "charging_processes": [],
+          "positions": 3
+        }
+      }
+    },
+    {
+      "name": "a charge that is open at the end is completed",
+      "given": {
+        "files": {
+          "012018.csv": "25_open_charge_at_end/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            }
+          ],
+          "positions": 2
+        }
+      }
+    },
+    {
+      "name": "a drive too long to be stored is removed with its positions and reported",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "from": "10_unstorable_session/012018.csv",
+            "lines": 6
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "rejected_rows": 1,
+              "rejected": ["012018.csv:6 unstorable_session"]
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 1
+        }
+      }
+    },
+    {
+      "name": "a file added later is seen once the directory is read again",
+      "given": {
+        "files": {},
+        "steps": [
+          {
+            "add": {
+              "012018.csv": "30_two_drives/012018.csv"
+            }
+          },
+          "reload",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "idle"
+            },
+            {
+              "state": "idle",
+              "pending": ["012018.csv"]
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    },
+    {
+      "name": "a file that has changed since its import counts as a new one",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          },
+          {
+            "add": {
+              "012018.csv": {
+                "from": "30_two_drives/012018.csv",
+                "lines": 4
+              }
+            }
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "idle",
+              "pending": ["012018.csv"]
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "stopped_at": "012018.csv:2"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    },
+    {
+      "name": "columns are separated by commas only",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": "Date;state\n2018-01-01 10:00:00;online\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "Unsupported delimiter",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "a file with a header only",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "from": "30_two_drives/012018.csv",
+            "lines": 1
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "vehicle_data_incomplete",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "an empty file",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": ""
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "vehicle_data_incomplete",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "an empty file next to one with rows",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv",
+          "022018.csv": {
+            "text": ""
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv", "022018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    },
+    {
+      "name": "a row with too few columns and an empty line",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "from": "30_two_drives/012018.csv",
+            "lines": 6,
+            "append": "2018-01-01 10:06:00,1111111111\n\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "rejected_rows": 1,
+              "rejected": ["012018.csv:7 column_count_mismatch"]
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            }
+          ],
+          "charging_processes": [],
+          "positions": 4
+        }
+      }
+    },
+    {
+      "name": "a row with another VIN but the same vehicle id is skipped",
+      "given": {
+        "files": {
+          "012018.csv": "09_identity_conflicts/TeslaFi12018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "rejected_rows": 1,
+              "rejected": ["012018.csv:4 vehicle_conflict"]
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:00:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 4
+        }
+      }
+    },
+    {
+      "name": "a row with another VIN in a file without vehicle ids",
+      "source": "skipped like a row with another VIN but the same vehicle id: every row gets the same id then",
+      "pins": "#6158: one row with another VIN aborts the import of a file without vehicle ids",
+      "given": {
+        "files": {
+          "012018.csv": "32_without_vehicle_id/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "vehicle_changed",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "a charge that cannot be completed keeps the import from completing until the next start",
+      "source": "website/docs/import/teslafi.md",
+      "given": {
+        "files": {
+          "012018.csv": "25_open_charge_at_end/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "closing_fails": true
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "sessions_left_open",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "idle",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            }
+          ],
+          "positions": 2
+        }
+      }
+    },
+    {
+      "name": "a charge too long to be stored is removed with its data points and reported",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "from": "25_open_charge_at_end/012018.csv",
+            "lines": 6,
+            "append": "2018-01-31 10:05:00,1111111111,OpenCharge,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,62,62,206.0,201.0,204.0,8.0,20.0,Charging,1.1,11,16,230,3,model3,74D,AeroTurbine19\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "rejected_rows": 1,
+              "rejected": ["012018.csv:7 unstorable_session"]
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 1
+        }
+      }
+    },
+    {
+      "name": "a file that cannot be read",
+      "given": {
+        "files": {
+          "012018.csv": "directory"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "error",
+              "message": "eisdir",
+              "error": "not_allowed"
+            }
+          ],
+          "runs": [],
+          "drives": [],
+          "charging_processes": [],
+          "positions": 0
+        }
+      }
+    },
+    {
+      "name": "reading the directory again after the import changes nothing",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          },
+          {
+            "add": {
+              "022018.csv": "31_drive_next_month/022018.csv"
+            }
+          },
+          "reload"
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            },
+            {
+              "state": "complete",
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC"
+            }
+          ],
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "drives": [
+            {
+              "start": "2018-01-01T10:02:00",
+              "end": "2018-01-01T10:04:00",
+              "rows": 3
+            },
+            {
+              "start": "2018-01-01T11:02:00",
+              "end": "2018-01-01T11:05:00",
+              "rows": 4
+            }
+          ],
+          "charging_processes": [],
+          "positions": 8
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "description": "How far apart the requests to Nominatim are, whoever makes them.",
+  "cases": [
+    {
+      "name": "requests at once are 1.5 s apart",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_ms": [0, 0, 0]
+      },
+      "expect": {
+        "result": [0, 1500, 3000]
+      }
+    },
+    {
+      "name": "a request after a pause starts at once",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_ms": [0, 5000]
+      },
+      "expect": {
+        "result": [0, 5000]
+      }
+    },
+    {
+      "name": "a request waits only for what is left of the time",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_ms": [0, 400]
+      },
+      "expect": {
+        "result": [0, 1500]
+      }
+    }
+  ]
+}

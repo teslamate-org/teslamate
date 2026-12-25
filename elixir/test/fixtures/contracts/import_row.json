@@ -1,0 +1,520 @@
+{
+  "description": "Reading one row of a CSV import.",
+  "cases": [
+    {
+      "name": "a date is local time",
+      "given": {
+        "row": {
+          "Date": "2018-07-01 12:00:00"
+        },
+        "timezone": "Europe/Berlin"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1530439200000,
+            "state": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "a date in the American form",
+      "given": {
+        "row": {
+          "Date": "1/2/2018 3:04:05 PM"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514905445000,
+            "state": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "midnight in the American form",
+      "given": {
+        "row": {
+          "Date": "1/2/2018 12:04:05 AM"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514851445000,
+            "state": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "a date without seconds",
+      "given": {
+        "row": {
+          "Date": "1/2/2018 15:04"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514905440000,
+            "state": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "an hour that exists twice cannot be told apart",
+      "given": {
+        "row": {
+          "Date": "2018-10-28 02:30:00"
+        },
+        "timezone": "Europe/Berlin"
+      },
+      "expect": {
+        "result": {
+          "error": "ambiguous_local_time",
+          "fields": ["Date"]
+        }
+      }
+    },
+    {
+      "name": "an hour that the clock skipped",
+      "given": {
+        "row": {
+          "Date": "2018-03-25 02:30:00"
+        },
+        "timezone": "Europe/Berlin"
+      },
+      "expect": {
+        "result": {
+          "error": "nonexistent_local_time",
+          "fields": ["Date"]
+        }
+      }
+    },
+    {
+      "name": "a time zone that does not exist",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05"
+        },
+        "timezone": "Mars/Olympus"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_timezone",
+          "fields": ["Date"]
+        }
+      }
+    },
+    {
+      "name": "a date that is none",
+      "given": {
+        "row": {
+          "Date": "yesterday"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_date",
+          "fields": ["Date"]
+        }
+      }
+    },
+    {
+      "name": "a row without a date",
+      "given": {
+        "row": {},
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_date",
+          "fields": ["Date"]
+        }
+      }
+    },
+    {
+      "name": "empty cells and the word None are no value",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "battery_level": "",
+          "speed": "None",
+          "shift_state": "none"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "a car that wakes up or shuts down is online",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "state": "waking"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "online"
+          }
+        }
+      }
+    },
+    {
+      "name": "a car that shuts down is online",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "state": "shutdown"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "online"
+          }
+        }
+      }
+    },
+    {
+      "name": "a battery level with decimals is rounded",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "battery_level": "79.6",
+          "usable_battery_level": "78.0"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "charge_state": {
+              "battery_level": 80,
+              "usable_battery_level": 78
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "numbers stay whole or decimal as they are",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "odometer": "10000.5",
+          "power": "-12",
+          "latitude": "52.5",
+          "longitude": "13"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "vehicle_state": {
+              "odometer": 10000.5
+            },
+            "drive_state": {
+              "power": -12,
+              "latitude": 52.5,
+              "longitude": 13
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a truth value is a word",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "is_climate_on": "True",
+          "battery_heater": "TRUE",
+          "battery_heater_no_power": "true"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "climate_state": {
+              "is_climate_on": true,
+              "battery_heater": true,
+              "battery_heater_no_power": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a truth value is a number",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "fast_charger_present": "1",
+          "battery_heater_on": "2"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "charge_state": {
+              "fast_charger_present": true,
+              "battery_heater_on": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a text that looks like a number stays a text",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "trim_badging": "85",
+          "car_version": "2019.40"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "vehicle_config": {
+              "trim_badging": "85"
+            },
+            "vehicle_state": {
+              "car_version": "2019.40"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a value beyond its column rejects the row and is named",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "power": "32768",
+          "outside_temp": "1000",
+          "battery_level": "80"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": ["drive_state.power", "climate_state.outside_temp"]
+        }
+      }
+    },
+    {
+      "name": "a range counts in km, as it is stored",
+      "source": "6213.7 mi are 9999.98 km and 6213.8 mi are 10000.14 km; the column holds up to 9999.99",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "battery_range": "6213.7",
+          "ideal_battery_range": "6213.8"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": ["charge_state.ideal_battery_range"]
+        }
+      }
+    },
+    {
+      "name": "a text where a number belongs rejects the row",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "odometer": "abc"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": ["vehicle_state.odometer"]
+        }
+      }
+    },
+    {
+      "name": "a column the import does not know is ignored",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "favourite_colour": "red"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "name": "no truth value is a word, too",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "is_climate_on": "False",
+          "battery_heater": "FALSE",
+          "battery_heater_no_power": "false"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "climate_state": {
+              "is_climate_on": false,
+              "battery_heater": false,
+              "battery_heater_no_power": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a number followed by letters rejects the row",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "battery_level": "60 %"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": ["charge_state.battery_level"]
+        }
+      }
+    },
+    {
+      "name": "a number with two points rejects the row",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "odometer": "1.2.3"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": ["vehicle_state.odometer"]
+        }
+      }
+    },
+    {
+      "name": "a row whose vehicle id is empty gets the id 1",
+      "source": "website/docs/configuration/environment_variables.md, TESLAFI_IMPORT_VEHICLE_ID",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "vehicle_id": ""
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "vehicle_id": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "a row whose vehicle id is empty gets the one of the settings",
+      "source": "website/docs/configuration/environment_variables.md, TESLAFI_IMPORT_VEHICLE_ID",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "vehicle_id": ""
+        },
+        "timezone": "Etc/UTC",
+        "env": {
+          "TESLAFI_IMPORT_VEHICLE_ID": "1234567890"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "vehicle_id": 1234567890
+          }
+        }
+      }
+    },
+    {
+      "name": "a vehicle id in the row comes first",
+      "source": "website/docs/configuration/environment_variables.md, TESLAFI_IMPORT_VEHICLE_ID",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "vehicle_id": "42"
+        },
+        "timezone": "Etc/UTC",
+        "env": {
+          "TESLAFI_IMPORT_VEHICLE_ID": "1234567890"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "timestamp": 1514862245000,
+            "state": "unknown",
+            "vehicle_id": 42
+          }
+        }
+      }
+    }
+  ]
+}

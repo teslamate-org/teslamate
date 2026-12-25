@@ -1,0 +1,273 @@
+{
+  "description": "Deleting drives and charging processes that were never closed.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "an open drive goes with its positions",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "drives_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:02:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "before": null
+      },
+      "expect": {
+        "result": [["drives_1", 2]],
+        "database": {
+          "drives": {
+            "deleted": ["drives_1"]
+          },
+          "positions": {
+            "deleted": ["positions_1", "positions_2"]
+          }
+        }
+      }
+    },
+    {
+      "name": "an open charging process goes with its charges and its position",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:01:00",
+              "charge_energy_added": 1,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            }
+          ]
+        },
+        "car": "cars_1",
+        "before": null
+      },
+      "expect": {
+        "result": [["charging_processes_1", 2]],
+        "database": {
+          "charging_processes": {
+            "deleted": ["charging_processes_1"]
+          },
+          "charges": {
+            "deleted": ["charges_1", "charges_2"]
+          },
+          "positions": {
+            "deleted": ["positions_1"]
+          }
+        }
+      }
+    },
+    {
+      "name": "the position of a charging process stays if it belongs to a drive",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "before": null
+      },
+      "expect": {
+        "result": [["charging_processes_1", 0]],
+        "database": {
+          "charging_processes": {
+            "deleted": ["charging_processes_1"]
+          }
+        }
+      }
+    },
+    {
+      "name": "a session that reaches the date is kept",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "drives_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:09:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "before": "2024-01-01T10:10:00Z"
+      },
+      "expect": {
+        "result": [["drives_2", 2]],
+        "database": {
+          "drives": {
+            "deleted": ["drives_2"]
+          },
+          "positions": {
+            "deleted": ["positions_3", "positions_4"]
+          }
+        }
+      }
+    },
+    {
+      "name": "a session without data has no date and is kept",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "before": "2024-01-01T10:10:00Z"
+      },
+      "expect": {
+        "result": [],
+        "database": {}
+      }
+    }
+  ]
+}

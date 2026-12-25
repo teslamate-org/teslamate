@@ -1,0 +1,365 @@
+{
+  "description": "The HTTP endpoints that serve something other than a page.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "the health check",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/health_check"
+      },
+      "expect": {
+        "result": {
+          "status": 200,
+          "headers": {},
+          "body": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a drive as GPX, its positions by date",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.499999,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "elevation": 34
+            }
+          ]
+        },
+        "method": "GET",
+        "path": "/drive/drives_1/gpx"
+      },
+      "expect": {
+        "result": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8",
+            "content-disposition": "attachment; filename=\"2024-01-01 10:00:00.000000Z.gpx\""
+          },
+          "body": [
+            "<?xml version=\"1.0\"?>",
+            "<gpx xmlns=\"http://www.topografix.com/GPX/1/1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"1.1\" creator=\"TeslaMate\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\">",
+            "<trk>",
+            "<name>2024-01-01T10:00:00.000000Z</name>",
+            "<trkseg>",
+            "<trkpt lat=\"52.499999\" lon=\"13.400000\">",
+            "<ele>34</ele>",
+            "<time>2024-01-01T10:00:00.000000Z</time>",
+            "</trkpt>",
+            "<trkpt lat=\"52.500000\" lon=\"13.400000\">",
+            "<time>2024-01-01T10:01:00.000000Z</time>",
+            "</trkpt>",
+            "</trkseg>",
+            "</trk>",
+            "</gpx>"
+          ]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a drive that does not exist",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/drive/drives_9/gpx"
+      },
+      "expect": {
+        "result": {
+          "status": 404,
+          "headers": {},
+          "body": ["Drive not found"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is suspended",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": "ok"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 204,
+          "headers": {},
+          "body": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is not suspended: vehicle_not_parked",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": "vehicle_not_parked"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 412,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": "vehicle_not_parked"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is not suspended: charging_in_progress",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": "charging_in_progress"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 412,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": "charging_in_progress"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is not suspended: update_in_progress",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": "update_in_progress"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 412,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": "update_in_progress"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is not suspended: user_present",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": "user_present"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 412,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": "user_present"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is not suspended: unlocked",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": "unlocked"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 412,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": "unlocked"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "Tesla's rate limit prevents the check whether logging can be suspended",
+      "source": "412 with the reason, like every other reason not to suspend",
+      "pins": "#6148: the reason cannot be encoded as JSON, which the client gets as status 500",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend",
+        "vehicle": {
+          "car": "cars_1",
+          "suspend_logging": {
+            "too_many_request": 900
+          }
+        }
+      },
+      "expect": {
+        "crash": "Protocol.UndefinedError",
+        "database": {}
+      }
+    },
+    {
+      "name": "logging is resumed",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/resume",
+        "vehicle": {
+          "car": "cars_1",
+          "resume_logging": "ok"
+        }
+      },
+      "expect": {
+        "result": {
+          "status": 204,
+          "headers": {},
+          "body": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the start page leads to the sign-in without tokens",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/",
+        "signed_in": false
+      },
+      "expect": {
+        "result": {
+          "status": 302,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "location": "/sign_in"
+          },
+          "body": [
+            "<html><body>You are being <a href=\"/sign_in\">redirected</a>.</body></html>"
+          ]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the start page leads to the import while there are files to import",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/",
+        "signed_in": true,
+        "importing": true
+      },
+      "expect": {
+        "result": {
+          "status": 302,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "location": "/import"
+          },
+          "body": [
+            "<html><body>You are being <a href=\"/import\">redirected</a>.</body></html>"
+          ]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the import comes before the sign-in",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/",
+        "signed_in": false,
+        "importing": true
+      },
+      "expect": {
+        "result": {
+          "status": 302,
+          "headers": {
+            "content-type": "text/html; charset=utf-8",
+            "location": "/import"
+          },
+          "body": [
+            "<html><body>You are being <a href=\"/import\">redirected</a>.</body></html>"
+          ]
+        },
+        "database": {}
+      }
+    }
+  ]
+}

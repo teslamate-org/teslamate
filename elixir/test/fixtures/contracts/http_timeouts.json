@@ -1,0 +1,328 @@
+{
+  "description": "How long TeslaMate waits for a server.",
+  "cases": [
+    {
+      "name": "without HTTP_POOL_TIMEOUT a request waits up to 10 s for a connection",
+      "source": "website/docs/configuration/environment_variables.md, HTTP_POOL_TIMEOUT",
+      "pins": "#6156: the default of the HTTP client applies, 5 s",
+      "given": {
+        "for": "requests",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "response": [
+                {
+                  "id": 100021,
+                  "vehicle_id": 99999,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "blue"
+                }
+              ]
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "blue"
+              }
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "node",
+              "lat": "52.5",
+              "lon": "13.4",
+              "display_name": "Berlin",
+              "address": {
+                "city": "Berlin"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "https://auth.tesla.com": {
+            "connection_ms": null,
+            "answer_ms": 60000
+          },
+          "https://owner-api.teslamotors.com": {
+            "connection_ms": null,
+            "answer_ms": 35000
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connection_ms": null,
+            "answer_ms": 30000
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.5&lon=13.4",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a request waits for a connection as long as HTTP_POOL_TIMEOUT says",
+      "source": "website/docs/configuration/environment_variables.md, HTTP_POOL_TIMEOUT",
+      "pins": "#6156: the variable has no effect",
+      "given": {
+        "env": {
+          "HTTP_POOL_TIMEOUT": "2000"
+        },
+        "for": "requests",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "response": [
+                {
+                  "id": 100021,
+                  "vehicle_id": 99999,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "blue"
+                }
+              ]
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "blue"
+              }
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "node",
+              "lat": "52.5",
+              "lon": "13.4",
+              "display_name": "Berlin",
+              "address": {
+                "city": "Berlin"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "https://auth.tesla.com": {
+            "connection_ms": null,
+            "answer_ms": 60000
+          },
+          "https://owner-api.teslamotors.com": {
+            "connection_ms": null,
+            "answer_ms": 35000
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connection_ms": null,
+            "answer_ms": 30000
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.5&lon=13.4",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the vehicle list outlasts a slow answer of an online vehicle",
+      "pins": "#6155: the list goes down 2.5 s before the request gives up",
+      "given": {
+        "for": "vehicle_list",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "response": [
+                {
+                  "id": 100021,
+                  "vehicle_id": 99999,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "blue"
+                }
+              ]
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "list_ms": 32500,
+          "on_timeout": "exit",
+          "answer_ms": 35000
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

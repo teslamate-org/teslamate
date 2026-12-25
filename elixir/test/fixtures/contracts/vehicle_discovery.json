@@ -1,0 +1,1448 @@
+{
+  "description": "Which cars TeslaMate logs: those of the Tesla account, or the known ones if Tesla does not answer.",
+  "cases": [
+    {
+      "name": "a new car is stored with the default settings",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "eid": 1001,
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "display_priority": 1
+              }
+            ]
+          },
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "suspend_min": 21,
+                "suspend_after_idle_min": 15,
+                "req_not_unlocked": false,
+                "free_supercharging": false,
+                "use_streaming_api": true,
+                "enabled": true,
+                "lfp_battery": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new Model 3 that is online sleeps after 12 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "model3",
+                  "trim_badging": "74d"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "eid": 1001,
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "display_priority": 1
+              }
+            ]
+          },
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "suspend_min": 12,
+                "suspend_after_idle_min": 15,
+                "req_not_unlocked": false,
+                "free_supercharging": false,
+                "use_streaming_api": true,
+                "enabled": true,
+                "lfp_battery": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new Model S of 2015 keeps the 21 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "models",
+                  "trim_badging": "85d"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "eid": 1001,
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "display_priority": 1
+              }
+            ]
+          },
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "suspend_min": 21,
+                "suspend_after_idle_min": 15,
+                "req_not_unlocked": false,
+                "free_supercharging": false,
+                "use_streaming_api": true,
+                "enabled": true,
+                "lfp_battery": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a known car keeps its settings",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a known car is recognised by its VIN and gets its new ids and name",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1007,
+                  "vehicle_id": 2007,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 7"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "eid": 1007,
+                "vid": 2007,
+                "name": "car 7"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a car whose logging is switched off is not logged",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1",
+              "enabled": false
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": []
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "without tokens the known cars are logged",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": false,
+        "responses": []
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [],
+        "database": {}
+      }
+    },
+    {
+      "name": "the known cars are logged if Tesla does not answer",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "the known cars are logged if Tesla limits the requests",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 429,
+            "headers": {
+              "retry-after": "60"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "the known cars are logged if the account has none",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [],
+              "count": 0
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a car added to the account is logged after a reload",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ],
+        "reload": true
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "reload": {
+            "added": ["5YJ3E1EA1KF000002"]
+          },
+          "logged_after_reload": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "eid": 1002,
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002",
+                "name": "car 2",
+                "settings_id": "new_car_settings_1",
+                "display_priority": 1
+              }
+            ]
+          },
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "suspend_min": 21,
+                "suspend_after_idle_min": 15,
+                "req_not_unlocked": false,
+                "free_supercharging": false,
+                "use_streaming_api": true,
+                "enabled": true,
+                "lfp_battery": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a reload that fails leaves the loggers running",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 429
+          }
+        ],
+        "reload": true
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "reload": {
+            "error": "too_many_request"
+          },
+          "logged_after_reload": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a reload of an account without a vehicle",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [],
+              "count": 0
+            }
+          }
+        ],
+        "reload": true
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "reload": {
+            "error": "no_vehicles"
+          },
+          "logged_after_reload": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "the cars are shown in the order the user chose",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1",
+              "display_priority": 3
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3",
+              "display_priority": 2
+            }
+          ]
+        },
+        "signed_in": true,
+        "shown": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                },
+                {
+                  "id": 1003,
+                  "vehicle_id": 2003,
+                  "vin": "5YJ3E1EA1KF000003",
+                  "state": "asleep",
+                  "display_name": "car 3"
+                }
+              ],
+              "count": 3
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": [
+            "5YJ3E1EA1KF000001",
+            "5YJ3E1EA1KF000002",
+            "5YJ3E1EA1KF000003"
+          ],
+          "shown": [
+            "5YJ3E1EA1KF000002",
+            "5YJ3E1EA1KF000003",
+            "5YJ3E1EA1KF000001"
+          ]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "switching the logging of a car off stops its logger",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            }
+          ]
+        },
+        "signed_in": true,
+        "switch": {
+          "car": "cars_1",
+          "enabled": false
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"],
+          "logged_after_switch": ["5YJ3E1EA1KF000002"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "switching the logging of a car on starts its logger",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1",
+              "enabled": false
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "switch": {
+          "car": "cars_1",
+          "enabled": true
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": [],
+          "logged_after_switch": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a reload does not start a car whose logging is switched off",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1",
+              "enabled": false
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "reload": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": [],
+          "reload": {
+            "added": []
+          },
+          "logged_after_reload": []
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a reload during Tesla's rate limit",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "reload": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 429,
+            "headers": {
+              "retry-after": "42"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "reload": {
+            "error": "too_many_request"
+          },
+          "logged_after_reload": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a reload without tokens",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": false,
+        "reload": true,
+        "responses": []
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "reload": {
+            "error": "not_signed_in"
+          },
+          "logged_after_reload": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [],
+        "database": {}
+      }
+    },
+    {
+      "name": "a car without a name is logged",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": null
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "name": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

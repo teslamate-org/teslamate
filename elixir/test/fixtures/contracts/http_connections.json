@@ -1,0 +1,375 @@
+{
+  "description": "The HTTP connections TeslaMate keeps, by server.",
+  "cases": [
+    {
+      "name": "the defaults",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {}
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "other servers of Tesla and more connections",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "TESLA_API_HOST": "https://api.example.com",
+          "TESLA_API_POOL_SIZE": "20",
+          "TESLA_AUTH_HOST": "https://auth.example.com",
+          "HTTP_POOL_SIZE": "8"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "other": {
+            "connections": 8,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.example.com": {
+            "connections": 20,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.example.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          }
+        }
+      }
+    },
+    {
+      "name": "addresses are looked up through a proxy",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "NOMINATIM_PROXY": "http://127.0.0.1:7897"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": "http://127.0.0.1:7897",
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a proxy without a port is on port 80",
+      "source": "RFC 9110, section 4.2.1",
+      "given": {
+        "env": {
+          "NOMINATIM_PROXY": "http://proxy"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": "http://proxy:80",
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a server of one's own for the addresses, through a proxy",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "NOMINATIM_API_HOST": "http://nominatim:8080",
+          "NOMINATIM_PROXY": "http://proxy:3128"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          },
+          "http://nominatim:8080": {
+            "connections": 3,
+            "proxy": "http://proxy:3128",
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a proxy over HTTPS is not used",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "NOMINATIM_PROXY": "https://proxy:3128"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a proxy without a scheme is not used",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "NOMINATIM_PROXY": "proxy:3128"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a proxy without a host is not used",
+      "given": {
+        "env": {
+          "NOMINATIM_PROXY": "http://"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://nominatim.openstreetmap.org": {
+            "connections": 3,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a server for the addresses without a scheme stops TeslaMate",
+      "source": "website/docs/configuration/environment_variables.md, NOMINATIM_API_HOST",
+      "given": {
+        "env": {
+          "NOMINATIM_API_HOST": "nominatim:8080"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "NOMINATIM_API_HOST=\"nominatim:8080\" is not a valid URL: expected http:// or https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use https://nominatim.openstreetmap.org"
+        }
+      }
+    },
+    {
+      "name": "a server for the addresses without a host stops TeslaMate",
+      "source": "website/docs/configuration/environment_variables.md, NOMINATIM_API_HOST",
+      "given": {
+        "env": {
+          "NOMINATIM_API_HOST": "http://"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "NOMINATIM_API_HOST=\"http://\" is not a valid URL: expected http:// or https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use https://nominatim.openstreetmap.org"
+        }
+      }
+    },
+    {
+      "name": "a slash at the end of the server for the addresses is left out",
+      "given": {
+        "env": {
+          "NOMINATIM_API_HOST": "http://nominatim:8080/"
+        }
+      },
+      "expect": {
+        "result": {
+          "https://owner-api.teslamotors.com": {
+            "connections": 10,
+            "proxy": null,
+            "tls": null
+          },
+          "https://api.github.com": {
+            "connections": 1,
+            "proxy": null,
+            "tls": null
+          },
+          "https://auth.tesla.com": {
+            "connections": null,
+            "proxy": null,
+            "tls": ["tlsv1.3"]
+          },
+          "other": {
+            "connections": 5,
+            "proxy": null,
+            "tls": null
+          },
+          "http://nominatim:8080": {
+            "connections": 3,
+            "proxy": null,
+            "tls": null
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1064 @@
+{
+  "description": "Requests to Tesla's owner API and what their answers mean.",
+  "cases": [
+    {
+      "name": "a token issued by auth.tesla.com goes to the global API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token issued by auth.tesla.cn goes to the Chinese API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.vn.cloud.tesla.cn/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Chinese token whose payload is encoded with a base64url character",
+      "source": "RFC 7519, section 3: the parts of a JWT are base64url-encoded, so they can hold - and _",
+      "pins": "#6151: a Chinese token with a base64url character goes to the global API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiYT8_PyJ9.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiYT8_PyJ9.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an opaque token goes to the global API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "opaque-access-token",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer opaque-access-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token of the Chinese Fleet API goes to China",
+      "pins": "#6162: it goes to the global API unless TESLA_API_HOST is set",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "cn-opaque-token",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer cn-opaque-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TESLA_API_HOST replaces the host, whoever issued the token",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ],
+        "env": {
+          "TESLA_API_HOST": "https://api.example.com"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.example.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TOKEN authenticates to a proxy in place of the access token",
+      "source": "website/docs/configuration/environment_variables.md, TOKEN",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ],
+        "env": {
+          "TOKEN": "proxy-token"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer proxy-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TOKEN in its legacy form is the same token",
+      "source": "website/docs/configuration/environment_variables.md, TOKEN",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ],
+        "env": {
+          "TOKEN": "?token=proxy-token"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer proxy-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vehicle data is requested with every endpoint TeslaMate reads",
+      "given": {
+        "operation": "get_vehicle_data",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "blue",
+                "drive_state": {
+                  "timestamp": 1704067200000
+                },
+                "charge_state": {
+                  "timestamp": 1704067200000
+                },
+                "climate_state": {
+                  "timestamp": 1704067200000
+                },
+                "vehicle_state": {
+                  "timestamp": 1704067200000,
+                  "vehicle_name": "renamed"
+                },
+                "vehicle_config": {
+                  "timestamp": 1704067200000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "online",
+            "display_name": "renamed",
+            "states": [
+              "charge_state",
+              "climate_state",
+              "drive_state",
+              "vehicle_config",
+              "vehicle_state"
+            ]
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the list leaves out products that are not vehicles",
+      "given": {
+        "operation": "list_vehicles",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "count": 2,
+              "response": [
+                {
+                  "energy_site_id": 1,
+                  "resource_type": "battery"
+                },
+                {
+                  "id": 100021,
+                  "vehicle_id": 99999,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "blue"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": [
+            {
+              "id": 100021,
+              "vehicle_id": 99999,
+              "vin": "5YJ3E1EA1KF000001",
+              "state": "asleep",
+              "display_name": "blue",
+              "states": []
+            }
+          ]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an account without a vehicle has an empty list",
+      "given": {
+        "operation": "list_vehicles",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "count": 0,
+              "response": []
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": []
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a vehicle without a state is in the state unknown",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "unknown",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "401 is unauthorized",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 401,
+            "body": {
+              "error": "invalid bearer token"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "unauthorized"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "404 not_found is an unknown vehicle",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "vehicle_not_found"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "405 in service",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 405,
+            "body": {
+              "error": "vehicle is currently in service"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "vehicle_in_service"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "408 vehicle unavailable is an unavailable vehicle",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 408,
+            "body": {
+              "error": "vehicle unavailable: {:error=>\"vehicle unavailable:\"}"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "vehicle_unavailable"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "429 waits as long as retry-after says",
+      "source": "RFC 9110, section 10.2.3",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 429,
+            "headers": {
+              "retry-after": "42"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "too_many_request",
+          "message": 42
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "429 without retry-after waits for 300 seconds",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 429
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "too_many_request",
+          "message": 300
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "429 with retry-after as a date in the past",
+      "source": "RFC 9110, section 10.2.3: Retry-After is a number of seconds or an HTTP-date",
+      "pins": "#6152: Retry-After as a date raises",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 429,
+            "headers": {
+              "retry-after": "Wed, 21 Oct 2015 07:28:00 GMT"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "crash": "ArgumentError",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "403 for a used-up quota waits for 15 minutes",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 403,
+            "body": {
+              "error": "account disabled: EXCEEDED_LIMIT"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "too_many_request",
+          "message": 900
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "504 is a timeout",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 504,
+            "body": "<html></html>",
+            "headers": {
+              "content-type": "text/html"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "timeout"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "another server error keeps the message of the server",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 500,
+            "body": {
+              "error": "internal error"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "unknown",
+          "message": "internal error"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a request that times out",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "timeout"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a connection the server closed",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "error": "closed"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "closed"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token of the European Fleet API goes to the global API unless TESLA_API_HOST is set",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eu-opaque-token",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eu-opaque-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token of the Fleet API named qts goes to the global API unless TESLA_API_HOST is set",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "qts-opaque-token",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer qts-opaque-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token whose payload is no JSON goes to the global API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "a.bm90IGpzb24.c",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer a.bm90IGpzb24.c",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

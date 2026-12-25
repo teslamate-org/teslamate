@@ -1,0 +1,791 @@
+{
+  "description": "Exchanging the refresh token for new tokens.",
+  "cases": [
+    {
+      "name": "the refresh goes to the server that issued the access token",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Chinese token is refreshed in China",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.cn/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Chinese token whose payload is encoded with a base64url character",
+      "source": "RFC 7519, section 3: the parts of a JWT are base64url-encoded, so they can hold - and _",
+      "pins": "#6151: a Chinese token with a base64url character is refreshed at the global server",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiYT8_PyJ9.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an opaque token is refreshed at auth.tesla.com",
+      "given": {
+        "access": "opaque-access-token",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TESLA_AUTH_HOST and TESLA_AUTH_PATH replace the issuer",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ],
+        "env": {
+          "TESLA_AUTH_HOST": "https://auth.example.com",
+          "TESLA_AUTH_PATH": "/api/oauth2/v3"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.example.com/api/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TESLA_AUTH_HOST without TESLA_AUTH_PATH",
+      "source": "website/docs/configuration/environment_variables.md, TESLA_AUTH_PATH: defaults to /oauth2/v3",
+      "pins": "#6145: TESLA_AUTH_PATH defaults to nothing instead of /oauth2/v3",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ],
+        "env": {
+          "TESLA_AUTH_HOST": "https://auth.example.com"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.example.com/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TESLA_AUTH_CLIENT_ID replaces the client id",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ],
+        "env": {
+          "TESLA_AUTH_CLIENT_ID": "my-client"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "my-client",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TOKEN authenticates to a proxy",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ],
+        "env": {
+          "TOKEN": "proxy-token",
+          "TESLA_AUTH_HOST": "https://api.example.com",
+          "TESLA_AUTH_PATH": "/api/oauth2/v3"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://api.example.com/api/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version",
+              "authorization": "Bearer proxy-token"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "without a new refresh token the current one stays valid",
+      "source": "RFC 6749, section 6",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "expires_in": 28800
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-1",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "login_required means that the tokens are invalid",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 401,
+            "body": {
+              "error": "login_required",
+              "error_description": "The refresh_token is invalid."
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_tokens",
+          "message": "login_required: The refresh_token is invalid."
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid_grant means that the tokens are invalid",
+      "source": "RFC 6749, section 5.2",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 400,
+            "body": {
+              "error": "invalid_grant"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_tokens",
+          "message": "invalid_grant"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "another OAuth error says nothing about the tokens",
+      "source": "RFC 6749, section 5.2",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 401,
+            "body": {
+              "error": "invalid_client",
+              "error_description": "Unknown client."
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "invalid_client: Unknown client."
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a redirect is not followed and named without its query, which can carry credentials",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 302,
+            "headers": {
+              "location": "https://example.com/login?token=secret"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "redirected to https://example.com/login"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a server error",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 503,
+            "headers": {
+              "content-type": "text/html"
+            },
+            "body": "<html></html>"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "HTTP 503"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer without the lifetime of the token is no token response",
+      "source": "RFC 6749, section 5.1",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "invalid token response"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that is not JSON is no token response",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": "<html>"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "invalid token response"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a refresh that times out",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "timeout"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token of the Chinese Fleet API is refreshed in China",
+      "pins": "#6162: it is refreshed at auth.tesla.com",
+      "given": {
+        "access": "cn-opaque-token",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "access": "access-2",
+            "refresh": "refresh-2",
+            "expires_in": 28800
+          }
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

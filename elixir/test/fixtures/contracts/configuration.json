@@ -1,0 +1,962 @@
+{
+  "description": "The settings TeslaMate reads from the environment when it starts.",
+  "cases": [
+    {
+      "name": "the database, with the defaults",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": "db",
+          "socket_directory": null,
+          "port": 5432,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": null
+        }
+      }
+    },
+    {
+      "name": "the database, every setting",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_PORT": "5433",
+          "DATABASE_POOL_SIZE": "20",
+          "DATABASE_TIMEOUT": "90000",
+          "DATABASE_IPV6": "true"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": "db",
+          "socket_directory": null,
+          "port": 5433,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 20,
+          "timeout_ms": 90000,
+          "ipv6": true,
+          "tls": null
+        }
+      }
+    },
+    {
+      "name": "the database over TLS, the certificate is verified",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SSL": "true",
+          "DATABASE_SSL_CA_CERT_FILE": "/certs/ca.pem"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": "db",
+          "socket_directory": null,
+          "port": 5432,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": {
+            "verify": true,
+            "ca_file": "/certs/ca.pem",
+            "server_name": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the database over TLS needs the certificate of the CA",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SSL": "true"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "error": "DATABASE_SSL_CA_CERT_FILE must be set"
+        }
+      }
+    },
+    {
+      "name": "the database over TLS without verification",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SSL": "noverify"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": "db",
+          "socket_directory": null,
+          "port": 5432,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": {
+            "verify": false,
+            "ca_file": null,
+            "server_name": "db"
+          }
+        }
+      }
+    },
+    {
+      "name": "the database over TLS under another server name",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SSL": "noverify",
+          "DATABASE_SSL_SNI": "db.example.com"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": "db",
+          "socket_directory": null,
+          "port": 5432,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": {
+            "verify": false,
+            "ca_file": null,
+            "server_name": "db.example.com"
+          }
+        }
+      }
+    },
+    {
+      "name": "DATABASE_SSL=false",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SSL": "false"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": "db",
+          "socket_directory": null,
+          "port": 5432,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": null
+        }
+      }
+    },
+    {
+      "name": "the database over a UNIX socket, which needs neither user nor password",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SOCKET_DIR": "/run/postgresql"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": null,
+          "socket_directory": "/run/postgresql",
+          "port": 5432,
+          "user": null,
+          "password": null,
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": null
+        }
+      }
+    },
+    {
+      "name": "the database over a UNIX socket with a password",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SOCKET_DIR": "/run/postgresql"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "host": null,
+          "socket_directory": "/run/postgresql",
+          "port": 5432,
+          "user": "teslamate",
+          "password": "secret",
+          "name": "teslamate",
+          "connections": 10,
+          "timeout_ms": 60000,
+          "ipv6": false,
+          "tls": null
+        }
+      }
+    },
+    {
+      "name": "an empty DATABASE_SOCKET_DIR",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DATABASE_SOCKET_DIR": ""
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "error": "DATABASE_SOCKET_DIR must not be empty: set it to the directory of the PostgreSQL socket, or unset it to connect to DATABASE_HOST"
+        }
+      }
+    },
+    {
+      "name": "without DATABASE_USER",
+      "given": {
+        "env": {
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "missing": "DATABASE_USER"
+          }
+        }
+      }
+    },
+    {
+      "name": "without DATABASE_PASS",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "missing": "DATABASE_PASS"
+          }
+        }
+      }
+    },
+    {
+      "name": "without DATABASE_HOST",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "missing": "DATABASE_HOST"
+          }
+        }
+      }
+    },
+    {
+      "name": "without DATABASE_NAME",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "MQTT_HOST": "broker"
+        },
+        "read": "database"
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "missing": "DATABASE_NAME"
+          }
+        }
+      }
+    },
+    {
+      "name": "the web interface, with the defaults",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "every address, IPv4 and IPv6",
+          "port": 4000,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": false,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "the web interface behind a reverse proxy",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "PORT": "8080",
+          "VIRTUAL_HOST": "tm.example.com",
+          "URL_PATH": "/teslamate",
+          "CHECK_ORIGIN": "true"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "every address, IPv4 and IPv6",
+          "port": 8080,
+          "url_host": "tm.example.com",
+          "url_path": "/teslamate",
+          "check_origin": true,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "the origins that are allowed",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "CHECK_ORIGIN": "https://example.com,//another.com:8080"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "every address, IPv4 and IPv6",
+          "port": 4000,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": ["https://example.com", "//another.com:8080"],
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "the web interface on one IPv4 address",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "HTTP_BINDING_ADDRESS": "127.0.0.1"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "127.0.0.1",
+          "port": 4000,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": false,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "the web interface on one IPv6 address",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "HTTP_BINDING_ADDRESS": "::1"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "::1",
+          "port": 4000,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": false,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "an empty HTTP_BINDING_ADDRESS",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "HTTP_BINDING_ADDRESS": ""
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "every address, IPv4 and IPv6",
+          "port": 4000,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": false,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "the web interface on a UNIX socket",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "HTTP_BINDING_ADDRESS": "/run/teslamate/http.sock"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": {
+            "socket": "/run/teslamate/http.sock"
+          },
+          "port": 0,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": false,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "an HTTP_BINDING_ADDRESS that is no address",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "HTTP_BINDING_ADDRESS": "localhost"
+        },
+        "read": "http"
+      },
+      "expect": {
+        "result": {
+          "listen": "every address, IPv4 and IPv6",
+          "port": 4000,
+          "url_host": "localhost",
+          "url_path": "/",
+          "check_origin": false,
+          "longest_header_bytes": 16384
+        }
+      }
+    },
+    {
+      "name": "MQTT, with the defaults",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "host": "broker",
+          "port": null,
+          "username": null,
+          "password": null,
+          "tls": false,
+          "accept_invalid_certs": false,
+          "namespace": null,
+          "ipv6": false,
+          "discovery": false,
+          "discovery_base_url": null,
+          "discovery_prefix": null
+        }
+      }
+    },
+    {
+      "name": "MQTT, every setting",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_PORT": "8884",
+          "MQTT_USERNAME": "user",
+          "MQTT_PASSWORD": "pass",
+          "MQTT_TLS": "true",
+          "MQTT_TLS_ACCEPT_INVALID_CERTS": "true",
+          "MQTT_IPV6": "true",
+          "MQTT_NAMESPACE": "account_0",
+          "MQTT_HOME_ASSISTANT_DISCOVERY": "true",
+          "MQTT_HOME_ASSISTANT_DISCOVERY_URL": "https://tm.example.com/",
+          "MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX": "ha/discovery"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "host": "broker",
+          "port": 8884,
+          "username": "user",
+          "password": "pass",
+          "tls": true,
+          "accept_invalid_certs": true,
+          "namespace": "account_0",
+          "ipv6": true,
+          "discovery": true,
+          "discovery_base_url": "https://tm.example.com/",
+          "discovery_prefix": "ha/discovery"
+        }
+      }
+    },
+    {
+      "name": "switches that are not true are off",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_TLS": "1",
+          "MQTT_TLS_ACCEPT_INVALID_CERTS": "yes",
+          "MQTT_IPV6": "TRUE",
+          "MQTT_HOME_ASSISTANT_DISCOVERY": "on"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "host": "broker",
+          "port": null,
+          "username": null,
+          "password": null,
+          "tls": false,
+          "accept_invalid_certs": false,
+          "namespace": null,
+          "ipv6": false,
+          "discovery": false,
+          "discovery_base_url": null,
+          "discovery_prefix": null
+        }
+      }
+    },
+    {
+      "name": "DISABLE_MQTT=true needs no broker",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "DISABLE_MQTT": "true"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "DISABLE_MQTT=false",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DISABLE_MQTT": "false"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "host": "broker",
+          "port": null,
+          "username": null,
+          "password": null,
+          "tls": false,
+          "accept_invalid_certs": false,
+          "namespace": null,
+          "ipv6": false,
+          "discovery": false,
+          "discovery_base_url": null,
+          "discovery_prefix": null
+        }
+      }
+    },
+    {
+      "name": "without MQTT_HOST",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "missing": "MQTT_HOST"
+          }
+        }
+      }
+    },
+    {
+      "name": "an empty namespace and an empty discovery prefix are none",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_NAMESPACE": "",
+          "MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX": ""
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "host": "broker",
+          "port": null,
+          "username": null,
+          "password": null,
+          "tls": false,
+          "accept_invalid_certs": false,
+          "namespace": null,
+          "ipv6": false,
+          "discovery": false,
+          "discovery_base_url": null,
+          "discovery_prefix": null
+        }
+      }
+    },
+    {
+      "name": "a namespace with a slash",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_NAMESPACE": "a/b"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "error": "MQTT_NAMESPACE must not contain '/'"
+        }
+      }
+    },
+    {
+      "name": "a namespace with the wildcard +",
+      "source": "MQTT 3.1.1, section 4.7.1: wildcards must not be used in the topic of a message",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_NAMESPACE": "a+"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "error": "MQTT_NAMESPACE must not contain MQTT wildcards"
+        }
+      }
+    },
+    {
+      "name": "a namespace with the wildcard #",
+      "source": "MQTT 3.1.1, section 4.7.1: wildcards must not be used in the topic of a message",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_NAMESPACE": "a#"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "error": "MQTT_NAMESPACE must not contain MQTT wildcards"
+        }
+      }
+    },
+    {
+      "name": "a discovery prefix with a wildcard",
+      "source": "MQTT 3.1.1, section 4.7.1: wildcards must not be used in the topic of a message",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX": "ha/#"
+        },
+        "read": "mqtt"
+      },
+      "expect": {
+        "result": {
+          "error": "MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX must not contain MQTT wildcards"
+        }
+      }
+    },
+    {
+      "name": "the other settings, with the defaults",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "IMPORT_DIR": "/does/not/exist"
+        },
+        "read": "other"
+      },
+      "expect": {
+        "result": {
+          "default_geofence": null,
+          "import_directory": null,
+          "terrain_cache": ".srtm_cache",
+          "encryption_key": null,
+          "time_zone_data": "/tmp"
+        }
+      }
+    },
+    {
+      "name": "the other settings",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker",
+          "DEFAULT_GEOFENCE": "On the road",
+          "IMPORT_DIR": "/does/not/exist",
+          "SRTM_CACHE": "/data/srtm",
+          "ENCRYPTION_KEY": "key",
+          "TZDATA_DIR": "/data/tz"
+        },
+        "read": "other"
+      },
+      "expect": {
+        "result": {
+          "default_geofence": "On the road",
+          "import_directory": null,
+          "terrain_cache": "/data/srtm",
+          "encryption_key": "key",
+          "time_zone_data": "/data/tz"
+        }
+      }
+    },
+    {
+      "name": "a directory with a file to import starts the import mode",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "other",
+        "import_files": ["notes.txt", "TeslaFi82019.csv"]
+      },
+      "expect": {
+        "result": {
+          "default_geofence": null,
+          "import_directory": "$import_dir",
+          "terrain_cache": ".srtm_cache",
+          "encryption_key": null,
+          "time_zone_data": "/tmp"
+        }
+      }
+    },
+    {
+      "name": "a directory without a file to import does not",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "other",
+        "import_files": ["notes.txt", "tm_encryption.key"]
+      },
+      "expect": {
+        "result": {
+          "default_geofence": null,
+          "import_directory": null,
+          "terrain_cache": ".srtm_cache",
+          "encryption_key": null,
+          "time_zone_data": "/tmp"
+        }
+      }
+    },
+    {
+      "name": "an empty directory does not start the import mode",
+      "given": {
+        "env": {
+          "DATABASE_USER": "teslamate",
+          "DATABASE_PASS": "secret",
+          "DATABASE_HOST": "db",
+          "DATABASE_NAME": "teslamate",
+          "MQTT_HOST": "broker"
+        },
+        "read": "other",
+        "import_files": []
+      },
+      "expect": {
+        "result": {
+          "default_geofence": null,
+          "import_directory": null,
+          "terrain_cache": ".srtm_cache",
+          "encryption_key": null,
+          "time_zone_data": "/tmp"
+        }
+      }
+    }
+  ]
+}

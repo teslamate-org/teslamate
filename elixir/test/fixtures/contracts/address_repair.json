@@ -1,0 +1,567 @@
+{
+  "description": "Looking up the addresses that drives and charging processes lack.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ],
+      "positions": [
+        {
+          "id": "positions_1",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.5,
+          "longitude": 13.4
+        },
+        {
+          "id": "positions_2",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.6,
+          "longitude": 13.4
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "a drive without addresses",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "osm_id": 11,
+            "osm_type": "way",
+            "display_name": "A11",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          },
+          "52.6,13.4": {
+            "osm_id": 12,
+            "osm_type": "way",
+            "display_name": "A12",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "addresses": {
+            "inserted": [
+              {
+                "id": "new_addresses_1",
+                "osm_id": 11,
+                "osm_type": "way",
+                "display_name": "A11",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "raw": {}
+              },
+              {
+                "id": "new_addresses_2",
+                "osm_id": 12,
+                "osm_type": "way",
+                "display_name": "A12",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "raw": {}
+              }
+            ]
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "start_address_id": "new_addresses_1",
+                "end_address_id": "new_addresses_2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an address that is known already is used, not stored again",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "A1",
+              "latitude": 1,
+              "longitude": 1,
+              "raw": {}
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "A1",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "address_id": "addresses_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a lookup that fails leaves the address missing",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "error": "timeout"
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "a lookup that fails does not remove the other address of the drive",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "A1",
+              "latitude": 1,
+              "longitude": 1,
+              "raw": {}
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_address_id": "addresses_1"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "error": "timeout"
+          },
+          "52.6,13.4": {
+            "osm_id": 12,
+            "osm_type": "way",
+            "display_name": "A12",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "addresses": {
+            "inserted": [
+              {
+                "id": "new_addresses_1",
+                "osm_id": 12,
+                "osm_type": "way",
+                "display_name": "A12",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "raw": {}
+              }
+            ]
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_address_id": "new_addresses_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive that is still open is left alone",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1"
+            }
+          ]
+        },
+        "lookups": {}
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "after six failed requests within three minutes the server is left alone",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_11",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 61,
+              "longitude": 13
+            },
+            {
+              "id": "positions_12",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 62,
+              "longitude": 13
+            },
+            {
+              "id": "positions_13",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 63,
+              "longitude": 13
+            },
+            {
+              "id": "positions_14",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 64,
+              "longitude": 13
+            },
+            {
+              "id": "positions_15",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 65,
+              "longitude": 13
+            },
+            {
+              "id": "positions_16",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 66,
+              "longitude": 13
+            },
+            {
+              "id": "positions_17",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 67,
+              "longitude": 13
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_11",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "position_id": "positions_12",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_3",
+              "car_id": "cars_1",
+              "position_id": "positions_13",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_4",
+              "car_id": "cars_1",
+              "position_id": "positions_14",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_5",
+              "car_id": "cars_1",
+              "position_id": "positions_15",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_6",
+              "car_id": "cars_1",
+              "position_id": "positions_16",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_7",
+              "car_id": "cars_1",
+              "position_id": "positions_17",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "lookups": {
+          "62,13": {
+            "error": "timeout"
+          },
+          "63,13": {
+            "error": "timeout"
+          },
+          "64,13": {
+            "error": "timeout"
+          },
+          "65,13": {
+            "error": "timeout"
+          },
+          "66,13": {
+            "error": "timeout"
+          },
+          "67,13": {
+            "error": "timeout"
+          },
+          "61,13": {
+            "osm_id": 12,
+            "osm_type": "way",
+            "display_name": "A12",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "places the server has no address for do not count as failed requests",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_11",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 61,
+              "longitude": 13
+            },
+            {
+              "id": "positions_12",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 62,
+              "longitude": 13
+            },
+            {
+              "id": "positions_13",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 63,
+              "longitude": 13
+            },
+            {
+              "id": "positions_14",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 64,
+              "longitude": 13
+            },
+            {
+              "id": "positions_15",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 65,
+              "longitude": 13
+            },
+            {
+              "id": "positions_16",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 66,
+              "longitude": 13
+            },
+            {
+              "id": "positions_17",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 67,
+              "longitude": 13
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_11",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "position_id": "positions_12",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_3",
+              "car_id": "cars_1",
+              "position_id": "positions_13",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_4",
+              "car_id": "cars_1",
+              "position_id": "positions_14",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_5",
+              "car_id": "cars_1",
+              "position_id": "positions_15",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_6",
+              "car_id": "cars_1",
+              "position_id": "positions_16",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_7",
+              "car_id": "cars_1",
+              "position_id": "positions_17",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "lookups": {
+          "62,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "63,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "64,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "65,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "66,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "67,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "61,13": {
+            "osm_id": 12,
+            "osm_type": "way",
+            "display_name": "A12",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "addresses": {
+            "inserted": [
+              {
+                "id": "new_addresses_1",
+                "osm_id": 12,
+                "osm_type": "way",
+                "display_name": "A12",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "raw": {}
+              }
+            ]
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "address_id": "new_addresses_1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

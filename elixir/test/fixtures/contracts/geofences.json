@@ -1,0 +1,661 @@
+{
+  "description": "Geofences and the drives and charging processes assigned to them.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ],
+      "positions": [
+        {
+          "id": "positions_1",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.5,
+          "longitude": 13.4
+        },
+        {
+          "id": "positions_2",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.6,
+          "longitude": 13.4
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "a new geofence takes the drives and charging processes within its radius",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "create": {
+          "name": " Home ",
+          "latitude": 52.5002,
+          "longitude": 13.4,
+          "radius": 30
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Home",
+                "latitude": 52.5002,
+                "longitude": 13.4,
+                "radius": 30,
+                "billing_type": "per_kwh"
+              }
+            ]
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "start_geofence_id": "new_geofences_1"
+              }
+            }
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": "new_geofences_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the nearest geofence wins",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_geofence_id": "geofences_1"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "geofence_id": "geofences_1"
+            }
+          ]
+        },
+        "create": {
+          "name": "Next door",
+          "latitude": 52.5001,
+          "longitude": 13.4,
+          "radius": 50
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Next door",
+                "latitude": 52.5001,
+                "longitude": 13.4,
+                "radius": 50,
+                "billing_type": "per_kwh"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a tariff is stored to four places, a fee to two",
+      "given": {
+        "database": {},
+        "create": {
+          "name": "Work",
+          "latitude": 0,
+          "longitude": 0,
+          "radius": 20,
+          "billing_type": "per_minute",
+          "cost_per_unit": 0.12345,
+          "session_fee": 1.005
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Work",
+                "latitude": 0,
+                "longitude": 0,
+                "radius": 20,
+                "billing_type": "per_minute",
+                "cost_per_unit": 0.1235,
+                "session_fee": 1.01
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "what a geofence needs",
+      "given": {
+        "database": {},
+        "create": {
+          "name": "  ",
+          "radius": null
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "name": ["can't be blank"],
+            "latitude": ["can't be blank"],
+            "longitude": ["can't be blank"],
+            "radius": ["can't be blank"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a radius is above 0 m",
+      "given": {
+        "database": {},
+        "create": {
+          "name": "A",
+          "latitude": 0,
+          "longitude": 0,
+          "radius": 0
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "radius": ["must be greater than 0"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a radius is below 5000 m",
+      "given": {
+        "database": {},
+        "create": {
+          "name": "A",
+          "latitude": 0,
+          "longitude": 0,
+          "radius": 5000
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "radius": ["must be less than 5000"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a fee is not negative",
+      "given": {
+        "database": {},
+        "create": {
+          "name": "A",
+          "latitude": 0,
+          "longitude": 0,
+          "radius": 1,
+          "session_fee": -1
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "session_fee": ["must be greater than or equal to 0"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a geofence that moves away leaves its drives and charging processes to the next one",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50
+            },
+            {
+              "id": "geofences_2",
+              "name": "Street",
+              "latitude": 52.5003,
+              "longitude": 13.4,
+              "radius": 50
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_geofence_id": "geofences_1"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "geofence_id": "geofences_1"
+            }
+          ]
+        },
+        "update": {
+          "id": "geofences_1",
+          "latitude": 10
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "geofences": {
+            "updated": {
+              "geofences_1": {
+                "latitude": 10
+              }
+            }
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "start_geofence_id": "geofences_2"
+              }
+            }
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": "geofences_2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a new name leaves the assignments alone",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2"
+            }
+          ]
+        },
+        "update": {
+          "id": "geofences_1",
+          "name": "House"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "geofences": {
+            "updated": {
+              "geofences_1": {
+                "name": "House"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deleting a geofence",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_geofence_id": "geofences_1"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "geofence_id": "geofences_1"
+            }
+          ]
+        },
+        "delete": "geofences_1"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "geofences": {
+            "deleted": ["geofences_1"]
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "start_geofence_id": null
+              }
+            }
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a position 111.3 m away is within 112 m",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 112
+            }
+          ]
+        },
+        "find": {
+          "latitude": 52.501,
+          "longitude": 13.4
+        }
+      },
+      "expect": {
+        "result": "Home",
+        "database": {}
+      }
+    },
+    {
+      "name": "a position 111.3 m away is not within 111 m",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 111
+            }
+          ]
+        },
+        "find": {
+          "latitude": 52.501,
+          "longitude": 13.4
+        }
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "a geofence across the 180th meridian",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Taveuni",
+              "latitude": -16.8,
+              "longitude": 179.9999,
+              "radius": 50
+            }
+          ]
+        },
+        "find": {
+          "latitude": -16.8,
+          "longitude": -179.9999
+        }
+      },
+      "expect": {
+        "result": "Taveuni",
+        "database": {}
+      }
+    },
+    {
+      "name": "of two geofences the nearer one, not the larger one",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "City",
+              "latitude": 52.51,
+              "longitude": 13.4,
+              "radius": 4000
+            },
+            {
+              "id": "geofences_2",
+              "name": "Home",
+              "latitude": 52.5001,
+              "longitude": 13.4,
+              "radius": 20
+            }
+          ]
+        },
+        "find": {
+          "latitude": 52.5,
+          "longitude": 13.4
+        }
+      },
+      "expect": {
+        "result": "Home",
+        "database": {}
+      }
+    },
+    {
+      "name": "geofences are listed by the code points of their names",
+      "source": "the order of COLLATE \"C\" in PostgreSQL",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "home",
+              "latitude": 1,
+              "longitude": 2
+            },
+            {
+              "id": "geofences_2",
+              "name": "Work",
+              "latitude": 1,
+              "longitude": 2
+            },
+            {
+              "id": "geofences_3",
+              "name": "Ärzte",
+              "latitude": 1,
+              "longitude": 2
+            },
+            {
+              "id": "geofences_4",
+              "name": "Home",
+              "latitude": 1,
+              "longitude": 2
+            },
+            {
+              "id": "geofences_5",
+              "name": "9th",
+              "latitude": 1,
+              "longitude": 2
+            }
+          ]
+        },
+        "list": true
+      },
+      "expect": {
+        "result": ["9th", "Home", "Work", "home", "Ärzte"],
+        "database": {}
+      }
+    },
+    {
+      "name": "the charges within an area that have no cost yet",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1",
+              "cost": 3
+            },
+            {
+              "id": "charging_processes_3",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1",
+              "cost": 0
+            },
+            {
+              "id": "charging_processes_4",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1"
+            }
+          ]
+        },
+        "count_charges_without_costs": {
+          "latitude": 52.5,
+          "longitude": 13.4,
+          "radius": 20
+        }
+      },
+      "expect": {
+        "result": 2,
+        "database": {}
+      }
+    },
+    {
+      "name": "charges outside the area do not count",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1"
+            }
+          ]
+        },
+        "count_charges_without_costs": {
+          "latitude": 52.6,
+          "longitude": 13.4,
+          "radius": 20
+        }
+      },
+      "expect": {
+        "result": 0,
+        "database": {}
+      }
+    }
+  ]
+}

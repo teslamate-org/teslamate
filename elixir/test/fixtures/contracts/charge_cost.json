@@ -1,0 +1,382 @@
+{
+  "description": "The page on which the user enters what a charge has cost: 60 minutes, 10.5 kWh added, 11 kWh used.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ],
+      "positions": [
+        {
+          "id": "positions_1",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.5,
+          "longitude": 13.4
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "the total is stored as it is",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "12.34",
+        "mode": "total"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": 12.34
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a price per kWh applies to the energy used, if it is more than the energy added",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "0.30",
+        "mode": "per_kwh"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": 3.3
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a price per kWh applies to the energy added, if it is all there is",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": null
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "0.30",
+        "mode": "per_kwh"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": 3.15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a price per minute",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "0.05",
+        "mode": "per_minute"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": 3.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a total can be negative",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "-1.5",
+        "mode": "total"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": -1.5
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an empty field removes the cost",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11,
+              "cost": 5
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "",
+        "mode": "total"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a text is refused",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "abc",
+        "mode": "per_kwh"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "a price per kWh without a known energy is refused",
+      "pins": "#6164: the price is stored as the total cost",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "0.30",
+        "mode": "per_kwh"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": 0.3
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a text per minute is refused",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "abc",
+        "mode": "per_minute"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "a price with a comma is refused",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "0,05",
+        "mode": "per_minute"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "a price per minute without a known duration is refused",
+      "pins": "#6164: the price is stored as the total cost",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10.5,
+              "charge_energy_used": 11
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "cost": "0.05",
+        "mode": "per_minute"
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "cost": 0.05
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

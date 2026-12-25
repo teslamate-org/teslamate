@@ -1,3 +1,7 @@
+[default]
+# A JSON Web Token is Base64, not prose
+extend-ignore-re = ["eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"]
+
 [default.extend-words]
 mosquitto = "mosquitto"
 HASS = "HASS"

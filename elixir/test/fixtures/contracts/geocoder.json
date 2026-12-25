@@ -1,0 +1,729 @@
+{
+  "description": "Nominatim: the requests for addresses and the address read from an answer.",
+  "cases": [
+    {
+      "name": "an address with a house number, in the language of the settings",
+      "given": {
+        "language": "de",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+              "address": {
+                "house_number": "1",
+                "road": "Großer Stern",
+                "suburb": "Tiergarten",
+                "borough": "Mitte",
+                "city": "Berlin",
+                "state": "Berlin",
+                "postcode": "10787",
+                "country": "Deutschland",
+                "country_code": "de"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "house_number": "1",
+            "road": "Großer Stern",
+            "neighbourhood": "Tiergarten",
+            "city": "Berlin",
+            "state": "Berlin",
+            "postcode": "10787",
+            "country": "Deutschland"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a place with a name",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 240109189,
+              "osm_type": "node",
+              "lat": "52.5170365",
+              "lon": "13.3888599",
+              "display_name": "Berlin, 10117, Germany",
+              "name": "Berlin",
+              "address": {
+                "city": "Berlin",
+                "postcode": "10117",
+                "country": "Germany",
+                "country_code": "de"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 240109189,
+            "osm_type": "node",
+            "display_name": "Berlin, 10117, Germany",
+            "latitude": "52.5170365",
+            "longitude": "13.3888599",
+            "name": "Berlin",
+            "city": "Berlin",
+            "postcode": "10117",
+            "country": "Germany"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "NOMINATIM_API_HOST replaces the server",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 240109189,
+              "osm_type": "node",
+              "lat": "52.5170365",
+              "lon": "13.3888599",
+              "display_name": "Berlin, 10117, Germany",
+              "name": "Berlin",
+              "address": {
+                "city": "Berlin",
+                "postcode": "10117",
+                "country": "Germany",
+                "country_code": "de"
+              }
+            }
+          }
+        ],
+        "env": {
+          "NOMINATIM_API_HOST": "http://nominatim:8080/"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 240109189,
+            "osm_type": "node",
+            "display_name": "Berlin, 10117, Germany",
+            "latitude": "52.5170365",
+            "longitude": "13.3888599",
+            "name": "Berlin",
+            "city": "Berlin",
+            "postcode": "10117",
+            "country": "Germany"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://nominatim:8080/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the more specific label comes first, a land use last",
+      "source": "https://nominatim.org/release-docs/latest/customize/Ranking/ and settings/address-levels.json of Nominatim",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "x",
+              "address": {
+                "pedestrian": "Alexanderplatz",
+                "quarter": "Q",
+                "suburb": "S",
+                "retail": "R",
+                "town": "T",
+                "municipality": "M",
+                "county": "C",
+                "state_district": "SD",
+                "province": "P"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "x",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "road": "Alexanderplatz",
+            "neighbourhood": "Q",
+            "city": "T",
+            "county": "C",
+            "state_district": "SD",
+            "state": "P"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the name of a place without a name is taken from its details",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "x",
+              "address": {},
+              "namedetails": {
+                "alt_name": "Alt"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "x",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "name": "Alt"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a point without an address",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "error": "Unable to geocode"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "osm_id": 0,
+            "osm_type": "unknown",
+            "latitude": 0.0,
+            "longitude": 0.0
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a server that knows only the country",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "display_name": "Germany",
+              "address": {
+                "country": "Germany"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "osm_id": 0,
+            "osm_type": "unknown",
+            "latitude": 0.0,
+            "longitude": 0.0
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an error of the server's request limit",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 429,
+            "body": {
+              "error": "Bandwidth limit exceeded"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "Bandwidth limit exceeded"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "another error in a successful answer",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "error": "Internal"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "geocoding_failed": "Internal"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that is no JSON",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 502,
+            "body": "<html></html>",
+            "headers": {
+              "content-type": "text/html"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "Unexpected response",
+          "status": 502
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a server that cannot be reached",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "timeout"
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "addresses are fetched again by type and id, except the unknown one",
+      "given": {
+        "language": "de",
+        "details": [
+          {
+            "osm_id": 240109189,
+            "osm_type": "node"
+          },
+          {
+            "osm_id": 0,
+            "osm_type": "unknown"
+          },
+          {
+            "osm_id": 1,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 7,
+            "osm_type": "relation"
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 240109189,
+                "osm_type": "node",
+                "lat": "52.5170365",
+                "lon": "13.3888599",
+                "display_name": "Berlin, 10117, Germany",
+                "name": "Berlin",
+                "address": {
+                  "city": "Berlin",
+                  "postcode": "10117",
+                  "country": "Germany",
+                  "country_code": "de"
+                }
+              },
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "52.51",
+                "lon": "13.38",
+                "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+                "address": {
+                  "house_number": "1",
+                  "road": "Großer Stern",
+                  "suburb": "Tiergarten",
+                  "borough": "Mitte",
+                  "city": "Berlin",
+                  "state": "Berlin",
+                  "postcode": "10787",
+                  "country": "Deutschland",
+                  "country_code": "de"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": [
+            {
+              "osm_id": 240109189,
+              "osm_type": "node",
+              "display_name": "Berlin, 10117, Germany",
+              "latitude": "52.5170365",
+              "longitude": "13.3888599",
+              "name": "Berlin",
+              "city": "Berlin",
+              "postcode": "10117",
+              "country": "Germany"
+            },
+            {
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+              "latitude": "52.51",
+              "longitude": "13.38",
+              "house_number": "1",
+              "road": "Großer Stern",
+              "neighbourhood": "Tiergarten",
+              "city": "Berlin",
+              "state": "Berlin",
+              "postcode": "10787",
+              "country": "Deutschland"
+            }
+          ]
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=N240109189%2CW1%2CR7&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result without an address keeps its name and place",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "Somewhere",
+              "name": "Somewhere"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "display_name": "Somewhere",
+            "name": "Somewhere"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result whose type and id are null is unknown",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": null,
+              "osm_type": null,
+              "display_name": "Germany"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "osm_id": 0,
+            "osm_type": "unknown",
+            "latitude": 0.0,
+            "longitude": 0.0
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "one address with an error fails the whole request for details",
+      "given": {
+        "language": "en",
+        "details": [
+          {
+            "osm_id": 1,
+            "osm_type": "way"
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "error": "Internal error"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "geocoding_failed": "Internal error"
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "description": "The position TeslaMate stores of a parked car every few minutes.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "online: stored, the next one follows after 5 minutes",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "state": "online",
+        "poll": {
+          "id": 1001,
+          "vehicle_id": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "state": "online",
+          "display_name": "blue",
+          "drive_state": {
+            "timestamp": 1704067200000,
+            "latitude": 52.5,
+            "longitude": 13.4,
+            "power": 0,
+            "speed": null,
+            "shift_state": null
+          },
+          "charge_state": {
+            "timestamp": 1704067200000,
+            "battery_level": 60,
+            "usable_battery_level": 59,
+            "ideal_battery_range": 200,
+            "battery_range": 190,
+            "est_battery_range": 180
+          },
+          "climate_state": {
+            "timestamp": 1704067200000,
+            "inside_temp": 18.5,
+            "outside_temp": 12.5
+          },
+          "vehicle_state": {
+            "timestamp": 1704067200000,
+            "odometer": 1000
+          },
+          "vehicle_config": {
+            "timestamp": 1704067200000
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "next_in_s": 300
+        },
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "id": "new_positions_1",
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "power": 0,
+                "battery_level": 60,
+                "usable_battery_level": 59,
+                "odometer": 1609.344,
+                "ideal_battery_range_km": 321.87,
+                "rated_battery_range_km": 305.78,
+                "est_battery_range_km": 289.68,
+                "inside_temp": 18.5,
+                "outside_temp": 12.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "charging: stored, the next one follows after 5 minutes",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "state": "charging",
+        "poll": {
+          "id": 1001,
+          "vehicle_id": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "state": "online",
+          "display_name": "blue",
+          "drive_state": {
+            "timestamp": 1704067200000,
+            "latitude": 52.5,
+            "longitude": 13.4,
+            "power": 0,
+            "speed": null,
+            "shift_state": null
+          },
+          "charge_state": {
+            "timestamp": 1704067200000,
+            "battery_level": 60,
+            "usable_battery_level": 59,
+            "ideal_battery_range": 200,
+            "battery_range": 190,
+            "est_battery_range": 180
+          },
+          "climate_state": {
+            "timestamp": 1704067200000,
+            "inside_temp": 18.5,
+            "outside_temp": 12.5
+          },
+          "vehicle_state": {
+            "timestamp": 1704067200000,
+            "odometer": 1000
+          },
+          "vehicle_config": {
+            "timestamp": 1704067200000
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "next_in_s": 300
+        },
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "id": "new_positions_1",
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "power": 0,
+                "battery_level": 60,
+                "usable_battery_level": 59,
+                "odometer": 1609.344,
+                "ideal_battery_range_km": 321.87,
+                "rated_battery_range_km": 305.78,
+                "est_battery_range_km": 289.68,
+                "inside_temp": 18.5,
+                "outside_temp": 12.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "driving: not stored, and none follows",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "state": "driving",
+        "poll": {
+          "id": 1001,
+          "vehicle_id": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "state": "online",
+          "display_name": "blue",
+          "drive_state": {
+            "timestamp": 1704067200000,
+            "latitude": 52.5,
+            "longitude": 13.4,
+            "power": 0,
+            "speed": null,
+            "shift_state": null
+          },
+          "charge_state": {
+            "timestamp": 1704067200000,
+            "battery_level": 60,
+            "usable_battery_level": 59,
+            "ideal_battery_range": 200,
+            "battery_range": 190,
+            "est_battery_range": 180
+          },
+          "climate_state": {
+            "timestamp": 1704067200000,
+            "inside_temp": 18.5,
+            "outside_temp": 12.5
+          },
+          "vehicle_state": {
+            "timestamp": 1704067200000,
+            "odometer": 1000
+          },
+          "vehicle_config": {
+            "timestamp": 1704067200000
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "next_in_s": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "suspended: not stored, and none follows",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "state": "suspended",
+        "poll": {
+          "id": 1001,
+          "vehicle_id": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "state": "online",
+          "display_name": "blue",
+          "drive_state": {
+            "timestamp": 1704067200000,
+            "latitude": 52.5,
+            "longitude": 13.4,
+            "power": 0,
+            "speed": null,
+            "shift_state": null
+          },
+          "charge_state": {
+            "timestamp": 1704067200000,
+            "battery_level": 60,
+            "usable_battery_level": 59,
+            "ideal_battery_range": 200,
+            "battery_range": 190,
+            "est_battery_range": 180
+          },
+          "climate_state": {
+            "timestamp": 1704067200000,
+            "inside_temp": 18.5,
+            "outside_temp": 12.5
+          },
+          "vehicle_state": {
+            "timestamp": 1704067200000,
+            "odometer": 1000
+          },
+          "vehicle_config": {
+            "timestamp": 1704067200000
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "next_in_s": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "asleep: not stored, and none follows",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "state": "asleep",
+        "poll": {
+          "id": 1001,
+          "vehicle_id": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "state": "online",
+          "display_name": "blue",
+          "drive_state": {
+            "timestamp": 1704067200000,
+            "latitude": 52.5,
+            "longitude": 13.4,
+            "power": 0,
+            "speed": null,
+            "shift_state": null
+          },
+          "charge_state": {
+            "timestamp": 1704067200000,
+            "battery_level": 60,
+            "usable_battery_level": 59,
+            "ideal_battery_range": 200,
+            "battery_range": 190,
+            "est_battery_range": 180
+          },
+          "climate_state": {
+            "timestamp": 1704067200000,
+            "inside_temp": 18.5,
+            "outside_temp": 12.5
+          },
+          "vehicle_state": {
+            "timestamp": 1704067200000,
+            "odometer": 1000
+          },
+          "vehicle_config": {
+            "timestamp": 1704067200000
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "next_in_s": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "updating: not stored, and none follows",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "state": "updating",
+        "poll": {
+          "id": 1001,
+          "vehicle_id": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "state": "online",
+          "display_name": "blue",
+          "drive_state": {
+            "timestamp": 1704067200000,
+            "latitude": 52.5,
+            "longitude": 13.4,
+            "power": 0,
+            "speed": null,
+            "shift_state": null
+          },
+          "charge_state": {
+            "timestamp": 1704067200000,
+            "battery_level": 60,
+            "usable_battery_level": 59,
+            "ideal_battery_range": 200,
+            "battery_range": 190,
+            "est_battery_range": 180
+          },
+          "climate_state": {
+            "timestamp": 1704067200000,
+            "inside_temp": 18.5,
+            "outside_temp": 12.5
+          },
+          "vehicle_state": {
+            "timestamp": 1704067200000,
+            "odometer": 1000
+          },
+          "vehicle_config": {
+            "timestamp": 1704067200000
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "next_in_s": null
+        },
+        "database": {}
+      }
+    }
+  ]
+}

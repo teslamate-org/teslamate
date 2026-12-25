@@ -56,11 +56,12 @@ defmodule TeslaMate.DatabaseCheck do
     }
   end
 
-  defp check_compatibility(%Version{
-         major: major,
-         version_string: version,
-         version_num: version_num
-       }) do
+  @doc false
+  def check_compatibility(%Version{
+        major: major,
+        version_string: version,
+        version_num: version_num
+      }) do
     cond do
       major > @max_supported_major ->
         Logger.warning(
