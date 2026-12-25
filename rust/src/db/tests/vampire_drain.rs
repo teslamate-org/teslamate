@@ -9,7 +9,8 @@
 
 use std::cmp::Reverse;
 
-use sqlx::{AssertSqlSafe, Row as _, postgres::PgRow};
+use jiff::Timestamp;
+use sqlx::{AssertSqlSafe, Postgres, Row as _, Transaction, postgres::PgRow};
 
 use super::common::{
     self, Result, column_names, dashboard_sql, expand, length_unit, preferred_range, utc,
@@ -27,59 +28,115 @@ const CAR_ID: i16 = -1;
 
 const FIXTURES: &str = include_str!("fixtures/vampire_drain.sql");
 
+// The starts of the parked periods in the fixtures, by their names there.
+const G1: &str = "2024-03-01T09:00:00Z";
+const G2: &str = "2024-03-01T23:00:00Z";
+const G5: &str = "2024-03-03T10:00:00Z";
+const G6: &str = "2024-03-04T10:45:00Z";
+const G7: &str = "2024-03-05T12:00:00Z";
+
 #[tokio::test]
 #[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
 async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
-    let dashboard_sql = dashboard_sql("vampire-drain.json", "Vampire Drain")?;
+    let sql = dashboard_sql("vampire-drain.json", "Vampire Drain")?;
     let mut transaction = common::transaction_with(FIXTURES).await?;
+    let base = base()?;
 
     for preferred_range in [PreferredRange::Ideal, PreferredRange::Rated] {
         for length_unit in [LengthUnit::Km, LengthUnit::Mi] {
             let params = Params {
-                car_id: CAR_ID,
-                from: utc("2024-03-01T08:00:00Z")?,
-                to: utc("2024-03-05T18:00:00Z")?,
-                min_duration_hours: 6,
                 preferred_range,
                 length_unit,
+                ..base
             };
-            let case = format!("{preferred_range:?}, {length_unit:?}");
-
-            let sql = expand_for(&dashboard_sql, &params)?;
-            let rows = sqlx::query(AssertSqlSafe(sql))
-                .fetch_all(&mut *transaction)
-                .await?;
-            assert!(!rows.is_empty(), "{case}: no rows, nothing to compare");
-            assert_eq!(
-                column_names(rows.first()),
-                expected_column_names(length_unit),
-                "{case}: the dashboard's columns changed",
-            );
-            let mut expected = rows.iter().map(decode).collect::<Result<Vec<_>>>()?;
-            // The dashboard leaves the order to its CTE; the port orders
-            // newest first. The fixtures have no two equal start dates.
-            expected.sort_by_key(|row| Reverse(row.start_date));
-
+            let rows = compare(&mut transaction, &sql, &params).await?;
+            assert_eq!(starts(&rows), times(&[G6, G5, G1])?, "{params:?}");
             assert!(
-                expected.iter().any(|row| row.has_reduced_range == Some(1))
-                    && expected.iter().any(|row| row.has_reduced_range == Some(0)),
-                "{case}: the fixtures no longer cover both has_reduced_range values",
+                rows.iter().any(|row| row.has_reduced_range == Some(1))
+                    && rows.iter().any(|row| row.has_reduced_range == Some(0)),
+                "{params:?}: the fixtures no longer cover both has_reduced_range values",
             );
             assert!(
-                expected.iter().any(|row| row
+                rows.iter().any(|row| row
                     .standby
                     .as_ref()
                     .is_some_and(|s| s > &BigDecimal::from(0))),
-                "{case}: the fixtures no longer cover standby",
+                "{params:?}: the fixtures no longer cover standby",
             );
-
-            let actual = vampire_drain::fetch_on(&mut *transaction, &params).await?;
-            assert_eq!(actual, expected, "{case}: port and dashboard differ");
         }
+    }
+
+    let filtered = [
+        // The minimum is exclusive: G2 is parked for 2 h, G7 for 6 h, G5 and
+        // G6 for 24 h.
+        (1, base.from, base.to, vec![G7, G6, G5, G2, G1]),
+        (2, base.from, base.to, vec![G7, G6, G5, G1]),
+        (5, base.from, base.to, vec![G7, G6, G5, G1]),
+        (23, base.from, base.to, vec![G6, G5]),
+        // A period needs the entries at both of its ends in the time range.
+        (6, utc("2024-03-01T08:00:01Z")?, base.to, vec![G6, G5]),
+        (6, base.from, utc("2024-03-05T10:44:59Z")?, vec![G5, G1]),
+    ];
+    for (min_duration_hours, from, to, expected) in filtered {
+        let params = Params {
+            from,
+            to,
+            min_duration_hours,
+            ..base
+        };
+        let rows = compare(&mut transaction, &sql, &params).await?;
+        assert_eq!(starts(&rows), times(&expected)?, "{params:?}");
     }
 
     transaction.rollback().await?;
     Ok(())
+}
+
+/// The time range of the fixtures, from the first to the last entry in it.
+fn base() -> Result<Params> {
+    Ok(Params {
+        car_id: CAR_ID,
+        from: utc("2024-03-01T08:00:00Z")?,
+        to: utc("2024-03-05T18:00:00Z")?,
+        min_duration_hours: 6,
+        preferred_range: PreferredRange::Rated,
+        length_unit: LengthUnit::Km,
+    })
+}
+
+/// Runs the dashboard SQL and the port for `params`, checks that they return
+/// the same rows, and returns them.
+async fn compare(
+    transaction: &mut Transaction<'static, Postgres>,
+    sql: &str,
+    params: &Params,
+) -> Result<Vec<Row>> {
+    let reference = expand_for(sql, params)?;
+    let rows = sqlx::query(AssertSqlSafe(reference))
+        .fetch_all(&mut **transaction)
+        .await?;
+    assert!(!rows.is_empty(), "{params:?}: no rows, nothing to compare");
+    assert_eq!(
+        column_names(rows.first()),
+        expected_column_names(params.length_unit),
+        "{params:?}: the dashboard's columns changed",
+    );
+    let mut expected = rows.iter().map(decode).collect::<Result<Vec<_>>>()?;
+    // The dashboard leaves the order to its CTE; the port orders newest
+    // first. The fixtures have no two equal start dates.
+    expected.sort_by_key(|row| Reverse(row.start_date));
+
+    let actual = vampire_drain::fetch_on(&mut **transaction, params).await?;
+    assert_eq!(actual, expected, "{params:?}: port and dashboard differ");
+    Ok(actual)
+}
+
+fn starts(rows: &[Row]) -> Vec<Option<Timestamp>> {
+    rows.iter().map(|row| row.start_date).collect()
+}
+
+fn times(rfc3339: &[&str]) -> Result<Vec<Option<Timestamp>>> {
+    rfc3339.iter().map(|time| utc(time).map(Some)).collect()
 }
 
 /// The dashboard SQL for `params`. No casts or other changes are needed

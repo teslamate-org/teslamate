@@ -58,8 +58,55 @@ async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
         }
     }
 
-    // Each filter, which has to remove rows the base case lists.
-    let filtered = [
+    transaction.rollback().await?;
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
+async fn port_filters_like_the_dashboard_query() -> Result<()> {
+    let sql = dashboard_sql("drives.json", "Drive")?;
+    let mut transaction = common::transaction_with(FIXTURES).await?;
+
+    // Each filter has to remove rows the base case lists.
+    for (params, expected) in filters(&base()?)? {
+        let rows = compare(&mut transaction, &sql, &params).await?;
+        assert_eq!(
+            drive_ids(&rows),
+            BTreeSet::from_iter(expected),
+            "{params:?}: the filtered drives"
+        );
+    }
+
+    transaction.rollback().await?;
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
+async fn port_sorts_by_every_column() -> Result<()> {
+    let sql = dashboard_sql("drives.json", "Drive")?;
+    let mut transaction = common::transaction_with(FIXTURES).await?;
+    let base = base()?;
+
+    // Every sort key in both directions.
+    for key in SortKey::ALL {
+        for direction in [Direction::Ascending, Direction::Descending] {
+            let params = Params {
+                sort: Some(Sort { key, direction }),
+                ..base.clone()
+            };
+            compare(&mut transaction, &sql, &params).await?;
+        }
+    }
+
+    transaction.rollback().await?;
+    Ok(())
+}
+
+/// Values of the dashboard's variables, each with the drives it lists.
+fn filters(base: &Params) -> Result<Vec<(Params, Vec<i32>)>> {
+    Ok(vec![
         (
             Params {
                 geofences: Geofences::Any(vec![-12, -13]),
@@ -111,25 +158,83 @@ async fn port_returns_the_rows_of_the_dashboard_query() -> Result<()> {
             },
             vec![-1, -4, -5, -8],
         ),
-    ];
-    for (params, expected) in filtered {
-        let rows = compare(&mut transaction, &sql, &params).await?;
-        assert_eq!(
-            drive_ids(&rows),
-            BTreeSet::from_iter(expected),
-            "{params:?}: the filtered drives"
-        );
-    }
-
-    // Every sort key in both directions.
-    for key in SortKey::ALL {
-        for direction in [Direction::Ascending, Direction::Descending] {
-            let params = Params {
-                sort: Some(Sort { key, direction }),
+        // Both minimums are in the chosen unit: 12 mi are 19.3 km, and
+        // 22 mph are 35.4 km/h.
+        (
+            Params {
+                min_distance: BigDecimal::from(12),
+                length_unit: LengthUnit::Mi,
                 ..base.clone()
-            };
-            compare(&mut transaction, &sql, &params).await?;
-        }
+            },
+            vec![-1, -2, -5],
+        ),
+        (
+            Params {
+                min_speed: BigDecimal::from(22),
+                length_unit: LengthUnit::Mi,
+                ..base.clone()
+            },
+            vec![-1, -4, -5, -8],
+        ),
+        // The wildcards of LIKE stay wildcards.
+        (
+            Params {
+                location: Some("b_ke".to_owned()),
+                ..base.clone()
+            },
+            vec![-3, -4],
+        ),
+        (
+            Params {
+                location: Some("oak%side".to_owned()),
+                ..base.clone()
+            },
+            vec![-4, -5],
+        ),
+        // Both ends of the time range are included, to the second.
+        (
+            Params {
+                from: utc("2024-05-02T17:00:00Z")?,
+                to: utc("2024-05-03T09:30:00Z")?,
+                ..base.clone()
+            },
+            vec![-2, -3, -4],
+        ),
+        (
+            Params {
+                from: utc("2024-05-02T17:00:01Z")?,
+                to: utc("2024-05-03T09:29:59Z")?,
+                ..base.clone()
+            },
+            vec![-3],
+        ),
+    ])
+}
+
+/// What the dashboard cannot be compared with: Grafana offers no empty
+/// selection of geofences, and a quote ends the text its SQL splices in.
+#[tokio::test]
+#[ignore = "needs a Postgres database, see src/db/tests/database.rs; fails without one"]
+async fn filters_that_match_nothing_return_no_drive() -> Result<()> {
+    let mut transaction = common::transaction_with(FIXTURES).await?;
+    let base = base()?;
+
+    for params in [
+        Params {
+            geofences: Geofences::Any(vec![]),
+            ..base.clone()
+        },
+        Params {
+            location: Some("O'Malley' OR 'a' = 'a".to_owned()),
+            ..base.clone()
+        },
+        Params {
+            car_id: -3,
+            ..base.clone()
+        },
+    ] {
+        let rows = drives::fetch_on(&mut *transaction, &params).await?;
+        assert_eq!(rows, [], "{params:?}");
     }
 
     transaction.rollback().await?;

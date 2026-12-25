@@ -17,6 +17,7 @@
 - sec(deps): add domutils override at version 4.1.2 and disable the unused blog in /website (#6129 - @JakobLichterfeld)
 - test(contract): pin what TeslaMate does at its boundaries, such as requests to Tesla, costs, MQTT and the import, as language-neutral JSON cases that the Rust port can be checked against; known bugs are pinned with their issue (#6163 - @JakobLichterfeld)
 - test(characterization): replay crashes, sign-outs, an unreliable stream and every MQTT value (#6163 - @JakobLichterfeld)
+- test(rust): check close_drive against the contract and cover more dashboard filters and the binary (#6163 - @JakobLichterfeld)
 
 #### Dashboards
 
