@@ -14,6 +14,7 @@ defmodule ApiMock do
       :stub_ref,
       :held_sign_in,
       sign_in: :ok,
+      expect_restart: false,
       calls: [],
       interactions: []
     ]
@@ -50,7 +51,8 @@ defmodule ApiMock do
       pid: Keyword.fetch!(opts, :pid),
       events: Keyword.get(opts, :events, []),
       vehicle: Keyword.get(opts, :vehicle),
-      sign_in: Keyword.get(opts, :sign_in, :ok)
+      sign_in: Keyword.get(opts, :sign_in, :ok),
+      expect_restart: Keyword.get(opts, :expect_restart, false)
     }
 
     {:ok, state}
@@ -77,8 +79,15 @@ defmodule ApiMock do
         %State{events: [{:stream_delivery, payload} | events]} = state
       )
       when action in [:get_vehicle, :get_vehicle_with_state] do
-    {:continue, state} = deliver_stream(payload, %State{state | events: events})
-    handle_call({action, id}, from, state)
+    case deliver_stream(payload, %State{state | events: events}) do
+      {:continue, state} ->
+        handle_call({action, id}, from, state)
+
+      {:down, state} ->
+        # The parked fetch task went down with the vehicle: nobody reads a
+        # reply, and the next API event is the restarted vehicle's.
+        {:noreply, state}
+    end
   end
 
   # A clock event advances the replay's clock at the serve boundary, before
@@ -264,7 +273,9 @@ defmodule ApiMock do
   # Characterization events arrive as {:indexed, index, closure}: the index
   # is the collector's serve index, so a snapshot's probe and strict serve
   # carry the same one.
-  defp mark_served(%State{} = state, {:snapshot, event}), do: mark_served(state, event)
+  defp mark_served(%State{} = state, {tag, event})
+       when tag in [:snapshot, :get_vehicle, :get_vehicle_with_state],
+       do: mark_served(state, event)
 
   defp mark_served(%State{} = state, {:indexed, index, _fun}),
     do: %State{state | last_served: index}
@@ -282,11 +293,13 @@ defmodule ApiMock do
   end
 
   defp deliver_stream(payload, %State{vehicle: vehicle} = state) do
+    # The process, not its name, which a restarted vehicle takes over.
+    pid = GenServer.whereis(vehicle)
+
     proxy =
       Task.async(fn ->
         push_stream(payload, state)
-        :sys.get_state(vehicle)
-        :ok
+        sync_vehicle(pid, state)
       end)
 
     # A delivery makes the vehicle send no fetch call: the parked poll is
@@ -294,9 +307,24 @@ defmodule ApiMock do
     # progress and sends no request. A call breaking this invariant would
     # stay in the mailbox (:ignore_fetch) until the parked caller has been
     # served.
-    await_proxy(proxy, "stream delivery", state, nil, :ignore_fetch, fn :ok, state, _last ->
-      {:continue, state}
+    await_proxy(proxy, "stream delivery", state, nil, :ignore_fetch, fn
+      :ok, state, _last -> {:continue, state}
+      :down, %State{} = state, _last -> {:down, %State{state | receiver: nil}}
     end)
+  end
+
+  # Only a scenario that declares the crash gets past it: any other fails
+  # with the vehicle's exit reason.
+  defp sync_vehicle(pid, %State{expect_restart: true}) do
+    :sys.get_state(pid)
+    :ok
+  catch
+    :exit, {reason, _call} when reason != :timeout -> :down
+  end
+
+  defp sync_vehicle(pid, %State{}) do
+    :sys.get_state(pid)
+    :ok
   end
 
   # A frame enters through the production frame handler, which validates it
@@ -315,8 +343,7 @@ defmodule ApiMock do
     for ref <- [timer, replace_timer], is_reference(ref), do: Process.cancel_timer(ref)
   end
 
-  defp push_stream(control, %State{receiver: receiver}) when is_atom(control),
-    do: receiver.(control)
+  defp push_stream(control, %State{receiver: receiver}), do: receiver.(control)
 
   defp deliver_call(_call, %State{vehicle: nil}) do
     raise "call deliveries require the :vehicle option on ApiMock — " <>

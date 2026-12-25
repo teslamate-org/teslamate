@@ -434,6 +434,30 @@ defmodule TeslaMate.CharacterizationTest do
   end
 
   @tag :tmp_dir
+  test "an unknown mqtt setting raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("mqtt key probe", [park_event(1_704_067_200_000)])
+      |> Map.put("mqtt", %{"prefix" => "ha"})
+
+    assert_raise ArgumentError,
+                 ~r/mqtt takes discovery, .*namespace.*, got keys \["prefix"\]/,
+                 fn ->
+                   Characterization.record_pair(tmp_pair(tmp, "mqtt_key", scenario))
+                 end
+  end
+
+  @tag :tmp_dir
+  test "an empty mqtt text raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("mqtt text probe", [park_event(1_704_067_200_000)])
+      |> Map.put("mqtt", %{"namespace" => ""})
+
+    assert_raise ArgumentError, ~r/mqtt.namespace must be a text, got ""/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "mqtt_text", scenario))
+    end
+  end
+
+  @tag :tmp_dir
   test "an empty seed raises", %{tmp_dir: tmp} do
     scenario =
       base_scenario("seed empty probe", [%{"vehicle" => %{"state" => "asleep"}}])

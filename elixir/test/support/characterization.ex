@@ -55,7 +55,11 @@ defmodule TeslaMate.Characterization do
   A `snapshot` event serves both the state probe (`get_vehicle`) and the
   subsequent data fetch (`get_vehicle_with_state`) with the same payload,
   mirroring how one observed API response covers both endpoints; the pair
-  counts as one serve toward the causal barrier.
+  counts as one serve toward the causal barrier. `"request"` next to a
+  `vehicle` names the endpoint that must ask for it, `"state"`
+  (`get_vehicle`) or `"vehicle_data"` (`get_vehicle_with_state`): the replay
+  fails if the vehicle asks the other one. It shows which polls rely on the
+  stream and only check that the car is online.
 
   A `stream` event is a `data:update` frame in its wire form — the
   comma-separated value string — delivered through the production frame
@@ -64,8 +68,10 @@ defmodule TeslaMate.Characterization do
   only a valid one to the receiver, as in production. The frame's `time`
   column, decoded at load time, still advances the replay's clock, also for
   a frame the handler drops. `stream_control` injects a stream status
-  event: `"inactive"`, `"vehicle_offline"`, `"too_many_disconnects"` or
-  `"tokens_expired"`. The reconnecting controls make the vehicle
+  event: `"inactive"`, `"vehicle_offline"`, `"too_many_disconnects"`,
+  `"tokens_expired"`, `"garbled"` (data that cannot be read), `"connection_failed"`
+  or `"connected"`. The reconnecting controls `"too_many_disconnects"` and
+  `"tokens_expired"` make the vehicle
   disconnect and reconnect the stream inside their handler; the stream seam
   answers that synchronous reconnect, and both interactions carry the serve
   before the delivery.
@@ -147,7 +153,9 @@ defmodule TeslaMate.Characterization do
   the vehicle runs `restart: :permanent` for this replay and the harness
   asserts, before teardown, that the vehicle actually went down. It requires
   a convergence outcome in `await`. Without the declaration an unexpected
-  crash stays a red test (`restart: :temporary`).
+  crash stays a red test (`restart: :temporary`). A stream frame can be what
+  crashes the vehicle: the poll it was delivered before is lost with the
+  vehicle, and the next API event is the restarted vehicle's first.
 
   `expect_halt: true` declares a scenario that pins the vehicle stopping to
   poll: the terminal is an error event (`not_signed_in`, `import_complete`)
@@ -230,8 +238,11 @@ defmodule TeslaMate.Characterization do
   (`close_open_drive/0`). `elevation` and `close_drive` are the repairs
   there are.
 
-  `mqtt.discovery` (optional, default false) switches Home Assistant
-  discovery on for the replay: the `VehicleSubscriber` is started per replay
+  `mqtt` (optional) holds the MQTT settings of the replay, each optional:
+  `namespace` (`MQTT_NAMESPACE`), `discovery_prefix` and `discovery_base_url`
+  (`MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX` and `_URL`) are texts that change the
+  topics and the device config. `mqtt.discovery` (default false) switches Home
+  Assistant discovery on: the `VehicleSubscriber` is started per replay
   with the flag and `migration_delay: 0`, so the first summary migrates the
   legacy configs and publishes the device config at once. The device config
   is pinned as decoded JSON under
@@ -931,6 +942,9 @@ defmodule TeslaMate.Characterization do
         {:repair_delivery, :close_drive} ->
           [{:repair_delivery, &__MODULE__.close_open_drive/0}]
 
+        {:api, index, {:requested_by, action, result}} ->
+          [{action, {:indexed, index, wrap.(result, index)}}]
+
         {:api, index, {:snapshot, result}} ->
           [{:snapshot, {:indexed, index, wrap.(result, index)}}]
 
@@ -950,7 +964,12 @@ defmodule TeslaMate.Characterization do
     vehicle = :"characterization_vehicle_#{instance}"
 
     children = [
-      {ApiMock, name: api, events: wrapped, pid: collector, vehicle: vehicle},
+      {ApiMock,
+       name: api,
+       events: wrapped,
+       pid: collector,
+       vehicle: vehicle,
+       expect_restart: expect_restart?},
       {SettingsMock, name: settings, pid: collector},
       {__MODULE__.Vehicles, name: vehicles, pid: collector, vehicle: vehicle, api: api},
       {MqttPublisherMock, name: publisher, pid: collector}
@@ -968,10 +987,12 @@ defmodule TeslaMate.Characterization do
     {:ok, subscriber} =
       start_supervised(
         {VehicleSubscriber,
-         car_id: car.id,
-         deps_publisher: {MqttPublisherMock, publisher},
-         discovery: discovery?(input),
-         migration_delay: 0}
+         [
+           car_id: car.id,
+           deps_publisher: {MqttPublisherMock, publisher},
+           discovery: discovery?(input),
+           migration_delay: 0
+         ] ++ mqtt_texts(input)}
       )
 
     vehicle_spec =
@@ -1182,6 +1203,9 @@ defmodule TeslaMate.Characterization do
       Enum.map(raw_events, fn
         %{"snapshot" => true, "vehicle" => raw} ->
           {:snapshot, {:ok, TeslaApi.Vehicle.result(raw)}}
+
+        %{"request" => request, "vehicle" => raw} ->
+          {:requested_by, request!(request), {:ok, TeslaApi.Vehicle.result(raw)}}
 
         %{"vehicle" => raw} ->
           {:ok, TeslaApi.Vehicle.result(raw)}
@@ -1401,7 +1425,19 @@ defmodule TeslaMate.Characterization do
 
   # The reconnecting controls (too_many_disconnects, tokens_expired) call
   # back into the API synchronously; the stream seam answers that.
-  @stream_controls ~w(inactive vehicle_offline too_many_disconnects tokens_expired)
+  # A poll asks for the vehicle's state alone or for all of its data.
+  defp request!("state"), do: :get_vehicle
+  defp request!("vehicle_data"), do: :get_vehicle_with_state
+
+  defp request!(other) do
+    raise ArgumentError, ~s("request" takes "state" or "vehicle_data", got #{inspect(other)})
+  end
+
+  @stream_controls ~w(inactive vehicle_offline too_many_disconnects tokens_expired connected
+                      garbled connection_failed)
+
+  defp stream_control!("garbled"), do: {:blind, :garbled}
+  defp stream_control!("connection_failed"), do: {:blind, :connection}
 
   defp stream_control!(control) when control in @stream_controls,
     do: String.to_existing_atom(control)
@@ -1835,8 +1871,8 @@ defmodule TeslaMate.Characterization do
 
     string
     |> String.replace(~r"/cars/#{id}(?!\d)", "/cars/$car")
-    |> String.replace(~r"teslamate_car_#{id}(?!\d)", "teslamate_car_$car")
-    |> String.replace(~r"teslamate_#{id}(?!\d)", "teslamate_$car")
+    # With a namespace and "car" in between, in the ids of a device
+    |> String.replace(~r"(teslamate(?:_[a-z]+)*_)#{id}(?!\d)", "\\1$car")
     |> String.replace(~r"Tesla ##{id}(?!\d)", "Tesla #$car")
   end
 
@@ -1854,25 +1890,47 @@ defmodule TeslaMate.Characterization do
 
   defp mask_version(payload), do: payload
 
+  @mqtt_texts %{
+    "namespace" => :namespace,
+    "discovery_prefix" => :discovery_prefix,
+    "discovery_base_url" => :discovery_base_url
+  }
+
   # `mqtt.discovery` switches Home Assistant discovery on for the replay.
   defp discovery?(input) do
+    case input |> mqtt!() |> Map.get("discovery", false) do
+      flag when is_boolean(flag) -> flag
+      other -> raise ArgumentError, "mqtt.discovery must be a boolean, got #{inspect(other)}"
+    end
+  end
+
+  # Absent instead of nil when not declared, as Mqtt passes them on.
+  defp mqtt_texts(input) do
+    for {key, value} <- mqtt!(input), is_map_key(@mqtt_texts, key) do
+      unless is_binary(value) and value != "" do
+        raise ArgumentError, "mqtt.#{key} must be a text, got #{inspect(value)}"
+      end
+
+      {@mqtt_texts[key], value}
+    end
+  end
+
+  defp mqtt!(input) do
+    known = ["discovery" | Map.keys(@mqtt_texts)]
+
     case Map.get(input, "mqtt", %{}) do
       %{} = mqtt ->
-        case Map.keys(mqtt) -- ["discovery"] do
+        case Map.keys(mqtt) -- known do
           [] ->
-            :ok
+            mqtt
 
           unknown ->
-            raise ArgumentError, ~s(mqtt takes {"discovery": true}, got keys #{inspect(unknown)})
-        end
-
-        case Map.get(mqtt, "discovery", false) do
-          flag when is_boolean(flag) -> flag
-          other -> raise ArgumentError, "mqtt.discovery must be a boolean, got #{inspect(other)}"
+            raise ArgumentError,
+                  "mqtt takes #{Enum.join(known, ", ")}, got keys #{inspect(unknown)}"
         end
 
       other ->
-        raise ArgumentError, ~s(mqtt takes {"discovery": true}, got #{inspect(other)})
+        raise ArgumentError, "mqtt takes a map, got #{inspect(other)}"
     end
   end
 
