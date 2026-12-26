@@ -263,6 +263,19 @@
       "stream": "disconnect"
     }
   ],
+  "logs": [
+    "[info] Start / :online",
+    "[info] Stream connecting ...",
+    "[info] Online / Start of drive initiated by: $TeslaApi.Stream.Data",
+    "[info] Driving / Start",
+    "[info] Fetch already in progress ...",
+    "[warning] Discarded stale fetch result: [\n  now: $TeslaApi.Vehicle.State.Drive,\n  last: $TeslaApi.Vehicle.State.Drive\n]",
+    "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+    "[info] Driving / Ended / 0 km – 1 min",
+    "[info] Start / :online",
+    "[info] Stream disconnecting ...",
+    "[info] Start / :asleep"
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -445,5 +458,13 @@
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": [
+    "state",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "0 s: vehicle_data",
+    "30 s: vehicle_data",
+    "10 s: state"
+  ]
 }

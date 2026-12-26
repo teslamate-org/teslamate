@@ -57,6 +57,7 @@
     ],
     "updates": []
   },
+  "logs": ["[info] Start / :offline", "[info] Start / :asleep"],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -155,5 +156,6 @@
     "teslamate/cars/$car/state": ["offline", "asleep"],
     "teslamate/cars/$car/trim_badging": [""],
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"]
-  }
+  },
+  "polls": ["state", "10 s: state", "10 s: state", "10 s: state"]
 }

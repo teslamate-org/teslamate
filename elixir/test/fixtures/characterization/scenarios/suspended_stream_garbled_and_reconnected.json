@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Suspended (streaming): the stream delivers data that cannot be read, then its connection fails and is made again. A connection delivers no data, so the doubt stays: the vehicle polls as without streaming. The asleep terminal ends the suspended state.",
+  "description": "Pins #6169: in the first minute the log says \"Falling asleep for:\" without a duration; the golden changes when that is fixed. Suspended (streaming): the stream delivers data that cannot be read, then its connection fails and is made again. A connection delivers no data, so the doubt stays: the vehicle polls as without streaming. The asleep terminal ends the suspended state.",
   "events": [
     {
       "snapshot": true,

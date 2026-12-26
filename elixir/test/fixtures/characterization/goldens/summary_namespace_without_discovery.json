@@ -91,6 +91,7 @@
       }
     ]
   },
+  "logs": ["[info] Start / :online"],
   "mqtt": {
     "ha/binary_sensor/teslamate_garage_$car/charge_port_door_open/config": [""],
     "ha/binary_sensor/teslamate_garage_$car/doors_open/config": [""],
@@ -256,5 +257,11 @@
     "teslamate/garage/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/garage/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/garage/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": [
+    "state, vehicle_data",
+    "15 s: vehicle_data",
+    "15 s: vehicle_data",
+    "15 s: vehicle_data"
+  ]
 }

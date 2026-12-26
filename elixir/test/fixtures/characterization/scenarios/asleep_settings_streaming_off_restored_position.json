@@ -1,0 +1,74 @@
+{
+  "description": "Streaming turned off while the car is asleep at the position restored from the database: the elevation shown is that of the terrain there, 812, and not the 800 stored with the position (see vehicle_restore_last_known_values).",
+  "car": {
+    "efficiency": 0.153,
+    "eid": 42,
+    "model": "S",
+    "name": "foo",
+    "trim_badging": "P100D",
+    "vid": 1000,
+    "vin": "5YJ3E1EA1KF000001"
+  },
+  "settings": {
+    "suspend_after_idle_min": 100000,
+    "suspend_min": 100000,
+    "use_streaming_api": true
+  },
+  "terrain": [
+    {
+      "latitude": 37.889544,
+      "longitude": 41.128817,
+      "elevation": 812
+    }
+  ],
+  "seed": {
+    "positions": [
+      {
+        "battery_heater": false,
+        "battery_heater_no_power": null,
+        "battery_heater_on": false,
+        "battery_level": 64,
+        "date": "2024-01-01T00:00:00Z",
+        "driver_temp_setting": 15.0,
+        "elevation": 800,
+        "est_battery_range_km": 268.07,
+        "fan_status": 0,
+        "ideal_battery_range_km": 315.06,
+        "inside_temp": 20.1,
+        "is_climate_on": false,
+        "is_front_defroster_on": false,
+        "is_rear_defroster_on": false,
+        "latitude": 37.8895442,
+        "longitude": 41.1288167,
+        "odometer": 91887.725564,
+        "outside_temp": 16.5,
+        "passenger_temp_setting": 15.0,
+        "power": 0,
+        "rated_battery_range_km": 315.06,
+        "speed": null,
+        "usable_battery_level": 64
+      }
+    ]
+  },
+  "events": [
+    {
+      "vehicle": {
+        "display_name": "bar",
+        "state": "asleep"
+      }
+    },
+    {
+      "call": {
+        "update_car_settings": {
+          "use_streaming_api": false
+        }
+      }
+    },
+    {
+      "vehicle": {
+        "display_name": "bar",
+        "state": "asleep"
+      }
+    }
+  ]
+}

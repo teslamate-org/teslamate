@@ -195,9 +195,8 @@ defmodule TeslaMate.Characterization.Import do
 
   ## Replay
 
-  # The import and its vehicle log what they skip and why they fail; the
-  # golden pins that outcome, the log is not behaviour. Captured as the
-  # machinery tests capture the log of a failing replay (ExUnit.CaptureLog).
+  # The import and its vehicle log what they skip and why they fail, which the
+  # harness pins; ExUnit.CaptureLog only keeps it off the console.
   # Returns the car of the import's run (nil without one), the source key of
   # the scenario's directory and the canonical outcome; the database is
   # captured by the harness once every process of the import is down.

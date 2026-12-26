@@ -16,7 +16,8 @@ defmodule ApiMock do
       sign_in: :ok,
       expect_restart: false,
       calls: [],
-      interactions: []
+      interactions: [],
+      polls: []
     ]
   end
 
@@ -26,8 +27,11 @@ defmodule ApiMock do
     GenServer.start_link(__MODULE__, opts, Keyword.take(opts, [:name]))
   end
 
-  def get_vehicle(name, id), do: GenServer.call(name, {:get_vehicle, id})
-  def get_vehicle_with_state(name, id), do: GenServer.call(name, {:get_vehicle_with_state, id})
+  def get_vehicle(name, id), do: GenServer.call(name, {:fetch, :get_vehicle, id})
+
+  def get_vehicle_with_state(name, id),
+    do: GenServer.call(name, {:fetch, :get_vehicle_with_state, id})
+
   def stream(name, vid, receiver), do: GenServer.call(name, {:stream, vid, receiver})
 
   def sign_in(name, tokens), do: GenServer.call(name, {:sign_in, tokens})
@@ -42,6 +46,11 @@ defmodule ApiMock do
   # with the index of the API event served last (see :indexed events).
   def interactions(name), do: GenServer.call(name, :interactions)
   def record_interaction(name, interaction), do: GenServer.call(name, {:record, interaction})
+
+  # The polls of a characterization replay in order: the interval the vehicle
+  # set before each, what it asked for, and the index of the API event it was
+  # served last.
+  def polls(name), do: GenServer.call(name, :polls)
 
   # Callbacks
 
@@ -58,7 +67,27 @@ defmodule ApiMock do
     {:ok, state}
   end
 
+  # The arrival of a fetch call, before the deliveries at its serve boundary:
+  # the interval is still the one that led to it. A fetch can ask twice, from
+  # one process.
   @impl true
+  def handle_call({:fetch, action, id}, from, %State{vehicle: nil} = state),
+    do: handle_call({action, id}, from, state)
+
+  def handle_call({:fetch, action, id}, {pid, _tag} = from, %State{polls: polls} = state) do
+    polls =
+      case polls do
+        [%{pid: ^pid} = poll | before] ->
+          [%{poll | asks: poll.asks ++ [action]} | before]
+
+        polls ->
+          interval = TeslaMate.Characterization.Clock.take_interval()
+          [%{pid: pid, interval: interval, asks: [action], served: nil} | polls]
+      end
+
+    handle_call({action, id}, from, %State{state | polls: polls})
+  end
+
   def handle_call(
         {:get_vehicle_with_state, id},
         _from,
@@ -130,13 +159,19 @@ defmodule ApiMock do
   # is the proof the call handler completed.
   def handle_call({action, id}, from, %State{events: [{:call_delivery, call} | events]} = state)
       when action in [:get_vehicle, :get_vehicle_with_state] do
+    {call, doomed_result} =
+      case call do
+        {:suspend_logging, {:error, _reason} = error} -> {:suspend_logging, error}
+        call -> {call, nil}
+      end
+
     case deliver_call(call, %State{state | events: events}) do
       {:suspended, last_result, state} ->
         # The caller's fetch task is doomed: the vehicle reset its task on
-        # suspending and will discard this reply by reference. Re-serve the
-        # last payload instead of consuming a scenario event for a reply
-        # nobody reads.
-        {:reply, last_result, state}
+        # suspending and will discard this reply by reference. Serve the error
+        # the scenario declares for it, or the last payload again, instead of
+        # consuming a scenario event for a reply nobody reads.
+        {:reply, doomed_result || last_result, state}
 
       {:continue, state} ->
         handle_call({action, id}, from, state)
@@ -165,6 +200,10 @@ defmodule ApiMock do
     {:reply, Enum.reverse(interactions), state}
   end
 
+  def handle_call(:polls, _from, %State{polls: polls} = state) do
+    {:reply, Enum.reverse(polls), state}
+  end
+
   def handle_call({:record, interaction}, _from, state) do
     {:reply, :ok, note_interaction(state, interaction)}
   end
@@ -181,8 +220,8 @@ defmodule ApiMock do
     end
   end
 
-  def handle_call({:stream, _vid, _receiver} = event, _from, %State{} = state) do
-    {reply, state} = connect_stream(event, state)
+  def handle_call({:stream, _vid, _receiver} = event, {caller, _tag}, %State{} = state) do
+    {reply, state} = connect_stream(event, caller, state)
     {:reply, reply, state}
   end
 
@@ -208,15 +247,16 @@ defmodule ApiMock do
   # process per connection, which exits after :disconnect. The stub records
   # the vehicle's Stream.disconnect/1 cast here synchronously and then exits,
   # so the vehicle's monitor gets a real DOWN without any wall-clock wait
-  # (the reconnect handler waits up to 1 s for it). Mock-based tests keep the
+  # (the reconnect handler waits up to 1 s for it). It is linked to the vehicle
+  # like the connection, so one takes the other down. Mock-based tests keep the
   # test process as the stream pid and see the cast themselves. The connect
   # is shared by the regular handler above and the proxy loop (await_proxy/6).
-  defp connect_stream({:stream, vid, receiver} = event, %State{pid: pid} = state) do
+  defp connect_stream({:stream, vid, receiver} = event, caller, %State{pid: pid} = state) do
     send(pid, {ApiMock, event})
 
     state =
       if state.vehicle do
-        stub = spawn_stub(self())
+        stub = spawn_stub(self(), caller)
         %State{state | stub: stub, stub_ref: Process.monitor(stub)}
       else
         %State{state | stub: pid}
@@ -226,7 +266,12 @@ defmodule ApiMock do
      %State{state | receiver: receiver, vid: vid} |> note_interaction({:stream, :connect})}
   end
 
-  defp spawn_stub(mock), do: spawn(fn -> stub_loop(mock) end)
+  defp spawn_stub(mock, vehicle) do
+    spawn(fn ->
+      Process.link(vehicle)
+      stub_loop(mock)
+    end)
+  end
 
   defp stub_loop(mock) do
     receive do
@@ -235,6 +280,12 @@ defmodule ApiMock do
 
       {:sync, from, ref} ->
         send(from, {:synced, ref})
+        stub_loop(mock)
+
+      {:disconnected, reason, %TeslaApi.Stream.State{} = stream} ->
+        {:reconnect, _stream} =
+          TeslaApi.Stream.handle_disconnect(%{reason: reason, attempt_number: 1}, stream)
+
         stub_loop(mock)
     end
   end
@@ -277,8 +328,11 @@ defmodule ApiMock do
        when tag in [:snapshot, :get_vehicle, :get_vehicle_with_state],
        do: mark_served(state, event)
 
-  defp mark_served(%State{} = state, {:indexed, index, _fun}),
+  defp mark_served(%State{polls: []} = state, {:indexed, index, _fun}),
     do: %State{state | last_served: index}
+
+  defp mark_served(%State{polls: [poll | polls]} = state, {:indexed, index, _fun}),
+    do: %State{state | last_served: index, polls: [%{poll | served: index} | polls]}
 
   defp mark_served(%State{} = state, _event), do: state
 
@@ -298,8 +352,10 @@ defmodule ApiMock do
 
     proxy =
       Task.async(fn ->
-        push_stream(payload, state)
-        sync_vehicle(pid, state)
+        case push_stream(payload, state) do
+          :stream_down -> await_down(pid)
+          _pushed -> sync_vehicle(pid, state)
+        end
       end)
 
     # A delivery makes the vehicle send no fetch call: the parked poll is
@@ -311,6 +367,15 @@ defmodule ApiMock do
       :ok, state, _last -> {:continue, state}
       :down, %State{} = state, _last -> {:down, %State{state | receiver: nil}}
     end)
+  end
+
+  # The connection takes the vehicle down with it.
+  defp await_down(pid) do
+    ref = Process.monitor(pid)
+
+    receive do
+      {:DOWN, ^ref, :process, ^pid, _reason} -> :down
+    end
   end
 
   # Only a scenario that declares the crash gets past it: any other fails
@@ -341,6 +406,25 @@ defmodule ApiMock do
       TeslaApi.Stream.handle_frame({:text, msg}, stream)
 
     for ref <- [timer, replace_timer], is_reference(ref), do: Process.cancel_timer(ref)
+  end
+
+  # The end of the connection enters through the production handler, which runs
+  # in the process of the connection: raising there ends it.
+  defp push_stream({:disconnected, reason}, %State{vid: vid, receiver: receiver, stub: stub}) do
+    ref = Process.monitor(stub)
+
+    send(
+      stub,
+      {:disconnected, reason, %TeslaApi.Stream.State{vehicle_id: vid, receiver: receiver}}
+    )
+
+    sync = make_ref()
+    send(stub, {:sync, self(), sync})
+
+    receive do
+      {:synced, ^sync} -> :ok
+      {:DOWN, ^ref, :process, ^stub, _reason} -> :stream_down
+    end
   end
 
   defp push_stream(control, %State{receiver: receiver}), do: receiver.(control)
@@ -446,7 +530,7 @@ defmodule ApiMock do
   # parked poll is the vehicle's one fetch in flight (see deliver_stream/2).
   defp await_proxy(%Task{ref: ref} = proxy, label, %State{} = state, last, fetch, finish) do
     receive do
-      {:"$gen_call", from, {action, _id}}
+      {:"$gen_call", from, {:fetch, action, _id}}
       when action in [:get_vehicle, :get_vehicle_with_state] and fetch == :answer_fetch ->
         # The vehicle's synchronous strict fetch inside the call handler —
         # answered from the queue through the regular exec path, so the serve
@@ -457,12 +541,12 @@ defmodule ApiMock do
         %State{} = state = state |> sync_stream() |> mark_served(event)
         await_proxy(proxy, label, advance_event(state), result, fetch, finish)
 
-      {:"$gen_call", from, {:stream, _vid, _receiver} = event} ->
+      {:"$gen_call", {caller, _tag} = from, {:stream, _vid, _receiver} = event} ->
         # The vehicle's synchronous stream connect inside the handler (a
         # settings toggle on, a reconnecting stream control): answered like
         # the regular handler and attributed to last_served — the serve
         # before the delivery.
-        {reply, state} = connect_stream(event, state)
+        {reply, state} = connect_stream(event, caller, state)
         GenServer.reply(from, reply)
         await_proxy(proxy, label, state, last, fetch, finish)
 

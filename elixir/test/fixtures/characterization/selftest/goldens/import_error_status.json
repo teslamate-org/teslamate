@@ -77,5 +77,9 @@
       "resume_timezone": "Etc/UTC",
       "state": "error"
     }
-  }
+  },
+  "logs": [
+    "[info] Importing 1 of 1 file(s) ...",
+    "[warning] '$directory/012018.csv' contains data for more than one vehicle: SelfTest -> OtherCar!"
+  ]
 }

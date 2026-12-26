@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Suspended (streaming): logging is suspended through the declared suspend_logging call, whose strict fetch is the second serve. An inactive stream control while suspended hits the branch 'stream inactive in suspended, fetching vehicle state', whose fetch finds the parked suspend poll in flight and starts none ('Fetch already in progress'). Every later serve goes to a suspend poll: the two online payloads keep the machine suspended without writing a position, the asleep payload sends it to sleep through :start. Pin: exactly two positions, state topic online, suspended, asleep, states online then asleep.",
+  "description": "Pins #6169: in the first minute the log says \"Falling asleep for:\" without a duration; the golden changes when that is fixed. Suspended (streaming): logging is suspended through the declared suspend_logging call, whose strict fetch is the second serve. An inactive stream control while suspended hits the branch 'stream inactive in suspended, fetching vehicle state', whose fetch finds the parked suspend poll in flight and starts none ('Fetch already in progress'). Every later serve goes to a suspend poll: the two online payloads keep the machine suspended without writing a position, the asleep payload sends it to sleep through :start. Pin: exactly two positions, state topic online, suspended, asleep, states online then asleep.",
   "events": [
     {
       "snapshot": true,

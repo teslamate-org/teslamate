@@ -42,6 +42,14 @@
     "states": [],
     "updates": []
   },
+  "logs": [
+    "[warning] Error / unknown vehicle state \"unknown\"\n\n$TeslaApi.Vehicle",
+    "[error] Error / :unknown",
+    "[error] Error / :unknown",
+    "[error] Error / :unknown",
+    "[error] Error / :unknown",
+    "[warning] Error / unknown vehicle state \"unknown\"\n\n$TeslaApi.Vehicle"
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -135,5 +143,14 @@
     "teslamate/cars/$car/state": ["unavailable"],
     "teslamate/cars/$car/trim_badging": [""],
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"]
-  }
+  },
+  "polls": [
+    "state",
+    "10 s: state",
+    "30 s: state",
+    "30 s: state",
+    "30 s: state",
+    "30 s: state",
+    "10 s: state"
+  ]
 }

@@ -142,5 +142,13 @@
       "resume_timezone": "Etc/UTC",
       "state": "complete"
     }
-  }
+  },
+  "logs": [
+    "[info] Importing 1 of 1 file(s) ...",
+    "[info] Start / :online",
+    "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+    "[info] Start / :offline",
+    "[info] Start / :asleep",
+    "[info] Import complete!"
+  ]
 }

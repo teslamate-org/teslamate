@@ -109,6 +109,14 @@
       "stream": "connect"
     }
   ],
+  "logs": [
+    "[info] Start / :offline",
+    "[info] Expecting imminent wakeup. Increasing polling frequency ...",
+    "[info] Fetch already in progress ...",
+    "[info] Start / :online",
+    "[warning] Stale payload timestamp 2024-01-01 00:00:00.000Z lies before the open state's start 2024-01-01 00:00:00.001000Z — dating the state change now",
+    "[info] Stream connecting ..."
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -280,5 +288,12 @@
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": [
+    "state",
+    "10 s: state",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data"
+  ]
 }

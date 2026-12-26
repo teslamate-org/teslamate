@@ -1,0 +1,37 @@
+{
+  "description": "Streaming turned on while the car is asleep: no stream is connected, as a sleeping car sends no data; it is connected once the car is online (twin of vehicle_settings_streaming_on). Pin: no interactions.",
+  "car": {
+    "efficiency": 0.153,
+    "eid": 42,
+    "model": "3",
+    "name": "blue",
+    "vid": 1000,
+    "vin": "5YJ3E1EA1KF000001"
+  },
+  "settings": {
+    "suspend_after_idle_min": 100000,
+    "suspend_min": 100000,
+    "use_streaming_api": false
+  },
+  "events": [
+    {
+      "vehicle": {
+        "display_name": "blue",
+        "state": "asleep"
+      }
+    },
+    {
+      "call": {
+        "update_car_settings": {
+          "use_streaming_api": true
+        }
+      }
+    },
+    {
+      "vehicle": {
+        "display_name": "blue",
+        "state": "asleep"
+      }
+    }
+  ]
+}

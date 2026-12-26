@@ -19,6 +19,7 @@
 - test(characterization): replay crashes, sign-outs, an unreliable stream and every MQTT value (#6163 - @JakobLichterfeld)
 - test(rust): check close_drive against the contract and cover more dashboard filters and the binary (#6163 - @JakobLichterfeld)
 - test(contract): pin every log message, limit and waiting time, and the start with its migrations, so that the Rust port has a test for each line it has to reproduce (#6163 - @JakobLichterfeld)
+- test(characterization): pin when a car is polled, what it is asked for and what is logged, so that the Rust port keeps no car awake that Elixir lets sleep (#6163 - @JakobLichterfeld)
 
 #### Dashboards
 

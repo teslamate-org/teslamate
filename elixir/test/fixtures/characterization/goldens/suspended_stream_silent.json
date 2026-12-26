@@ -177,6 +177,18 @@
       "stream": "disconnect"
     }
   ],
+  "logs": [
+    "[info] Start / :online",
+    "[info] Stream connecting ...",
+    "[info] Suspending logging [Triggered manually]",
+    "[info] Stream is blind (silent), not relying on it",
+    "[info] Vehicle is still online. Falling asleep for: 10 min",
+    "[info] Stream delivers data again",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Vehicle is still online. Falling asleep for: 10 min",
+    "[info] Stream disconnecting ...",
+    "[info] Start / :asleep"
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -350,5 +362,17 @@
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": [
+    "state",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "10 min: state",
+    "30 s: state, vehicle_data",
+    "15 s: state, vehicle_data",
+    "10 min: state",
+    "30 s: state",
+    "30 s: state",
+    "10 s: state"
+  ]
 }

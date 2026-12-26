@@ -408,5 +408,15 @@
       "resume_timezone": "Etc/UTC",
       "state": "complete"
     }
-  }
+  },
+  "logs": [
+    "[info] Importing 1 of 1 file(s) ...",
+    "[info] Start / :online",
+    "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+    "[info] Driving / Start",
+    "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+    "[info] Driving / Ended / 1 km – 7 min",
+    "[info] Start / :online",
+    "[info] Import complete!"
+  ]
 }

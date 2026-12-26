@@ -123,5 +123,6 @@
     "homeassistant/sensor/teslamate_$car/version/config": [""],
     "homeassistant/sensor/teslamate_$car/wheel_type/config": [""],
     "teslamate/cars/$car/healthy": [""]
-  }
+  },
+  "polls": ["state"]
 }

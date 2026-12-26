@@ -1,0 +1,37 @@
+{
+  "description": "Streaming turned off while the car is asleep and no position is known: without streaming the elevation shown is that of the terrain at the shown position, and without a position nothing is looked up (compare vehicle_settings_streaming_off).",
+  "car": {
+    "efficiency": 0.153,
+    "eid": 42,
+    "model": "3",
+    "name": "blue",
+    "vid": 1000,
+    "vin": "5YJ3E1EA1KF000001"
+  },
+  "settings": {
+    "suspend_after_idle_min": 100000,
+    "suspend_min": 100000,
+    "use_streaming_api": true
+  },
+  "events": [
+    {
+      "vehicle": {
+        "display_name": "blue",
+        "state": "asleep"
+      }
+    },
+    {
+      "call": {
+        "update_car_settings": {
+          "use_streaming_api": false
+        }
+      }
+    },
+    {
+      "vehicle": {
+        "display_name": "blue",
+        "state": "asleep"
+      }
+    }
+  ]
+}
