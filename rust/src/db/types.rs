@@ -102,4 +102,15 @@ mod tests {
         assert_eq!(from_nullable_column(None)?, None);
         Ok(())
     }
+
+    // Ecto writes `utc_datetime_usec`, and a date before 1970 has a negative
+    // number of microseconds since the epoch.
+    #[test]
+    fn keeps_microseconds_on_both_sides_of_the_epoch() -> Result<(), jiff::Error> {
+        for time in ["2024-05-01T12:30:00.123456Z", "1969-12-31T23:59:59.999999Z"] {
+            let timestamp: Timestamp = time.parse()?;
+            assert_eq!(from_column(to_column(timestamp))?, timestamp, "{time}");
+        }
+        Ok(())
+    }
 }

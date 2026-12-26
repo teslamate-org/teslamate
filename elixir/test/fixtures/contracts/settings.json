@@ -1,0 +1,1046 @@
+{
+  "description": "The settings page: what is accepted, how it is stored and what follows.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ],
+      "positions": [
+        {
+          "id": "positions_1",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.5,
+          "longitude": 13.4
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "units",
+      "given": {
+        "database": {},
+        "global": {
+          "unit_of_length": "mi",
+          "unit_of_temperature": "F",
+          "unit_of_pressure": "psi"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "unit_of_length": "mi",
+                "unit_of_temperature": "F",
+                "unit_of_pressure": "psi"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "another preferred range recalculates the efficiency of every car",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "end_battery_level": 80,
+              "charge_energy_added": 15.0,
+              "start_rated_range_km": 100,
+              "end_rated_range_km": 200,
+              "start_ideal_range_km": 100,
+              "end_ideal_range_km": 220
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "duration_min": 60,
+              "end_battery_level": 80,
+              "charge_energy_added": 15.0,
+              "start_rated_range_km": 100,
+              "end_rated_range_km": 200,
+              "start_ideal_range_km": 100,
+              "end_ideal_range_km": 220
+            }
+          ]
+        },
+        "global": {
+          "preferred_range": "ideal"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": [
+          "[info] Derived efficiency factor: 130.0 Wh/km (2x confirmed)"
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "preferred_range": "ideal"
+              }
+            }
+          },
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.13
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a URL is stored without spaces and the slash at its end",
+      "given": {
+        "database": {},
+        "global": {
+          "base_url": " https://example.com/teslamate/ ",
+          "grafana_url": "http://localhost:3000"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "base_url": "https://example.com/teslamate",
+                "grafana_url": "http://localhost:3000"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an empty URL removes it",
+      "given": {
+        "database": {
+          "settings": [
+            {
+              "id": "settings_1",
+              "base_url": "https://example.com"
+            }
+          ]
+        },
+        "global": {
+          "base_url": " "
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "base_url": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a URL needs a scheme",
+      "given": {
+        "database": {},
+        "global": {
+          "base_url": "example.com"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "base_url": ["is missing a scheme (e.g. https)"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a URL is http or https",
+      "given": {
+        "database": {},
+        "global": {
+          "grafana_url": "ftp://example.com"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "grafana_url": ["invalid scheme"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a URL without a host",
+      "source": "TeslaMate.Settings.GlobalSettings has the error \"is missing a host\" for it",
+      "pins": "#6154: a URL without a host is accepted",
+      "given": {
+        "database": {},
+        "global": {
+          "base_url": "https:///teslamate"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "base_url": "https:///teslamate"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a language Nominatim does not know",
+      "given": {
+        "database": {},
+        "global": {
+          "language": "xx"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "language": ["is not supported"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the capacity of the new battery is stored to two places",
+      "given": {
+        "database": {},
+        "car": {
+          "car_id": "cars_1",
+          "usable_kwh_new": "72.505"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "usable_kwh_new": 72.51
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a capacity that rounds to 0 is refused",
+      "given": {
+        "database": {},
+        "car": {
+          "car_id": "cars_1",
+          "usable_kwh_new": "0.004"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "usable_kwh_new": ["must be greater than 0"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a capacity of 1000 kWh is refused",
+      "given": {
+        "database": {},
+        "car": {
+          "car_id": "cars_1",
+          "usable_kwh_new": "1000"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "usable_kwh_new": ["must be less than 1000"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a capacity that rounds to 1000 kWh is refused",
+      "given": {
+        "database": {},
+        "car": {
+          "car_id": "cars_1",
+          "usable_kwh_new": "999.996"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "usable_kwh_new": ["must be less than 1000"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the settings for sleep",
+      "given": {
+        "database": {},
+        "car": {
+          "car_id": "cars_1",
+          "suspend_min": 12,
+          "suspend_after_idle_min": 3,
+          "req_not_unlocked": true,
+          "use_streaming_api": false
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "suspend_min": 12,
+                "suspend_after_idle_min": 3,
+                "req_not_unlocked": true,
+                "use_streaming_api": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "another language fetches the addresses again: places are translated, name and road stay",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 0,
+              "osm_type": "unknown",
+              "display_name": "Unknown",
+              "latitude": 0,
+              "longitude": 0,
+              "raw": {}
+            }
+          ]
+        },
+        "global": {
+          "language": "de"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "48.1",
+                "lon": "11.5",
+                "display_name": "München, Deutschland",
+                "name": "Laden",
+                "address": {
+                  "road": "Straße",
+                  "city": "München",
+                  "country": "Deutschland"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": "ok",
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "language": "de"
+              }
+            }
+          },
+          "addresses": {
+            "updated": {
+              "addresses_1": {
+                "display_name": "München, Deutschland",
+                "city": "München",
+                "country": "Deutschland"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an address missing in the answer is looked up by its coordinates",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            }
+          ]
+        },
+        "global": {
+          "language": "de"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": []
+          },
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "48.1",
+              "lon": "11.5",
+              "display_name": "München, Deutschland",
+              "name": "Laden",
+              "address": {
+                "road": "Straße",
+                "city": "München",
+                "country": "Deutschland"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "ok",
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)",
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=48.100000&lon=11.500000",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "language": "de"
+              }
+            }
+          },
+          "addresses": {
+            "updated": {
+              "addresses_1": {
+                "display_name": "München, Deutschland",
+                "city": "München",
+                "country": "Deutschland"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an address whose coordinates are another place now stays as it is",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            }
+          ]
+        },
+        "global": {
+          "language": "de"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": []
+          },
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 9,
+              "osm_type": "way",
+              "lat": "48.1",
+              "lon": "11.5",
+              "display_name": "München, Deutschland",
+              "name": "Laden",
+              "address": {
+                "road": "Straße",
+                "city": "München",
+                "country": "Deutschland"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "ok",
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)",
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)",
+          "[warning] Address does not match! Skipping …\n\n  osm_id: 1 -> 9\n  osm_type: way -> way"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=48.100000&lon=11.500000",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "language": "de"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "if the addresses cannot be fetched, nothing changes",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            }
+          ]
+        },
+        "global": {
+          "language": "de"
+        },
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "timeout"
+        },
+        "logs": [
+          "[error] GET https://nominatim.openstreetmap.org/lookup -> error: :timeout ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "without a row of settings the change is refused",
+      "given": {
+        "database": {
+          "settings": []
+        },
+        "global": {
+          "unit_of_length": "mi",
+          "unit_of_temperature": "F",
+          "unit_of_pressure": "psi"
+        }
+      },
+      "expect": {
+        "result": {
+          "refused": "settings table is corrupted"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "with two rows of settings the change is refused",
+      "given": {
+        "database": {
+          "settings": [
+            {
+              "id": "settings_1"
+            },
+            {
+              "id": "settings_2"
+            }
+          ]
+        },
+        "global": {
+          "unit_of_length": "mi",
+          "unit_of_temperature": "F",
+          "unit_of_pressure": "psi"
+        }
+      },
+      "expect": {
+        "result": {
+          "refused": "settings table is corrupted"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "an empty capacity removes the one of the new battery",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_2",
+              "usable_kwh_new": 72.5
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "settings_id": "car_settings_2"
+            }
+          ]
+        },
+        "car": {
+          "car_id": "cars_2",
+          "usable_kwh_new": ""
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_2": {
+                "usable_kwh_new": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "if an address missing in the answer cannot be looked up either, nothing changes",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            }
+          ]
+        },
+        "global": {
+          "language": "de"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": []
+          },
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "timeout"
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)",
+          "[error] GET https://nominatim.openstreetmap.org/reverse -> error: :timeout ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19"
+          },
+          {
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=48.100000&lon=11.500000"
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "the languages Nominatim is asked in",
+      "given": {
+        "languages": [
+          "ar",
+          "az",
+          "be",
+          "bg",
+          "br",
+          "bs",
+          "ca",
+          "cs",
+          "cy",
+          "da",
+          "de",
+          "el",
+          "en",
+          "es",
+          "et",
+          "fi",
+          "fr",
+          "fy",
+          "ga",
+          "gd",
+          "he",
+          "hr",
+          "hu",
+          "hy",
+          "is",
+          "it",
+          "ja",
+          "ja-Latn",
+          "ja_kana",
+          "ka",
+          "kk",
+          "kn",
+          "ko",
+          "ko-Latn",
+          "la",
+          "lb",
+          "lt",
+          "lv",
+          "mk",
+          "mt",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "rm",
+          "ro",
+          "ru",
+          "sk",
+          "sl",
+          "sq",
+          "sr",
+          "sr-Latn",
+          "sv",
+          "th",
+          "tr",
+          "uk",
+          "zh",
+          "xx",
+          "en-US",
+          "",
+          "zh_Hans"
+        ]
+      },
+      "expect": {
+        "result": [
+          "ar",
+          "az",
+          "be",
+          "bg",
+          "br",
+          "bs",
+          "ca",
+          "cs",
+          "cy",
+          "da",
+          "de",
+          "el",
+          "en",
+          "es",
+          "et",
+          "fi",
+          "fr",
+          "fy",
+          "ga",
+          "gd",
+          "he",
+          "hr",
+          "hu",
+          "hy",
+          "is",
+          "it",
+          "ja",
+          "ja-Latn",
+          "ja_kana",
+          "ka",
+          "kk",
+          "kn",
+          "ko",
+          "ko-Latn",
+          "la",
+          "lb",
+          "lt",
+          "lv",
+          "mk",
+          "mt",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "rm",
+          "ro",
+          "ru",
+          "sk",
+          "sl",
+          "sq",
+          "sr",
+          "sr-Latn",
+          "sv",
+          "th",
+          "tr",
+          "uk",
+          "zh"
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "the addresses are fetched again 50 at a time",
+      "given": {
+        "known_addresses": 101
+      },
+      "expect": {
+        "result": [50, 50, 1],
+        "database": {}
+      }
+    },
+    {
+      "name": "another language translates every part of an address that is a place",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {},
+              "county": "Munich district",
+              "neighbourhood": "Old town",
+              "state": "Bavaria",
+              "state_district": "Upper Bavaria",
+              "postcode": "80331",
+              "house_number": "1"
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 0,
+              "osm_type": "unknown",
+              "display_name": "Unknown",
+              "latitude": 0,
+              "longitude": 0,
+              "raw": {}
+            }
+          ]
+        },
+        "global": {
+          "language": "de"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "48.1",
+                "lon": "11.5",
+                "display_name": "München, Deutschland",
+                "name": "Laden",
+                "address": {
+                  "city": "München",
+                  "county": "Landkreis München",
+                  "neighbourhood": "Altstadt",
+                  "state": "Bayern",
+                  "state_district": "Oberbayern",
+                  "country": "Deutschland",
+                  "postcode": "80332",
+                  "house_number": "2",
+                  "road": "Straße"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": "ok",
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19"
+          }
+        ],
+        "database": {
+          "addresses": {
+            "updated": {
+              "addresses_1": {
+                "city": "München",
+                "country": "Deutschland",
+                "county": "Landkreis München",
+                "display_name": "München, Deutschland",
+                "neighbourhood": "Altstadt",
+                "state": "Bayern",
+                "state_district": "Oberbayern"
+              }
+            }
+          },
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "language": "de"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 
 mod close_drive;
 mod common;
+mod contracts;
 mod database;
 mod drives;
 mod pool;

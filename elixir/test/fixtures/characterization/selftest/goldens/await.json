@@ -98,6 +98,7 @@
       }
     ]
   },
+  "logs": ["[info] Start / :online", "[info] Start / :asleep"],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -270,5 +271,6 @@
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": ["state, vehicle_data", "15 s: vehicle_data", "10 s: state"]
 }

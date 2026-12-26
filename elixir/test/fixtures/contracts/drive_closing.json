@@ -1,0 +1,1163 @@
+{
+  "description": "Closing a drive: aggregating its positions, or deleting it.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "the aggregates of a drive",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "elevation": 30,
+              "speed": 0,
+              "power": 0,
+              "outside_temp": 10,
+              "inside_temp": 20
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:05:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1004.0,
+              "ideal_battery_range_km": 315,
+              "rated_battery_range_km": 295,
+              "elevation": 50,
+              "speed": 80,
+              "power": 40,
+              "outside_temp": 11,
+              "inside_temp": 20.5
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:30",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 35,
+              "speed": 0,
+              "power": -30,
+              "outside_temp": 13,
+              "inside_temp": 21
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:30",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_3",
+                "duration_min": 11,
+                "ascent": 20,
+                "descent": 15,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300,
+                "end_rated_range_km": 290,
+                "speed_max": 80,
+                "power_max": 40,
+                "power_min": -30,
+                "outside_temp_avg": 11.3,
+                "inside_temp_avg": 20.5
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "positions are taken by date, not in the order they were stored",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:00",
+                "start_position_id": "positions_2",
+                "end_position_id": "positions_1",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "of two positions with the same date the one stored later is the last",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1004.0,
+              "ideal_battery_range_km": 315,
+              "rated_battery_range_km": 295,
+              "elevation": 30
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_3",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "half a minute is rounded up",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:30",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:01:30",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_2",
+                "duration_min": 2,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the geofences at both ends",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.6,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            }
+          ],
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50
+            },
+            {
+              "id": "geofences_2",
+              "name": "Home",
+              "latitude": 52.6,
+              "longitude": 13.4,
+              "radius": 50
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_2",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290,
+                "start_geofence_id": "geofences_1",
+                "end_geofence_id": "geofences_2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a sum of altitude above the maximum of the column becomes 0",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "elevation": 0
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1001.0,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "elevation": 20000
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:02:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1002.0,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "elevation": 0
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:03:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1003.0,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "elevation": 20000
+            },
+            {
+              "id": "positions_5",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:04:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1004.0,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "elevation": 10000
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:04:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_5",
+                "duration_min": 4,
+                "ascent": 0,
+                "descent": 30000,
+                "start_km": 1000.0,
+                "end_km": 1004.0,
+                "distance": 4.0,
+                "start_ideal_range_km": 320,
+                "end_ideal_range_km": 320,
+                "start_rated_range_km": 300,
+                "end_rated_range_km": 300
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the start date is that of the first position",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:11:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:11:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_2",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290,
+                "start_date": "2024-01-01T10:01:00"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive with a single position is deleted, the position stays",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "deleted",
+        "database": {
+          "drives": {
+            "deleted": ["drives_1"]
+          },
+          "positions": {
+            "updated": {
+              "positions_1": {
+                "drive_id": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive shorter than 10 m is deleted",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.009,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "deleted",
+        "database": {
+          "drives": {
+            "deleted": ["drives_1"]
+          },
+          "positions": {
+            "updated": {
+              "positions_1": {
+                "drive_id": null
+              },
+              "positions_2": {
+                "drive_id": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive of 10 m is kept",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 0.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 0.01,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_2",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 0.0,
+                "end_km": 0.01,
+                "distance": 0.01,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive whose last position has no odometer ends at the last known one",
+      "pins": "#6161: the drive has no distance and no end_km",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:05:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1004.0,
+              "ideal_battery_range_km": 315,
+              "rated_battery_range_km": 295,
+              "elevation": 30
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_3",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 315,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 295
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive without a single range keeps its distance and times",
+      "pins": "#6160: the drive is deleted, however long it was",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1001.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:02:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1002.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:03:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1003.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_5",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:04:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1004.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_6",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:05:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1005.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_7",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:06:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1006.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_8",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:07:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1007.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_9",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:08:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_10",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:09:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1009.0,
+              "elevation": 30
+            },
+            {
+              "id": "positions_11",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1010.0,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "deleted",
+        "database": {
+          "drives": {
+            "deleted": ["drives_1"]
+          },
+          "positions": {
+            "updated": {
+              "positions_1": {
+                "drive_id": null
+              },
+              "positions_2": {
+                "drive_id": null
+              },
+              "positions_3": {
+                "drive_id": null
+              },
+              "positions_4": {
+                "drive_id": null
+              },
+              "positions_5": {
+                "drive_id": null
+              },
+              "positions_6": {
+                "drive_id": null
+              },
+              "positions_7": {
+                "drive_id": null
+              },
+              "positions_8": {
+                "drive_id": null
+              },
+              "positions_9": {
+                "drive_id": null
+              },
+              "positions_10": {
+                "drive_id": null
+              },
+              "positions_11": {
+                "drive_id": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive whose positions lack the terrain elevation is queued for it",
+      "source": "TeslaMate.Log.close_drive/1 and the migration create_terrain_elevation_queue",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:10:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1008.5,
+              "ideal_battery_range_km": 310,
+              "rated_battery_range_km": 290
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:10:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_2",
+                "duration_min": 10,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1008.5,
+                "distance": 8.5,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 310,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 290
+              }
+            }
+          },
+          "terrain_elevation_queue": {
+            "inserted": [
+              {
+                "drive_id": "drives_1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a poll that a late stream position shows to lie in no stream gap loses its terrain elevation",
+      "source": "TeslaMate.Log.close_drive/1: a poll takes the terrain elevation only after two polls without a stream position",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1000.0,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1001.0,
+              "ideal_battery_range_km": 319,
+              "rated_battery_range_km": 299
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:03:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1003.0,
+              "ideal_battery_range_km": 317,
+              "rated_battery_range_km": 297,
+              "elevation": 60
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:04:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1004.0,
+              "ideal_battery_range_km": 316,
+              "rated_battery_range_km": 296
+            },
+            {
+              "id": "positions_5",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:02:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1",
+              "odometer": 1002.0,
+              "elevation": 30
+            }
+          ]
+        },
+        "drive": "drives_1"
+      },
+      "expect": {
+        "result": "closed",
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_date": "2024-01-01T10:04:00",
+                "start_position_id": "positions_1",
+                "end_position_id": "positions_4",
+                "duration_min": 4,
+                "ascent": 0,
+                "descent": 0,
+                "start_km": 1000.0,
+                "end_km": 1004.0,
+                "distance": 4.0,
+                "start_ideal_range_km": 320.0,
+                "end_ideal_range_km": 316,
+                "start_rated_range_km": 300.0,
+                "end_rated_range_km": 296
+              }
+            }
+          },
+          "positions": {
+            "updated": {
+              "positions_3": {
+                "elevation": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

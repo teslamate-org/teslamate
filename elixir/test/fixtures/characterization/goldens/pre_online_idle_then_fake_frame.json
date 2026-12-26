@@ -56,6 +56,14 @@
       "stream": "connect"
     }
   ],
+  "logs": [
+    "[info] Start / :asleep",
+    "[info] Vehicle online, connect stream to check for real online",
+    "[info] Stream connecting ...",
+    "[info] Stream :inactive in state :asleep, seems to have been a fake online",
+    "[debug] $TeslaApi.Stream.Data",
+    "[warning] Subsystem check detected: power is nil, but pre_online_check is :idle, shouldn't be possible, treating as fake online"
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -167,5 +175,6 @@
     "teslamate/cars/$car/state": ["asleep"],
     "teslamate/cars/$car/trim_badging": [""],
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"]
-  }
+  },
+  "polls": ["state", "10 s: state", "30 s: state", "30 s: state"]
 }

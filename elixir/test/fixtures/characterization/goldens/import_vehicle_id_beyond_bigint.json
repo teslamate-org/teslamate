@@ -304,5 +304,17 @@
       "resume_timezone": "Etc/UTC",
       "state": "complete"
     }
-  }
+  },
+  "logs": [
+    "[info] Importing 1 of 1 file(s) ...",
+    "[info] Start / :online",
+    "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+    "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+    "[info] Driving / Start",
+    "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+    "[info] Driving / Ended / 1 km – 3 min",
+    "[info] Start / :online",
+    "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+    "[info] Import complete!"
+  ]
 }

@@ -1,0 +1,297 @@
+{
+  "description": "How many failed requests a service may have before TeslaMate leaves it alone, and for how long.",
+  "cases": [
+    {
+      "name": "the data of a car: more than 3 failures within 10 minutes, for 5 minutes",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "service": "car",
+        "failures_at_min": [0, 0, 0, 9.9]
+      },
+      "expect": {
+        "result": {
+          "from_min": 9.9,
+          "for_min": 5
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the data of a car: the first of 4 failures does not count any more after 10 minutes",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "service": "car",
+        "failures_at_min": [0, 0, 0, 10]
+      },
+      "expect": {
+        "result": {
+          "from_min": null,
+          "for_min": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a car Tesla does not know: more than 8 failures within 20 minutes",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "service": "car_not_found",
+        "failures_at_min": [0, 0, 0, 0, 0, 0, 0, 0, 19.9]
+      },
+      "expect": {
+        "result": {
+          "from_min": 19.9,
+          "for_min": 10
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a car Tesla does not know: the first of 9 failures does not count any more after 20 minutes",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "service": "car_not_found",
+        "failures_at_min": [0, 0, 0, 0, 0, 0, 0, 0, 20]
+      },
+      "expect": {
+        "result": {
+          "from_min": null,
+          "for_min": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the tokens: more than 5 refusals within 10 minutes, until the user signs in again",
+      "given": {
+        "database": {},
+        "service": "account",
+        "failures_at_min": [0, 0, 0, 0, 0, 9.9]
+      },
+      "expect": {
+        "result": {
+          "from_min": 9.9,
+          "for_min": 599940
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the tokens: the first of 6 failures does not count any more after 10 minutes",
+      "given": {
+        "database": {},
+        "service": "account",
+        "failures_at_min": [0, 0, 0, 0, 0, 10]
+      },
+      "expect": {
+        "result": {
+          "from_min": null,
+          "for_min": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "addresses: more than 5 failures within 3 minutes, for 15 minutes",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_1"
+            }
+          ]
+        },
+        "service": "addresses",
+        "failures_at_min": [0, 0, 0, 0, 0, 2.9]
+      },
+      "expect": {
+        "result": {
+          "from_min": 2.9,
+          "for_min": 15
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK"
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "addresses: the first of 6 failures does not count any more after 3 minutes",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_1"
+            }
+          ]
+        },
+        "service": "addresses",
+        "failures_at_min": [0, 0, 0, 0, 0, 3]
+      },
+      "expect": {
+        "result": {
+          "from_min": null,
+          "for_min": null
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK"
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "elevations: more than 2 failures within 3 minutes, for 15 minutes",
+      "given": {
+        "database": {},
+        "service": "elevations",
+        "failures_at_min": [0, 0, 2.9]
+      },
+      "expect": {
+        "result": {
+          "from_min": 2.9,
+          "for_min": 15
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."],
+        "database": {}
+      }
+    },
+    {
+      "name": "elevations: the first of 3 failures does not count any more after 3 minutes",
+      "given": {
+        "database": {},
+        "service": "elevations",
+        "failures_at_min": [0, 0, 3]
+      },
+      "expect": {
+        "result": {
+          "from_min": null,
+          "for_min": null
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."],
+        "database": {}
+      }
+    }
+  ]
+}

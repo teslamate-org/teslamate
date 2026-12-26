@@ -1,0 +1,437 @@
+{
+  "description": "Whether a newer TeslaMate is out, from GitHub's latest release.",
+  "cases": [
+    {
+      "name": "a newer release",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.1",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "4.6.1",
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[info] Update available: 4.6.0 -> 4.6.1"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the running release",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] No update available"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "versions are compared as numbers",
+      "given": {
+        "version": "4.9.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.10.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "4.10.0",
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[info] Update available: 4.9.0 -> 4.10.0"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a release is newer than its development version",
+      "source": "Semantic Versioning 2.0.0, item 11",
+      "given": {
+        "version": "4.7.0-dev",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.7.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": "4.7.0",
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[info] Update available: 4.7.0-dev -> 4.7.0"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a development version is newer than the release before it",
+      "given": {
+        "version": "4.7.0-dev",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.0",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] No update available"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a prerelease is no update",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v5.0.0",
+              "prerelease": true,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] Prerelease available: 5.0.0"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a draft is no update",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v5.0.0",
+              "prerelease": false,
+              "draft": true
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] Prerelease available: 5.0.0"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a tag that is no version",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "vnext",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[warning] Update check failed: :invalid_release_tag"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GitHub's rate limit",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 403,
+            "body": {
+              "message": "API rate limit exceeded"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[warning] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 403 ($n ms)",
+          "[warning] Update check failed: [\n  reason: \"Unexpected response\",\n  env: $Tesla.Env\n]"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GitHub cannot be reached",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "error": "nxdomain"
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[error] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> error: :nxdomain ($n ms)",
+          "[warning] Update check failed: :nxdomain"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that is no release",
+      "given": {
+        "version": "4.6.0",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "message": "moved"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[warning] Update check failed: :invalid_response"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the first check is 5 minutes after the start, the next ones are 3 days apart",
+      "given": {
+        "version": "4.6.0",
+        "asked": "from_the_start",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.0",
+              "prerelease": false,
+              "draft": false
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v4.6.1",
+              "prerelease": false,
+              "draft": false
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "first_check_after_min": 5.0,
+          "then_every_h": 72.0,
+          "at_first": null,
+          "after_checks": [null, "4.6.1"]
+        },
+        "logs": [
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] No update available",
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[info] Update available: 4.6.0 -> 4.6.1"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a page does not wait for a check that is running",
+      "given": {
+        "version": "4.6.0",
+        "asked": "during_a_check"
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "a page gets no update while the check is not running",
+      "given": {
+        "version": "4.6.0",
+        "asked": "while_down"
+      },
+      "expect": {
+        "result": null
+      }
+    }
+  ]
+}

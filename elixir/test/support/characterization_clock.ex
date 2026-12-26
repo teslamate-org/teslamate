@@ -9,7 +9,10 @@ defmodule TeslaMate.Characterization.Clock do
   increases with every API serve — at least one millisecond, or the
   payload's own time when that lies further ahead — advanced at the serve
   boundary before the vehicle processes the payload; an explicit
-  `{"clock": <epoch ms>}` event sets it forward. One replay runs at a time, so one ETS entry holds it.
+  `{"clock": <epoch ms>}` event sets it forward. The interval as the vehicle
+  asked for it is kept until the poll that follows (`take_interval/0`), so that
+  a golden tells seconds from minutes. One replay runs at a time, so one ETS
+  table holds it.
   """
 
   @behaviour TeslaMate.Vehicles.Vehicle.Clock
@@ -26,8 +29,18 @@ defmodule TeslaMate.Characterization.Clock do
       :ets.new(@table, [:named_table, :public, :set, read_concurrency: true])
     end
 
-    :ets.insert(@table, {:now, initial_ms})
+    :ets.insert(@table, now: initial_ms, interval: nil)
     :ok
+  end
+
+  @doc """
+  The interval set last, `"15 s"` or `"10 min"`, or nil if none was set since
+  the last call.
+  """
+  def take_interval do
+    [{:interval, interval}] = :ets.lookup(@table, :interval)
+    :ets.insert(@table, {:interval, nil})
+    interval
   end
 
   @doc "Advances to a payload time; older payloads never move the clock back."
@@ -74,5 +87,8 @@ defmodule TeslaMate.Characterization.Clock do
   def diff_seconds(a, b), do: DateTime.diff(a, b, :second)
 
   @impl true
-  def fetch_timeout(n, _unit), do: round(n)
+  def fetch_timeout(n, unit) do
+    :ets.insert(@table, {:interval, "#{n} #{Map.fetch!(%{seconds: "s", minutes: "min"}, unit)}"})
+    round(n)
+  end
 end

@@ -434,6 +434,30 @@ defmodule TeslaMate.CharacterizationTest do
   end
 
   @tag :tmp_dir
+  test "an unknown mqtt setting raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("mqtt key probe", [park_event(1_704_067_200_000)])
+      |> Map.put("mqtt", %{"prefix" => "ha"})
+
+    assert_raise ArgumentError,
+                 ~r/mqtt takes discovery, .*namespace.*, got keys \["prefix"\]/,
+                 fn ->
+                   Characterization.record_pair(tmp_pair(tmp, "mqtt_key", scenario))
+                 end
+  end
+
+  @tag :tmp_dir
+  test "an empty mqtt text raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("mqtt text probe", [park_event(1_704_067_200_000)])
+      |> Map.put("mqtt", %{"namespace" => ""})
+
+    assert_raise ArgumentError, ~r/mqtt.namespace must be a text, got ""/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "mqtt_text", scenario))
+    end
+  end
+
+  @tag :tmp_dir
   test "an empty seed raises", %{tmp_dir: tmp} do
     scenario =
       base_scenario("seed empty probe", [%{"vehicle" => %{"state" => "asleep"}}])
@@ -504,6 +528,57 @@ defmodule TeslaMate.CharacterizationTest do
     # the section diverges from the capture that carries it.
     assert {["interactions"], :__missing__, _} =
              Characterization.diff(Map.delete(golden, "interactions"), golden)
+  end
+
+  @tag :tmp_dir
+  test "the polls section has what each poll asks for and the interval before it", %{tmp_dir: tmp} do
+    t0 = 1_704_067_200_000
+    snapshot = &Map.put(park_event(&1), "snapshot", true)
+
+    scenario =
+      base_scenario("polls probe", [
+        snapshot.(t0),
+        %{"call" => "suspend_logging"},
+        park_event(t0 + 10_000),
+        %{"call" => "resume_logging"},
+        snapshot.(t0 + 20_000),
+        park_event(t0 + 30_000)
+      ])
+      |> Map.update!(
+        "settings",
+        &Map.merge(&1, %{"suspend_min" => 10, "use_streaming_api" => false})
+      )
+
+    pair = tmp_pair(tmp, "polls", scenario)
+    Characterization.record_pair(pair)
+    golden = pair.golden_path |> File.read!() |> Characterization.read_golden()
+
+    assert golden["polls"] == [
+             "state, vehicle_data",
+             "15 s: vehicle_data",
+             "10 min: state, vehicle_data",
+             "15 s: vehicle_data",
+             "15 s: vehicle_data"
+           ]
+
+    changed = put_in(golden, ["polls", Access.at(2)], "10 s: state, vehicle_data")
+    assert Characterization.diff(changed, golden) != nil
+  end
+
+  @tag :tmp_dir
+  test "a running poll that fails without a suspend_logging call raises", %{tmp_dir: tmp} do
+    t0 = 1_704_067_200_000
+
+    scenario =
+      base_scenario("running_poll probe", [
+        park_event(t0),
+        %{"call" => "resume_logging", "running_poll" => %{"error" => "timeout"}},
+        park_event(t0 + 10_000)
+      ])
+
+    assert_raise RuntimeError, ~r/a running_poll is an error next to a suspend_logging/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "running_poll", scenario))
+    end
   end
 
   @tag :tmp_dir

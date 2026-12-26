@@ -1,0 +1,527 @@
+{
+  "description": "Looking up the terrain elevation of a position, which every car shares.",
+  "cases": [
+    {
+      "name": "the elevation",
+      "given": {
+        "source": [
+          {
+            "elevation": 34
+          }
+        ],
+        "steps": ["look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "elevation": 34
+            }
+          ],
+          "asked": 1
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
+      }
+    },
+    {
+      "name": "a place without data",
+      "given": {
+        "source": [
+          {
+            "elevation": null
+          }
+        ],
+        "steps": ["look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "elevation": null
+            }
+          ],
+          "asked": 1
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
+      }
+    },
+    {
+      "name": "a failed lookup",
+      "given": {
+        "source": [
+          {
+            "error": "nxdomain"
+          }
+        ],
+        "steps": ["look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "nxdomain"
+            }
+          ],
+          "asked": 1
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
+      }
+    },
+    {
+      "name": "a lookup that crashes is a failed one",
+      "given": {
+        "source": [
+          {
+            "crash": true
+          },
+          {
+            "elevation": 34
+          }
+        ],
+        "steps": ["look_up", "look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "crashed"
+            },
+            {
+              "elevation": 34
+            }
+          ],
+          "asked": 2
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}"
+        ]
+      }
+    },
+    {
+      "name": "a car does not wait for a slow lookup, and meanwhile none starts",
+      "given": {
+        "source": [
+          {
+            "elevation": 34,
+            "slow": true
+          },
+          {
+            "elevation": 35
+          }
+        ],
+        "steps": ["look_up", "look_up", "finish", "look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "timeout"
+            },
+            {
+              "error": "unavailable"
+            },
+            "ok",
+            {
+              "elevation": 35
+            }
+          ],
+          "asked": 2
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
+      }
+    },
+    {
+      "name": "a slow lookup that fails",
+      "given": {
+        "source": [
+          {
+            "error": "nxdomain",
+            "slow": true
+          },
+          {
+            "elevation": 35
+          }
+        ],
+        "steps": ["look_up", "finish", "look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "timeout"
+            },
+            "ok",
+            {
+              "elevation": 35
+            }
+          ],
+          "asked": 2
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
+      }
+    },
+    {
+      "name": "a slow lookup that crashes",
+      "given": {
+        "source": [
+          {
+            "crash": true,
+            "slow": true
+          },
+          {
+            "elevation": 35
+          }
+        ],
+        "steps": ["look_up", "finish", "look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "timeout"
+            },
+            "ok",
+            {
+              "elevation": 35
+            }
+          ],
+          "asked": 2
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}"
+        ]
+      }
+    },
+    {
+      "name": "a stored position waits for a slow lookup, a car does not",
+      "given": {
+        "source": [
+          {
+            "elevation": 34,
+            "slow": true
+          }
+        ],
+        "steps": [
+          {
+            "await_during": ["look_up"]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "meanwhile": [
+                {
+                  "error": "unavailable"
+                }
+              ],
+              "awaited": {
+                "elevation": 34
+              }
+            }
+          ],
+          "asked": 1
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
+      }
+    },
+    {
+      "name": "a stored position waits for a slow lookup that fails",
+      "given": {
+        "source": [
+          {
+            "error": "nxdomain",
+            "slow": true
+          }
+        ],
+        "steps": [
+          {
+            "await_during": []
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "meanwhile": [],
+              "awaited": {
+                "error": "nxdomain"
+              }
+            }
+          ],
+          "asked": 1
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
+      }
+    },
+    {
+      "name": "a stored position waits for a slow lookup that crashes",
+      "given": {
+        "source": [
+          {
+            "crash": true,
+            "slow": true
+          }
+        ],
+        "steps": [
+          {
+            "await_during": []
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "meanwhile": [],
+              "awaited": {
+                "error": "crashed"
+              }
+            }
+          ],
+          "asked": 1
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}"
+        ]
+      }
+    },
+    {
+      "name": "after three failures within three minutes the data is not asked any more",
+      "given": {
+        "source": [
+          {
+            "error": "nxdomain"
+          },
+          {
+            "crash": true
+          },
+          {
+            "error": "nxdomain"
+          }
+        ],
+        "steps": ["look_up", "look_up", "look_up", "look_up", "await"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "nxdomain"
+            },
+            {
+              "error": "crashed"
+            },
+            {
+              "error": "nxdomain"
+            },
+            {
+              "error": "unavailable"
+            },
+            {
+              "error": "unavailable"
+            }
+          ],
+          "asked": 3
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[warning] Elevation query failed: :nxdomain",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
+      }
+    },
+    {
+      "name": "a place without data is no failure",
+      "given": {
+        "source": [
+          {
+            "elevation": null
+          },
+          {
+            "elevation": null
+          },
+          {
+            "elevation": null
+          },
+          {
+            "elevation": null
+          },
+          {
+            "elevation": 34
+          }
+        ],
+        "steps": ["look_up", "look_up", "look_up", "look_up", "look_up"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "elevation": null
+            },
+            {
+              "elevation": null
+            },
+            {
+              "elevation": null
+            },
+            {
+              "elevation": null
+            },
+            {
+              "elevation": 34
+            }
+          ],
+          "asked": 5
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
+      }
+    },
+    {
+      "name": "disabled",
+      "given": {
+        "source": [],
+        "steps": ["look_up", "await"],
+        "disabled": true
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "unavailable"
+            },
+            {
+              "error": "unavailable"
+            }
+          ],
+          "asked": 0
+        }
+      }
+    },
+    {
+      "name": "two stored positions wait for a slow lookup, and the second is looked up after the first",
+      "given": {
+        "source": [
+          {
+            "elevation": 34,
+            "slow": true
+          },
+          {
+            "elevation": 35
+          }
+        ],
+        "steps": [
+          {
+            "await_during": ["await"]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "meanwhile": [
+                {
+                  "elevation": 35
+                }
+              ],
+              "awaited": {
+                "elevation": 34
+              }
+            }
+          ],
+          "asked": 2
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
+      }
+    },
+    {
+      "name": "while the lookups are not running, a car and a stored position get no elevation",
+      "given": {
+        "source": [
+          {
+            "elevation": 34
+          }
+        ],
+        "steps": ["look_up", "down", "look_up", "await"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "elevation": 34
+            },
+            "ok",
+            {
+              "error": "unavailable"
+            },
+            {
+              "error": "unavailable"
+            }
+          ],
+          "asked": 1
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
+      }
+    },
+    {
+      "name": "a car waits 100 ms",
+      "given": {
+        "source": [
+          {
+            "elevation": 34,
+            "slow": true
+          }
+        ],
+        "steps": ["look_up", "finish"],
+        "default_time": true
+      },
+      "expect": {
+        "result": {
+          "asked": 1,
+          "steps": [
+            {
+              "error": "timeout"
+            },
+            "ok"
+          ]
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 100ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
+      }
+    }
+  ]
+}

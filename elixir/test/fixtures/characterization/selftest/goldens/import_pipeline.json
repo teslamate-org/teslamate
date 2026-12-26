@@ -115,5 +115,10 @@
       "resume_timezone": "Etc/UTC",
       "state": "complete"
     }
-  }
+  },
+  "logs": [
+    "[info] Importing 1 of 1 file(s) ...",
+    "[info] Start / :asleep",
+    "[info] Import complete!"
+  ]
 }

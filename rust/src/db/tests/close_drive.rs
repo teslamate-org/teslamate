@@ -39,10 +39,28 @@ use crate::db::{
 };
 
 /// Goldens with a drive that the test cannot replay, and why.
-const SKIP: [(&str, &str); 1] = [(
-    "driving_empty_drive_state",
-    "the scenario ends with the drive still open: close_drive never ran",
-)];
+const SKIP: [(&str, &str); 5] = [
+    (
+        "driving_empty_drive_state",
+        "the scenario ends with the drive still open: close_drive never ran",
+    ),
+    (
+        "driving_frame_without_coordinates",
+        "pins #6143: the crash leaves the first drive open",
+    ),
+    (
+        "driving_poll_without_location",
+        "pins #6144: the crash leaves the first drive open",
+    ),
+    (
+        "driving_signed_out",
+        "pins #6159: the drive is never closed",
+    ),
+    (
+        "driving_stream_close_frame",
+        "pins #6165: the crash leaves the first drive open",
+    ),
+];
 
 /// The tables the test inserts, in the order of their foreign keys; drives
 /// get skeleton rows instead of the golden's.

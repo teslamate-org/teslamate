@@ -55,7 +55,11 @@ defmodule TeslaMate.Characterization do
   A `snapshot` event serves both the state probe (`get_vehicle`) and the
   subsequent data fetch (`get_vehicle_with_state`) with the same payload,
   mirroring how one observed API response covers both endpoints; the pair
-  counts as one serve toward the causal barrier.
+  counts as one serve toward the causal barrier. `"request"` next to a
+  `vehicle` names the endpoint that must ask for it, `"state"`
+  (`get_vehicle`) or `"vehicle_data"` (`get_vehicle_with_state`): the replay
+  fails if the vehicle asks the other one. It shows which polls rely on the
+  stream and only check that the car is online.
 
   A `stream` event is a `data:update` frame in its wire form — the
   comma-separated value string — delivered through the production frame
@@ -64,8 +68,13 @@ defmodule TeslaMate.Characterization do
   only a valid one to the receiver, as in production. The frame's `time`
   column, decoded at load time, still advances the replay's clock, also for
   a frame the handler drops. `stream_control` injects a stream status
-  event: `"inactive"`, `"vehicle_offline"`, `"too_many_disconnects"` or
-  `"tokens_expired"`. The reconnecting controls make the vehicle
+  event: `"inactive"`, `"vehicle_offline"`, `"too_many_disconnects"`,
+  `"tokens_expired"`, `"garbled"` (data that cannot be read), `"connection_failed"`
+  or `"connected"`. `{"close_frame": <code or null>}` is the server ending the
+  connection with a close frame: it goes through the production handler
+  (`TeslaApi.Stream.handle_disconnect/2`) in the process of the connection,
+  which is linked to the vehicle as in production. The reconnecting controls `"too_many_disconnects"` and
+  `"tokens_expired"` make the vehicle
   disconnect and reconnect the stream inside their handler; the stream seam
   answers that synchronous reconnect, and both interactions carry the serve
   before the delivery.
@@ -147,7 +156,9 @@ defmodule TeslaMate.Characterization do
   the vehicle runs `restart: :permanent` for this replay and the harness
   asserts, before teardown, that the vehicle actually went down. It requires
   a convergence outcome in `await`. Without the declaration an unexpected
-  crash stays a red test (`restart: :temporary`).
+  crash stays a red test (`restart: :temporary`). A stream frame can be what
+  crashes the vehicle: the poll it was delivered before is lost with the
+  vehicle, and the next API event is the restarted vehicle's first.
 
   `expect_halt: true` declares a scenario that pins the vehicle stopping to
   poll: the terminal is an error event (`not_signed_in`, `import_complete`)
@@ -230,8 +241,11 @@ defmodule TeslaMate.Characterization do
   (`close_open_drive/0`). `elevation` and `close_drive` are the repairs
   there are.
 
-  `mqtt.discovery` (optional, default false) switches Home Assistant
-  discovery on for the replay: the `VehicleSubscriber` is started per replay
+  `mqtt` (optional) holds the MQTT settings of the replay, each optional:
+  `namespace` (`MQTT_NAMESPACE`), `discovery_prefix` and `discovery_base_url`
+  (`MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX` and `_URL`) are texts that change the
+  topics and the device config. `mqtt.discovery` (default false) switches Home
+  Assistant discovery on: the `VehicleSubscriber` is started per replay
   with the flag and `migration_delay: 0`, so the first summary migrates the
   legacy configs and publishes the device config at once. The device config
   is pinned as decoded JSON under
@@ -280,6 +294,21 @@ defmodule TeslaMate.Characterization do
   The section exists only when the replay recorded an interaction; a golden
   without it diverges from a replay with one, like any missing key.
 
+  ## Logs
+
+  What TeslaMate logs is pinned word for word in the golden's `logs` section,
+  as `"[level] message"` in the order of the calls (`TeslaMate.LogMessages`).
+  The section exists only when the replay logged something.
+
+  The terminal repeats as often as the replay needs, and every cycle logs the
+  same again. So a message counts once from one serve to the next, and once in
+  all serves of the terminal together. An import has no serves: every message
+  counts, except those on columns it does not know. Rows are parsed in
+  parallel, so these have no order: they come first, sorted, once each.
+
+  The id of a drive or a charging process is `$id`, the directory of an import
+  `$directory`, and the circuit breaker of the terrain has production's name.
+
   ## Clock
 
   The vehicle runs on the replay's clock (`TeslaMate.Characterization.Clock`
@@ -296,7 +325,15 @@ defmodule TeslaMate.Characterization do
   starts at the scenario's smallest payload time.
   Distance is real (`diff_seconds/2` in seconds: three idle minutes are
   three minutes of payload time), intervals stay collapsed to milliseconds
-  like the test clock, so polls stay fast.
+  like the test clock, so polls stay fast. The golden's `polls` section holds
+  them as the vehicle set them, with what it asked for: `"15 s: vehicle_data"`
+  or, 10 minutes later, first for the state and then for the data,
+  `"10 min: state, vehicle_data"`. Asking for the data can keep a car awake. The
+  first poll follows no interval. The last one is the one after the last event.
+
+  A poll that runs while `suspend_logging` succeeds is not the vehicle's any
+  more. It gets the payload of the strict fetch, or the error that
+  `"running_poll": {"error": <reason>}` next to the call declares.
 
   A `{"clock": <epoch ms>}` event lets time pass without a payload — a
   drive timeout during radio silence, an idle suspend. It is delivered at
@@ -415,9 +452,7 @@ defmodule TeslaMate.Characterization do
   number `LineParser` draws per row, and the run's `source_key`, a hash of
   the absolute directory path, pinned as `"$source_key"` when it is the hash
   of the scenario's directory. There is no `mqtt` section: production starts
-  no MQTT publisher in import mode. What the import and its vehicle log is
-  captured and dropped (`ExUnit.CaptureLog`): the golden pins the outcome
-  the log describes.
+  no MQTT publisher in import mode.
 
   The dependency runs one way: `Import.replay/1` runs the import and returns
   its car, its source key and the canonical outcome; the harness dumps and
@@ -604,7 +639,7 @@ defmodule TeslaMate.Characterization do
   alias TeslaMate.Mqtt.PubSub.VehicleSubscriber
   alias TeslaMate.Vehicles.Vehicle
   alias TeslaMate.Characterization.{Clock, Import, JsonNumber}
-  alias TeslaMate.{Locations, Log, Repo}
+  alias TeslaMate.{Locations, Log, LogMessages, Repo}
 
   require Ecto.Query
 
@@ -861,7 +896,37 @@ defmodule TeslaMate.Characterization do
 
   ## Replay
 
-  defp replay(%{"csv_import" => _} = input, _run_id) do
+  # The logs section exists only when the replay logged something: the diff
+  # unions the keys of both sides.
+  defp replay(input, run_id) do
+    {capture, logs} = LogMessages.capture(&replay(input, run_id, &1))
+    if logs == [], do: capture, else: Map.put(capture, "logs", canonical_logs(logs, input))
+  end
+
+  @import_directory ~r{'/\S*/fixtures/import/\w+/}
+  @circuit_breaker ~r/(Installing circuit-breaker )\S+ /
+  @row_id ~r/\b(drive|charging process) (#?)\d+/
+
+  defp canonical_logs(logs, input) do
+    logs
+    |> Enum.map(fn message ->
+      message
+      |> String.replace(@row_id, "\\1 \\2$id")
+      |> String.replace(@import_directory, "'$directory/")
+      |> String.replace(@circuit_breaker, "\\1TeslaMate.Terrain ")
+    end)
+    |> unordered_first(input)
+  end
+
+  # An import parses the rows of a file in parallel.
+  defp unordered_first(logs, %{"csv_import" => _}) do
+    {of_parsers, others} = Enum.split_with(logs, &(&1 =~ "Unhandled import column: "))
+    (of_parsers |> Enum.uniq() |> Enum.sort()) ++ others
+  end
+
+  defp unordered_first(logs, _input), do: logs
+
+  defp replay(%{"csv_import" => _} = input, _run_id, _log) do
     %{car_id: car_id, source_key: source_key, outcome: outcome} = Import.replay(input)
 
     database =
@@ -872,7 +937,7 @@ defmodule TeslaMate.Characterization do
     %{"database" => database, "import" => outcome}
   end
 
-  defp replay(input, run_id) do
+  defp replay(input, run_id, log) do
     car = create_car(input)
     create_geofences(input)
     declare_terrain(input)
@@ -896,6 +961,7 @@ defmodule TeslaMate.Characterization do
     wrap = fn result, index ->
       fn action ->
         Clock.serve(payload_time(result))
+        LogMessages.mark(log, index)
         send(collector, {:api_event_served, index, action})
 
         if index == total do
@@ -931,6 +997,9 @@ defmodule TeslaMate.Characterization do
         {:repair_delivery, :close_drive} ->
           [{:repair_delivery, &__MODULE__.close_open_drive/0}]
 
+        {:api, index, {:requested_by, action, result}} ->
+          [{action, {:indexed, index, wrap.(result, index)}}]
+
         {:api, index, {:snapshot, result}} ->
           [{:snapshot, {:indexed, index, wrap.(result, index)}}]
 
@@ -950,7 +1019,12 @@ defmodule TeslaMate.Characterization do
     vehicle = :"characterization_vehicle_#{instance}"
 
     children = [
-      {ApiMock, name: api, events: wrapped, pid: collector, vehicle: vehicle},
+      {ApiMock,
+       name: api,
+       events: wrapped,
+       pid: collector,
+       vehicle: vehicle,
+       expect_restart: expect_restart?},
       {SettingsMock, name: settings, pid: collector},
       {__MODULE__.Vehicles, name: vehicles, pid: collector, vehicle: vehicle, api: api},
       {MqttPublisherMock, name: publisher, pid: collector}
@@ -968,10 +1042,12 @@ defmodule TeslaMate.Characterization do
     {:ok, subscriber} =
       start_supervised(
         {VehicleSubscriber,
-         car_id: car.id,
-         deps_publisher: {MqttPublisherMock, publisher},
-         discovery: discovery?(input),
-         migration_delay: 0}
+         [
+           car_id: car.id,
+           deps_publisher: {MqttPublisherMock, publisher},
+           discovery: discovery?(input),
+           migration_delay: 0
+         ] ++ mqtt_texts(input)}
       )
 
     vehicle_spec =
@@ -1063,7 +1139,11 @@ defmodule TeslaMate.Characterization do
     mqtt = drain_mqtt(%{}, car)
     flush_notifications()
 
-    capture = %{"database" => dump_db(car.id, @db_tables), "mqtt" => mqtt}
+    capture = %{
+      "database" => dump_db(car.id, @db_tables),
+      "mqtt" => mqtt,
+      "polls" => polls(ApiMock.polls(api), total, expect_halt?)
+    }
 
     # The calls section exists only for scenarios that declare call events:
     # the diff unions the keys of both sides, so an always-present section
@@ -1084,6 +1164,22 @@ defmodule TeslaMate.Characterization do
       interactions ->
         Map.put(capture, "interactions", Enum.map(interactions, &canonical_interaction/1))
     end
+  end
+
+  # Up to the causal barrier, the second serve of the terminal event, which is
+  # the poll after the last event was processed. A halted vehicle polls once
+  # more at most, which nothing waits for.
+  defp polls(polls, total, expect_halt?) do
+    {before, [last | later]} = Enum.split_while(polls, &(&1.served != total))
+    later = if expect_halt?, do: [], else: Enum.take(later, 1)
+    Enum.map(before ++ [last | later], &canonical_poll/1)
+  end
+
+  @asks %{get_vehicle: "state", get_vehicle_with_state: "vehicle_data"}
+
+  defp canonical_poll(%{interval: interval, asks: asks}) do
+    asks = Enum.map_join(asks, ", ", &Map.fetch!(@asks, &1))
+    if interval, do: "#{interval}: #{asks}", else: asks
   end
 
   defp quiesce(vehicle) do
@@ -1183,6 +1279,9 @@ defmodule TeslaMate.Characterization do
         %{"snapshot" => true, "vehicle" => raw} ->
           {:snapshot, {:ok, TeslaApi.Vehicle.result(raw)}}
 
+        %{"request" => request, "vehicle" => raw} ->
+          {:requested_by, request!(request), {:ok, TeslaApi.Vehicle.result(raw)}}
+
         %{"vehicle" => raw} ->
           {:ok, TeslaApi.Vehicle.result(raw)}
 
@@ -1208,6 +1307,13 @@ defmodule TeslaMate.Characterization do
 
         %{"stream_control" => control} ->
           {:stream_delivery, stream_control!(control)}
+
+        %{"call" => "suspend_logging", "running_poll" => %{"error" => reason}} ->
+          {:call_delivery, {:suspend_logging, {:error, String.to_existing_atom(reason)}}}
+
+        %{"running_poll" => running_poll} ->
+          raise "a running_poll is an error next to a suspend_logging call, not " <>
+                  inspect(running_poll)
 
         %{"call" => call} ->
           {:call_delivery, call_event!(call)}
@@ -1401,14 +1507,29 @@ defmodule TeslaMate.Characterization do
 
   # The reconnecting controls (too_many_disconnects, tokens_expired) call
   # back into the API synchronously; the stream seam answers that.
-  @stream_controls ~w(inactive vehicle_offline too_many_disconnects tokens_expired)
+  # A poll asks for the vehicle's state alone or for all of its data.
+  defp request!("state"), do: :get_vehicle
+  defp request!("vehicle_data"), do: :get_vehicle_with_state
+
+  defp request!(other) do
+    raise ArgumentError, ~s("request" takes "state" or "vehicle_data", got #{inspect(other)})
+  end
+
+  @stream_controls ~w(inactive vehicle_offline too_many_disconnects tokens_expired connected
+                      garbled connection_failed)
+
+  defp stream_control!("garbled"), do: {:blind, :garbled}
+  defp stream_control!("connection_failed"), do: {:blind, :connection}
+  defp stream_control!(%{"close_frame" => nil}), do: {:disconnected, {:remote, :normal}}
+  defp stream_control!(%{"close_frame" => code}), do: {:disconnected, {:remote, code, ""}}
 
   defp stream_control!(control) when control in @stream_controls,
     do: String.to_existing_atom(control)
 
   defp stream_control!(other) do
     raise ArgumentError,
-          "unsupported stream_control #{inspect(other)} — allowed: #{inspect(@stream_controls)}"
+          "unsupported stream_control #{inspect(other)} — allowed: " <>
+            ~s(#{inspect(@stream_controls)} and {"close_frame": <code or null>})
   end
 
   # Serve indices are assigned to API events only: stream deliveries never
@@ -1835,8 +1956,8 @@ defmodule TeslaMate.Characterization do
 
     string
     |> String.replace(~r"/cars/#{id}(?!\d)", "/cars/$car")
-    |> String.replace(~r"teslamate_car_#{id}(?!\d)", "teslamate_car_$car")
-    |> String.replace(~r"teslamate_#{id}(?!\d)", "teslamate_$car")
+    # With a namespace and "car" in between, in the ids of a device
+    |> String.replace(~r"(teslamate(?:_[a-z]+)*_)#{id}(?!\d)", "\\1$car")
     |> String.replace(~r"Tesla ##{id}(?!\d)", "Tesla #$car")
   end
 
@@ -1854,25 +1975,47 @@ defmodule TeslaMate.Characterization do
 
   defp mask_version(payload), do: payload
 
+  @mqtt_texts %{
+    "namespace" => :namespace,
+    "discovery_prefix" => :discovery_prefix,
+    "discovery_base_url" => :discovery_base_url
+  }
+
   # `mqtt.discovery` switches Home Assistant discovery on for the replay.
   defp discovery?(input) do
+    case input |> mqtt!() |> Map.get("discovery", false) do
+      flag when is_boolean(flag) -> flag
+      other -> raise ArgumentError, "mqtt.discovery must be a boolean, got #{inspect(other)}"
+    end
+  end
+
+  # Absent instead of nil when not declared, as Mqtt passes them on.
+  defp mqtt_texts(input) do
+    for {key, value} <- mqtt!(input), is_map_key(@mqtt_texts, key) do
+      unless is_binary(value) and value != "" do
+        raise ArgumentError, "mqtt.#{key} must be a text, got #{inspect(value)}"
+      end
+
+      {@mqtt_texts[key], value}
+    end
+  end
+
+  defp mqtt!(input) do
+    known = ["discovery" | Map.keys(@mqtt_texts)]
+
     case Map.get(input, "mqtt", %{}) do
       %{} = mqtt ->
-        case Map.keys(mqtt) -- ["discovery"] do
+        case Map.keys(mqtt) -- known do
           [] ->
-            :ok
+            mqtt
 
           unknown ->
-            raise ArgumentError, ~s(mqtt takes {"discovery": true}, got keys #{inspect(unknown)})
-        end
-
-        case Map.get(mqtt, "discovery", false) do
-          flag when is_boolean(flag) -> flag
-          other -> raise ArgumentError, "mqtt.discovery must be a boolean, got #{inspect(other)}"
+            raise ArgumentError,
+                  "mqtt takes #{Enum.join(known, ", ")}, got keys #{inspect(unknown)}"
         end
 
       other ->
-        raise ArgumentError, ~s(mqtt takes {"discovery": true}, got #{inspect(other)})
+        raise ArgumentError, "mqtt takes a map, got #{inspect(other)}"
     end
   end
 

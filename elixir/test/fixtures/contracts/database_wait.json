@@ -1,0 +1,96 @@
+{
+  "description": "Waiting for PostgreSQL before the migrations run.",
+  "cases": [
+    {
+      "name": "a database that accepts connections",
+      "given": {
+        "attempts": ["answers"]
+      },
+      "expect": {
+        "result": {
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "name": "a database that cannot be reached yet",
+      "given": {
+        "attempts": ["unreachable", "unreachable", "answers"]
+      },
+      "expect": {
+        "result": {
+          "attempts": 3,
+          "waits_ms": [1000, 1000]
+        },
+        "logs": [
+          "[info] Waiting for the database to accept connections",
+          "[info] The database accepts connections"
+        ]
+      }
+    },
+    {
+      "name": "a database that is starting up or shutting down ends the session",
+      "source": "https://www.postgresql.org/docs/current/errcodes-appendix.html, class 57",
+      "given": {
+        "attempts": [
+          {
+            "error": "FATAL",
+            "code": "57P03"
+          },
+          {
+            "error": "PANIC",
+            "code": "57P02"
+          },
+          "answers"
+        ]
+      },
+      "expect": {
+        "result": {
+          "attempts": 3,
+          "waits_ms": [1000, 1000]
+        },
+        "logs": [
+          "[info] Waiting for the database to accept connections",
+          "[info] The database accepts connections"
+        ]
+      }
+    },
+    {
+      "name": "any other error ends the start",
+      "given": {
+        "attempts": [
+          {
+            "error": "ERROR",
+            "code": "42501"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "attempts": 1,
+          "error": "ERROR"
+        }
+      }
+    },
+    {
+      "name": "any other error ends the start while waiting, too",
+      "given": {
+        "attempts": [
+          "unreachable",
+          {
+            "error": "ERROR",
+            "code": "42501"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "attempts": 2,
+          "error": "ERROR",
+          "waits_ms": [1000]
+        },
+        "logs": ["[info] Waiting for the database to accept connections"]
+      }
+    }
+  ]
+}

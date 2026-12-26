@@ -1,0 +1,74 @@
+{
+  "description": "Credentials stay out of the logs.",
+  "cases": [
+    {
+      "name": "a URL without credentials is logged as it is",
+      "given": {
+        "url": "https://owner-api.teslamotors.com/api/1/vehicles/1"
+      },
+      "expect": {
+        "result": "https://owner-api.teslamotors.com/api/1/vehicles/1"
+      }
+    },
+    {
+      "name": "a token in the query",
+      "given": {
+        "url": "https://proxy.example.com/api/1/products?token=secret&page=1"
+      },
+      "expect": {
+        "result": "https://proxy.example.com/api/1/products?page=1&token=%5Bredacted%5D"
+      }
+    },
+    {
+      "name": "the name of a token counts in any case",
+      "given": {
+        "url": "https://proxy.example.com/?Access_Token=secret"
+      },
+      "expect": {
+        "result": "https://proxy.example.com/?Access_Token=%5Bredacted%5D"
+      }
+    },
+    {
+      "name": "a user and a password",
+      "given": {
+        "url": "https://user:secret@proxy.example.com/api"
+      },
+      "expect": {
+        "result": "https://[redacted]@proxy.example.com/api"
+      }
+    },
+    {
+      "name": "an error with credentials in every part of the request",
+      "given": {
+        "answer": {
+          "status": 500,
+          "url": "https://user:secret-1@proxy.example.com/api?refresh_token=secret-2",
+          "query": {
+            "token": "secret-3",
+            "page": "1"
+          },
+          "headers": {
+            "Authorization": "Bearer secret-4",
+            "user-agent": "TeslaMate"
+          },
+          "options": {
+            "access_token": "secret-5"
+          }
+        },
+        "secrets": ["secret-1", "secret-2", "secret-3", "secret-4", "secret-5"]
+      },
+      "expect": {
+        "result": []
+      }
+    },
+    {
+      "name": "a token with a broken percent sign",
+      "given": {
+        "url": "https://proxy.example.com/api/1/products?token=secret%zz"
+      },
+      "expect": {
+        "result": "https://proxy.example.com/api/1/products?token=%5Bredacted%5D"
+      }
+    }
+  ]
+}

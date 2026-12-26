@@ -1,0 +1,216 @@
+{
+  "description": "The model of a car and the name of its variant.",
+  "cases": [
+    {
+      "name": "a Model 3 with the badge 50 is an RWD from the model year 2022 on, position 10 of the VIN, before an SR+",
+      "given": {
+        "car_type": "model3",
+        "trim_badging": "50",
+        "vins": [
+          "5YJ3E1EA1AF000001",
+          "5YJ3E1EA1BF000001",
+          "5YJ3E1EA1CF000001",
+          "5YJ3E1EA1DF000001",
+          "5YJ3E1EA1EF000001",
+          "5YJ3E1EA1FF000001",
+          "5YJ3E1EA1GF000001",
+          "5YJ3E1EA1HF000001",
+          "5YJ3E1EA1JF000001",
+          "5YJ3E1EA1KF000001",
+          "5YJ3E1EA1LF000001",
+          "5YJ3E1EA1MF000001",
+          "5YJ3E1EA1NF000001",
+          "5YJ3E1EA1PF000001",
+          "5YJ3E1EA1RF000001",
+          "5YJ3E1EA1SF000001",
+          "5YJ3E1EA1TF000001",
+          "5YJ3E1EA1VF000001",
+          "5YJ3E1EA1WF000001",
+          "5YJ3E1EA1XF000001",
+          "5YJ3E1EA1YF000001",
+          "5YJ3E1EA11F000001",
+          "5YJ3E1EA12F000001",
+          "5YJ3E1EA13F000001",
+          "5YJ3E1EA14F000001",
+          "5YJ3E1EA15F000001",
+          "5YJ3E1EA16F000001",
+          "5YJ3E1EA17F000001",
+          "5YJ3E1EA18F000001",
+          "5YJ3E1EA19F000001"
+        ]
+      },
+      "expect": {
+        "result": {
+          "5YJ3E1EA1AF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1BF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1CF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1DF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1EF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1FF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1GF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1HF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1JF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1KF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1LF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1MF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1NF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1PF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1RF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1SF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1TF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1VF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1WF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1XF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA1YF000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA11F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA12F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA13F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA14F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA15F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA16F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA17F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA18F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          },
+          "5YJ3E1EA19F000001": {
+            "model": "3",
+            "marketing_name": "RWD"
+          }
+        }
+      }
+    },
+    {
+      "name": "a VIN with a letter that is no model year, or too short for one, counts as before 2022",
+      "given": {
+        "car_type": "model3",
+        "trim_badging": "50",
+        "vins": [
+          "5YJ3E1EA1IF000001",
+          "5YJ3E1EA1OF000001",
+          "5YJ3E1EA1QF000001",
+          "5YJ3E1EA1UF000001",
+          "5YJ3E1EA1ZF000001",
+          "5YJ3E1EA10F000001",
+          "5YJ3E1EA1N"
+        ]
+      },
+      "expect": {
+        "result": {
+          "5YJ3E1EA1IF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1OF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1QF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1UF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1ZF000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA10F000001": {
+            "model": "3",
+            "marketing_name": "SR+"
+          },
+          "5YJ3E1EA1N": {
+            "model": "3",
+            "marketing_name": "SR+"
+          }
+        }
+      }
+    }
+  ]
+}

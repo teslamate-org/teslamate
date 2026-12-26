@@ -1,0 +1,304 @@
+{
+  "description": "The history of the car's states.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "the first state",
+      "given": {
+        "database": {
+          "states": []
+        },
+        "car": "cars_1",
+        "start": {
+          "state": "online",
+          "date": "2024-01-01T10:00:00Z"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "states": {
+            "inserted": [
+              {
+                "id": "new_states_1",
+                "car_id": "cars_1",
+                "state": "online",
+                "start_date": "2024-01-01T10:00:00"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "another state ends the open one",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "start": {
+          "state": "asleep",
+          "date": "2024-01-01T10:05:00Z"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "states": {
+            "inserted": [
+              {
+                "id": "new_states_1",
+                "car_id": "cars_1",
+                "state": "asleep",
+                "start_date": "2024-01-01T10:05:00"
+              }
+            ],
+            "updated": {
+              "states_1": {
+                "end_date": "2024-01-01T10:05:00"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the same state goes on",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "start": {
+          "state": "online",
+          "date": "2024-01-01T10:05:00Z"
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "before an import the last state goes on",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            },
+            {
+              "id": "states_2",
+              "car_id": "cars_1",
+              "state": "asleep",
+              "start_date": "2024-01-01T10:05:00",
+              "end_date": "2024-01-01T10:09:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "reopen": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "states": {
+            "updated": {
+              "states_2": {
+                "end_date": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "before an import an open state stays as it is",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            },
+            {
+              "id": "states_2",
+              "car_id": "cars_1",
+              "state": "asleep",
+              "start_date": "2024-01-01T10:05:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "reopen": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "after an import the open state ends where the next one starts",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "states_2",
+              "car_id": "cars_1",
+              "state": "asleep",
+              "start_date": "2024-01-01T10:05:00",
+              "end_date": "2024-01-01T10:09:00"
+            },
+            {
+              "id": "states_3",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:09:00",
+              "end_date": "2024-01-01T10:12:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "complete": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "states": {
+            "updated": {
+              "states_1": {
+                "end_date": "2024-01-01T10:05:00"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "after an import the last state ends a second after its start",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "complete": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {
+          "states": {
+            "updated": {
+              "states_1": {
+                "end_date": "2024-01-01T10:00:01"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a state cannot start before the open one",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "start": {
+          "state": "asleep",
+          "date": "2024-01-01T09:55:00Z"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "end_date": ["end date must be after start date"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "before an import, a car without a state stays without",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "reopen": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "after an import, a car without a state stays without",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "complete": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    }
+  ]
+}

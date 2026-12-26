@@ -1,0 +1,53 @@
+{
+  "description": "The time as a car's logger measures it.",
+  "cases": [
+    {
+      "name": "seconds",
+      "given": {
+        "wait": 15,
+        "unit": "seconds"
+      },
+      "expect": {
+        "result": {
+          "ms": 15000
+        }
+      }
+    },
+    {
+      "name": "half seconds",
+      "given": {
+        "wait": 2.5,
+        "unit": "seconds"
+      },
+      "expect": {
+        "result": {
+          "ms": 2500
+        }
+      }
+    },
+    {
+      "name": "minutes",
+      "given": {
+        "wait": 21,
+        "unit": "minutes"
+      },
+      "expect": {
+        "result": {
+          "ms": 1260000
+        }
+      }
+    },
+    {
+      "name": "the seconds between two dates are whole, the rest is cut off",
+      "given": {
+        "from": "2024-01-01T10:00:00.000Z",
+        "to": "2024-01-01T10:14:59.999Z"
+      },
+      "expect": {
+        "result": {
+          "seconds": 899
+        }
+      }
+    }
+  ]
+}

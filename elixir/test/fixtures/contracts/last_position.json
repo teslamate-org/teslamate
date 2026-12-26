@@ -1,0 +1,144 @@
+{
+  "description": "The last known position of a car, whose values are shown after a restart.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        },
+        {
+          "id": "car_settings_2"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        },
+        {
+          "id": "cars_2",
+          "eid": 1002,
+          "vid": 2002,
+          "vin": "5YJ3E1EA1KF000002",
+          "settings_id": "car_settings_2"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "the last known position of a car is its newest one with a range, not the one stored last",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T12:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "ideal_battery_range_km": 300
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T11:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "ideal_battery_range_km": 300
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_2",
+              "date": "2024-01-01T13:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "ideal_battery_range_km": 300
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T14:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "car": "cars_1"
+      },
+      "expect": {
+        "result": "positions_1",
+        "database": {}
+      }
+    },
+    {
+      "name": "the last known position of another car",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T12:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "ideal_battery_range_km": 300
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T11:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "ideal_battery_range_km": 300
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_2",
+              "date": "2024-01-01T13:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "ideal_battery_range_km": 300
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T14:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "car": "cars_2"
+      },
+      "expect": {
+        "result": "positions_3",
+        "database": {}
+      }
+    },
+    {
+      "name": "a car that has only positions without a range has no last known one",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T14:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "car": "cars_1"
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    }
+  ]
+}

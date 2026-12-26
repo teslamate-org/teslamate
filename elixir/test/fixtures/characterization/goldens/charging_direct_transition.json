@@ -281,6 +281,17 @@
       "stream": "disconnect"
     }
   ],
+  "logs": [
+    "[info] Start / :online",
+    "[info] Stream connecting ...",
+    "[info] Charging / SOC: 75%",
+    "[info] Stream disconnecting ...",
+    "[info] Charging / Complete / 0.00 kWh – 0 min",
+    "[info] Start / :online",
+    "[info] Stream connecting ...",
+    "[info] Stream disconnecting ...",
+    "[info] Start / :asleep"
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -463,5 +474,13 @@
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": [
+    "state",
+    "30 s: vehicle_data",
+    "5 s: vehicle_data",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "10 s: state"
+  ]
 }

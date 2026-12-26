@@ -1,0 +1,203 @@
+{
+  "description": "The encryption of the API tokens in the database. The ciphertexts were made by OpenSSL, independently of this code: AES-256-GCM with the SHA-256 of the key and the additional data AES256GCM; stored are the type 1, the length of the tag and the tag AES.GCM.V1, 12 bytes of IV, 16 bytes of authentication tag and the encrypted text.",
+  "cases": [
+    {
+      "name": "a token is decrypted with the key it was encrypted with",
+      "given": {
+        "encryption_key": "secret-key",
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8Bz"
+      },
+      "expect": {
+        "result": {
+          "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
+        }
+      }
+    },
+    {
+      "name": "key and text are UTF-8",
+      "given": {
+        "encryption_key": "schlüssel-ß",
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLdFXBKB9dBJyWHqkEvf3FQs/4CxrTa25T2Nrp"
+      },
+      "expect": {
+        "result": {
+          "plaintext": "tökén ✓"
+        }
+      }
+    },
+    {
+      "name": "an empty text",
+      "given": {
+        "encryption_key": "secret-key",
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLoe6d+X/lZgyvWUGwq4HSdg=="
+      },
+      "expect": {
+        "result": {
+          "plaintext": ""
+        }
+      }
+    },
+    {
+      "name": "another key does not decrypt",
+      "given": {
+        "encryption_key": "another-key",
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8Bz"
+      },
+      "expect": {
+        "result": {
+          "error": true
+        }
+      }
+    },
+    {
+      "name": "changed bytes do not decrypt",
+      "given": {
+        "encryption_key": "secret-key",
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8AA"
+      },
+      "expect": {
+        "result": {
+          "error": true
+        }
+      }
+    },
+    {
+      "name": "a token is stored with a header, a random IV and its authentication tag",
+      "given": {
+        "encryption_key": "secret-key",
+        "encrypt": "token"
+      },
+      "expect": {
+        "result": {
+          "header": {
+            "type": 1,
+            "length": 10,
+            "tag": "AES.GCM.V1"
+          },
+          "iv_and_auth_tag_bytes": 28,
+          "body_bytes": 5,
+          "differs_every_time": true,
+          "decrypted": {
+            "plaintext": "token"
+          }
+        }
+      }
+    },
+    {
+      "name": "without ENCRYPTION_KEY the key is read from the temporary directory",
+      "source": "elixir/priv/repo/migrations/20220123131732_encrypt_api_tokens.exs writes the key into both directories",
+      "given": {
+        "encryption_key": null,
+        "key_files": {
+          "tmp": "secret-key",
+          "import": "other"
+        },
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8Bz"
+      },
+      "expect": {
+        "result": {
+          "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
+        },
+        "logs": [
+          "[info] Restored encryption key from $directory/tmp/tm_encryption.key:\n\nsecret-key"
+        ]
+      }
+    },
+    {
+      "name": "without ENCRYPTION_KEY the key is read from the import directory",
+      "source": "elixir/priv/repo/migrations/20220123131732_encrypt_api_tokens.exs writes the key into both directories",
+      "given": {
+        "encryption_key": null,
+        "key_files": {
+          "import": "secret-key"
+        },
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8Bz"
+      },
+      "expect": {
+        "result": {
+          "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
+        },
+        "logs": [
+          "[info] Restored encryption key from $directory/import/tm_encryption.key:\n\nsecret-key"
+        ]
+      }
+    },
+    {
+      "name": "an empty ENCRYPTION_KEY counts as none",
+      "given": {
+        "encryption_key": "",
+        "key_files": {
+          "import": "secret-key"
+        },
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8Bz"
+      },
+      "expect": {
+        "result": {
+          "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
+        },
+        "logs": [
+          "[info] Restored encryption key from $directory/import/tm_encryption.key:\n\nsecret-key"
+        ]
+      }
+    },
+    {
+      "name": "ENCRYPTION_KEY comes before the files",
+      "given": {
+        "encryption_key": "secret-key",
+        "key_files": {
+          "tmp": "other",
+          "import": "other"
+        },
+        "ciphertext": "AQpBRVMuR0NNLlYxAAECAwQFBgcICQoLfI7n3Ti0IJGF6hJiO28ty1LGwP6J6PYf/bqx0XOc2rErOX21f4uz+8Bz"
+      },
+      "expect": {
+        "result": {
+          "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
+        }
+      }
+    },
+    {
+      "name": "with ENCRYPTION_KEY tokens outlast a restart",
+      "given": {
+        "encryption_key": "secret-key",
+        "encrypt": "token",
+        "after_restart": true
+      },
+      "expect": {
+        "result": {
+          "plaintext": "token"
+        }
+      }
+    },
+    {
+      "name": "without any key a random one is used, and tokens do not outlast a restart",
+      "given": {
+        "encryption_key": null,
+        "encrypt": "token",
+        "after_restart": true
+      },
+      "expect": {
+        "result": {
+          "error": true
+        },
+        "logs": [
+          "[warning] \n------------------------------------------------------------------------------\nNo ENCRYPTION_KEY was found to encrypt and securely store your API tokens.\n\nTherefore, the following randomly generated key will be used instead for this\nsession:\n\n\n$key\n\n\nCreate an environment variable named \"ENCRYPTION_KEY\" with the value set to\nthe key above (or choose your own) and pass it to the application from now on.\n\nOTHERWISE, A LOGIN WITH YOUR API TOKENS WILL BE REQUIRED AFTER EVERY RESTART!\n------------------------------------------------------------------------------",
+          "[warning] \n------------------------------------------------------------------------------\nNo ENCRYPTION_KEY was found to encrypt and securely store your API tokens.\n\nTherefore, the following randomly generated key will be used instead for this\nsession:\n\n\n$key\n\n\nCreate an environment variable named \"ENCRYPTION_KEY\" with the value set to\nthe key above (or choose your own) and pass it to the application from now on.\n\nOTHERWISE, A LOGIN WITH YOUR API TOKENS WILL BE REQUIRED AFTER EVERY RESTART!\n------------------------------------------------------------------------------"
+        ]
+      }
+    },
+    {
+      "name": "an ENCRYPTION_KEY of a single character is used, too",
+      "given": {
+        "encryption_key": "k",
+        "encrypt": "token",
+        "after_restart": true
+      },
+      "expect": {
+        "result": {
+          "plaintext": "token"
+        }
+      }
+    }
+  ]
+}

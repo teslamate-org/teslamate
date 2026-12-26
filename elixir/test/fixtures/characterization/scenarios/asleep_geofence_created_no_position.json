@@ -1,0 +1,40 @@
+{
+  "description": "A geofence created while the car is asleep and no position is known: nothing is looked up, the geofence stays unknown (compare summary_geofence_created_while_parked).",
+  "car": {
+    "efficiency": 0.153,
+    "eid": 42,
+    "model": "3",
+    "name": "blue",
+    "vid": 1000,
+    "vin": "5YJ3E1EA1KF000001"
+  },
+  "settings": {
+    "suspend_after_idle_min": 100000,
+    "suspend_min": 100000,
+    "use_streaming_api": false
+  },
+  "events": [
+    {
+      "vehicle": {
+        "display_name": "blue",
+        "state": "asleep"
+      }
+    },
+    {
+      "call": {
+        "create_geofence": {
+          "name": "Home",
+          "latitude": 52.514521,
+          "longitude": 13.350144,
+          "radius": 100
+        }
+      }
+    },
+    {
+      "vehicle": {
+        "display_name": "blue",
+        "state": "asleep"
+      }
+    }
+  ]
+}

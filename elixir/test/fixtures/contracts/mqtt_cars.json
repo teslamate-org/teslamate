@@ -1,0 +1,366 @@
+{
+  "description": "The cars whose values are published over MQTT.",
+  "cases": [
+    {
+      "name": "the cars with a logger",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3"
+            }
+          ]
+        },
+        "logged": ["cars_1", "cars_2"],
+        "settings": {}
+      },
+      "expect": {
+        "result": {
+          "at_start": ["cars_1", "cars_2"],
+          "emptied": [
+            "homeassistant/device/teslamate_cars_1/config",
+            "homeassistant/device/teslamate_cars_2/config"
+          ]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a car whose logger is started later is published from then on",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3"
+            }
+          ]
+        },
+        "logged": ["cars_1"],
+        "settings": {},
+        "added": ["cars_3"]
+      },
+      "expect": {
+        "result": {
+          "at_start": ["cars_1"],
+          "emptied": ["homeassistant/device/teslamate_cars_1/config"],
+          "later": ["cars_1", "cars_3"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "without any car",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3"
+            }
+          ]
+        },
+        "logged": [],
+        "settings": {}
+      },
+      "expect": {
+        "result": {
+          "at_start": [],
+          "emptied": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "with discovery, the cars without a logger are removed from Home Assistant",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3"
+            }
+          ]
+        },
+        "logged": ["cars_1"],
+        "settings": {
+          "discovery": true
+        }
+      },
+      "expect": {
+        "result": {
+          "at_start": ["cars_1"],
+          "emptied": [
+            "homeassistant/device/teslamate_cars_2/config",
+            "homeassistant/device/teslamate_cars_3/config"
+          ],
+          "discovered": {
+            "homeassistant/device/teslamate_cars_1/config": null
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "with discovery under another prefix and a namespace",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3"
+            }
+          ]
+        },
+        "logged": ["cars_1"],
+        "settings": {
+          "discovery": true,
+          "discovery_prefix": "ha",
+          "namespace": "home",
+          "discovery_base_url": "https://tm.example.com"
+        }
+      },
+      "expect": {
+        "result": {
+          "at_start": ["cars_1"],
+          "emptied": [
+            "ha/device/teslamate_home_cars_2/config",
+            "ha/device/teslamate_home_cars_3/config"
+          ],
+          "discovered": {
+            "ha/device/teslamate_home_cars_1/config": "https://tm.example.com"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a broker that refuses the removal does not keep the cars from being published",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2"
+            },
+            {
+              "id": "cars_3",
+              "eid": 1003,
+              "vid": 2003,
+              "vin": "5YJ3E1EA1KF000003",
+              "name": "car 3",
+              "settings_id": "car_settings_3"
+            }
+          ]
+        },
+        "logged": ["cars_1"],
+        "settings": {
+          "discovery": true
+        },
+        "refused": true
+      },
+      "expect": {
+        "result": {
+          "at_start": ["cars_1"],
+          "emptied": [
+            "homeassistant/device/teslamate_cars_2/config",
+            "homeassistant/device/teslamate_cars_3/config"
+          ]
+        },
+        "logs": [
+          {
+            "at_the_same_time": [
+              [
+                "[warning] MQTT retained cleanup failed for teslamate/cars/$id_1/healthy: {:error, :disconnected}"
+              ],
+              [
+                "[warning] MQTT HA discovery cleanup failed: :disconnected",
+                "[warning] MQTT HA discovery cleanup failed: :disconnected"
+              ]
+            ]
+          }
+        ],
+        "database": {}
+      }
+    }
+  ]
+}

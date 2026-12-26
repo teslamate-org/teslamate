@@ -97,6 +97,19 @@
       "stream": "connect"
     }
   ],
+  "logs": [
+    "[info] Start / :online",
+    "[info] Stream connecting ...",
+    "[error] Error / :timeout",
+    "[error] Error / :timeout",
+    "[error] Error / :timeout",
+    "[error] Error / :timeout",
+    "[error] Error / :timeout",
+    "[error] Error / :timeout",
+    "[warning] Error / connection closed",
+    "[warning] Error / connection closed",
+    "[error] Error / :timeout"
+  ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
       ""
@@ -265,5 +278,24 @@
     "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
-  }
+  },
+  "polls": [
+    "state",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "20 s: vehicle_data",
+    "20 s: vehicle_data",
+    "20 s: vehicle_data",
+    "20 s: vehicle_data",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data",
+    "20 s: vehicle_data",
+    "20 s: vehicle_data",
+    "5 s: vehicle_data",
+    "5 s: vehicle_data",
+    "20 s: vehicle_data",
+    "30 s: vehicle_data",
+    "30 s: vehicle_data"
+  ]
 }

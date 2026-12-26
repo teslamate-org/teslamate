@@ -1,0 +1,139 @@
+{
+  "description": "Where the stream of a car connects to.",
+  "cases": [
+    {
+      "name": "the global server",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl"
+      },
+      "expect": {
+        "result": {
+          "url": "wss://streaming.vn.teslamotors.com/streaming/",
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
+      }
+    },
+    {
+      "name": "the Chinese server for a Chinese token",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl"
+      },
+      "expect": {
+        "result": {
+          "url": "wss://streaming.vn.cloud.tesla.cn/streaming/",
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
+      }
+    },
+    {
+      "name": "another server, whoever issued the token",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "env": {
+          "TESLA_WSS_HOST": "wss://stream.example.com"
+        }
+      },
+      "expect": {
+        "result": {
+          "url": "wss://stream.example.com/streaming/",
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
+      }
+    },
+    {
+      "name": "invalid certificates are accepted",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "env": {
+          "TESLA_WSS_TLS_ACCEPT_INVALID_CERTS": "true"
+        }
+      },
+      "expect": {
+        "result": {
+          "url": "wss://streaming.vn.teslamotors.com/streaming/",
+          "verify": false,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
+      }
+    },
+    {
+      "name": "TESLA_WSS_TLS_ACCEPT_INVALID_CERTS=false",
+      "source": "website/docs/configuration/environment_variables.md",
+      "given": {
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "env": {
+          "TESLA_WSS_TLS_ACCEPT_INVALID_CERTS": "false"
+        }
+      },
+      "expect": {
+        "result": {
+          "url": "wss://streaming.vn.teslamotors.com/streaming/",
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
+      }
+    },
+    {
+      "name": "without tokens there is no stream",
+      "given": {
+        "token": null
+      },
+      "expect": {
+        "result": {
+          "error": "not_signed_in"
+        }
+      }
+    },
+    {
+      "name": "the Chinese server for a token of the Chinese Fleet API",
+      "pins": "#6162: the stream connects to the global server",
+      "given": {
+        "token": "cn-opaque-token"
+      },
+      "expect": {
+        "result": {
+          "url": "wss://streaming.vn.teslamotors.com/streaming/",
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
+      }
+    }
+  ]
+}

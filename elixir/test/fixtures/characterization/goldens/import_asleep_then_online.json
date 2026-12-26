@@ -164,5 +164,39 @@
       "resume_timezone": "Europe/Berlin",
       "state": "complete"
     }
-  }
+  },
+  "logs": [
+    "[debug] Unhandled import column: \"\\uFEFFdata_id\"",
+    "[debug] Unhandled import column: \"autopark_state\"",
+    "[debug] Unhandled import column: \"autopark_state_v2\"",
+    "[debug] Unhandled import column: \"battery_current\"",
+    "[debug] Unhandled import column: \"chargeNumber\"",
+    "[debug] Unhandled import column: \"dark_rims\"",
+    "[debug] Unhandled import column: \"driveNumber\"",
+    "[debug] Unhandled import column: \"driver_temp_settingF\"",
+    "[debug] Unhandled import column: \"elevation\"",
+    "[debug] Unhandled import column: \"gui_24_hour_time\"",
+    "[debug] Unhandled import column: \"gui_charge_rate_units\"",
+    "[debug] Unhandled import column: \"gui_distance_units\"",
+    "[debug] Unhandled import column: \"gui_range_display\"",
+    "[debug] Unhandled import column: \"gui_temperature_units\"",
+    "[debug] Unhandled import column: \"has_spoiler\"",
+    "[debug] Unhandled import column: \"id_s\"",
+    "[debug] Unhandled import column: \"idleNumber\"",
+    "[debug] Unhandled import column: \"idleTime\"",
+    "[debug] Unhandled import column: \"inside_tempF\"",
+    "[debug] Unhandled import column: \"maxRange\"",
+    "[debug] Unhandled import column: \"notifications_enabled\"",
+    "[debug] Unhandled import column: \"odometerF\"",
+    "[debug] Unhandled import column: \"outside_tempF\"",
+    "[debug] Unhandled import column: \"polling\"",
+    "[debug] Unhandled import column: \"rerunning\"",
+    "[debug] Unhandled import column: \"running\"",
+    "[debug] Unhandled import column: \"sleepNumber\"",
+    "[info] Importing 2 of 2 file(s) ...",
+    "[info] Start / :asleep",
+    "[info] Start / :offline",
+    "[info] Start / :online",
+    "[info] Import complete!"
+  ]
 }

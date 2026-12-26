@@ -2,6 +2,11 @@
 
 ## [unreleased]
 
+Under the hood, the Rust rewrite now has its safety net. 1,073 contract cases and 291 replayed scenarios pin what TeslaMate does today: what it asks Tesla and when, your drives, charges and their costs, MQTT, the import, every log message and every text on its pages.
+They are plain JSON, so the Elixir code and the Rust port are checked against the same cases, and the port only takes over once it does the same (#6163).
+
+Writing them uncovered 32 bugs, which we will fix over the coming releases ([full list](https://github.com/teslamate-org/teslamate/pull/6163)). Most need an unusual setting or an unusual answer from Tesla.
+
 ### New features
 
 - feat(nix): add the options `mqtt.user` and `mqtt.tls.enable` to the NixOS module and document `MQTT_PASSWORD` for the secrets file (#6130 - @JakobLichterfeld)
@@ -15,6 +20,12 @@
 
 - sec(deps): raise postcss-selector-parser override to version 7.2.1 in /website (#6127 - @JakobLichterfeld)
 - sec(deps): add domutils override at version 4.1.2 and disable the unused blog in /website (#6129 - @JakobLichterfeld)
+- test(contract): pin what TeslaMate does at its boundaries, such as requests to Tesla, costs, MQTT and the import, as language-neutral JSON cases that the Rust port can be checked against; known bugs are pinned with their issue (#6163 - @JakobLichterfeld)
+- test(characterization): replay crashes, sign-outs, an unreliable stream and every MQTT value (#6163 - @JakobLichterfeld)
+- test(rust): check close_drive against the contract and cover more dashboard filters and the binary (#6163 - @JakobLichterfeld)
+- test(contract): pin every log message, limit and waiting time, and the start with its migrations, so that the Rust port has a test for each line it has to reproduce (#6163 - @JakobLichterfeld)
+- test(characterization): pin when a car is polled, what it is asked for and what is logged, so that the Rust port keeps no car awake that Elixir lets sleep (#6163 - @JakobLichterfeld)
+- test(contract): pin what every page says, in English and in all other languages, so that users of the Rust port find each text, unit and default where it was (#6163 - @JakobLichterfeld)
 
 #### Dashboards
 

@@ -1,0 +1,2653 @@
+{
+  "description": "Nominatim: the requests for addresses and the address read from an answer.",
+  "cases": [
+    {
+      "name": "an address with a house number, in the language of the settings",
+      "given": {
+        "language": "de",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+              "address": {
+                "house_number": "1",
+                "road": "Großer Stern",
+                "suburb": "Tiergarten",
+                "borough": "Mitte",
+                "city": "Berlin",
+                "state": "Berlin",
+                "postcode": "10787",
+                "country": "Deutschland",
+                "country_code": "de"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "house_number": "1",
+            "road": "Großer Stern",
+            "neighbourhood": "Tiergarten",
+            "city": "Berlin",
+            "state": "Berlin",
+            "postcode": "10787",
+            "country": "Deutschland"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a place with a name",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 240109189,
+              "osm_type": "node",
+              "lat": "52.5170365",
+              "lon": "13.3888599",
+              "display_name": "Berlin, 10117, Germany",
+              "name": "Berlin",
+              "address": {
+                "city": "Berlin",
+                "postcode": "10117",
+                "country": "Germany",
+                "country_code": "de"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 240109189,
+            "osm_type": "node",
+            "display_name": "Berlin, 10117, Germany",
+            "latitude": "52.5170365",
+            "longitude": "13.3888599",
+            "name": "Berlin",
+            "city": "Berlin",
+            "postcode": "10117",
+            "country": "Germany"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "NOMINATIM_API_HOST replaces the server",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 240109189,
+              "osm_type": "node",
+              "lat": "52.5170365",
+              "lon": "13.3888599",
+              "display_name": "Berlin, 10117, Germany",
+              "name": "Berlin",
+              "address": {
+                "city": "Berlin",
+                "postcode": "10117",
+                "country": "Germany",
+                "country_code": "de"
+              }
+            }
+          }
+        ],
+        "env": {
+          "NOMINATIM_API_HOST": "http://nominatim:8080/"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 240109189,
+            "osm_type": "node",
+            "display_name": "Berlin, 10117, Germany",
+            "latitude": "52.5170365",
+            "longitude": "13.3888599",
+            "name": "Berlin",
+            "city": "Berlin",
+            "postcode": "10117",
+            "country": "Germany"
+          }
+        },
+        "logs": ["[info] GET http://nominatim:8080/reverse -> 200 ($n ms)"],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://nominatim:8080/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the more specific label comes first, a land use last",
+      "source": "https://nominatim.org/release-docs/latest/customize/Ranking/ and settings/address-levels.json of Nominatim",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "x",
+              "address": {
+                "pedestrian": "Alexanderplatz",
+                "quarter": "Q",
+                "suburb": "S",
+                "retail": "R",
+                "town": "T",
+                "municipality": "M",
+                "county": "C",
+                "state_district": "SD",
+                "province": "P"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "x",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "road": "Alexanderplatz",
+            "neighbourhood": "Q",
+            "city": "T",
+            "county": "C",
+            "state_district": "SD",
+            "state": "P"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the name of a place without a name is taken from its details",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "x",
+              "address": {},
+              "namedetails": {
+                "alt_name": "Alt"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "x",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "name": "Alt"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a point without an address",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "error": "Unable to geocode"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "osm_id": 0,
+            "osm_type": "unknown",
+            "latitude": 0.0,
+            "longitude": 0.0
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a server that knows only the country",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "display_name": "Germany",
+              "address": {
+                "country": "Germany"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "osm_id": 0,
+            "osm_type": "unknown",
+            "latitude": 0.0,
+            "longitude": 0.0
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an error of the server's request limit",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 429,
+            "body": {
+              "error": "Bandwidth limit exceeded"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "Bandwidth limit exceeded"
+        },
+        "logs": [
+          "[warning] GET https://nominatim.openstreetmap.org/reverse -> 429 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "another error in a successful answer",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "error": "Internal"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "geocoding_failed": "Internal"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that is no JSON",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 502,
+            "body": "<html></html>",
+            "headers": {
+              "content-type": "text/html"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "Unexpected response",
+          "status": 502
+        },
+        "logs": [
+          "[warning] GET https://nominatim.openstreetmap.org/reverse -> 502 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a server that cannot be reached",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "timeout"
+        },
+        "logs": [
+          "[error] GET https://nominatim.openstreetmap.org/reverse -> error: :timeout ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "addresses are fetched again by type and id, except the unknown one",
+      "given": {
+        "language": "de",
+        "details": [
+          {
+            "osm_id": 240109189,
+            "osm_type": "node"
+          },
+          {
+            "osm_id": 0,
+            "osm_type": "unknown"
+          },
+          {
+            "osm_id": 1,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 7,
+            "osm_type": "relation"
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 240109189,
+                "osm_type": "node",
+                "lat": "52.5170365",
+                "lon": "13.3888599",
+                "display_name": "Berlin, 10117, Germany",
+                "name": "Berlin",
+                "address": {
+                  "city": "Berlin",
+                  "postcode": "10117",
+                  "country": "Germany",
+                  "country_code": "de"
+                }
+              },
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "52.51",
+                "lon": "13.38",
+                "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+                "address": {
+                  "house_number": "1",
+                  "road": "Großer Stern",
+                  "suburb": "Tiergarten",
+                  "borough": "Mitte",
+                  "city": "Berlin",
+                  "state": "Berlin",
+                  "postcode": "10787",
+                  "country": "Deutschland",
+                  "country_code": "de"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": [
+            {
+              "osm_id": 240109189,
+              "osm_type": "node",
+              "display_name": "Berlin, 10117, Germany",
+              "latitude": "52.5170365",
+              "longitude": "13.3888599",
+              "name": "Berlin",
+              "city": "Berlin",
+              "postcode": "10117",
+              "country": "Germany"
+            },
+            {
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "1, Großer Stern, Tiergarten, Mitte, Berlin, 10787, Deutschland",
+              "latitude": "52.51",
+              "longitude": "13.38",
+              "house_number": "1",
+              "road": "Großer Stern",
+              "neighbourhood": "Tiergarten",
+              "city": "Berlin",
+              "state": "Berlin",
+              "postcode": "10787",
+              "country": "Deutschland"
+            }
+          ]
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=N240109189%2CW1%2CR7&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result without an address keeps its name and place",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": 1,
+              "osm_type": "way",
+              "lat": "52.51",
+              "lon": "13.38",
+              "display_name": "Somewhere",
+              "name": "Somewhere"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "latitude": "52.51",
+            "longitude": "13.38",
+            "display_name": "Somewhere",
+            "name": "Somewhere"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result whose type and id are null is unknown",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "osm_id": null,
+              "osm_type": null,
+              "display_name": "Germany"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "osm_id": 0,
+            "osm_type": "unknown",
+            "latitude": 0.0,
+            "longitude": 0.0
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "one address with an error fails the whole request for details",
+      "given": {
+        "language": "en",
+        "details": [
+          {
+            "osm_id": 1,
+            "osm_type": "way"
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "error": "Internal error"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "geocoding_failed": "Internal error"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result without a type is unknown",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "display_name": "Germany",
+              "lat": "52.5",
+              "lon": "13.4",
+              "osm_id": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "latitude": 0.0,
+            "longitude": 0.0,
+            "osm_id": 0,
+            "osm_type": "unknown"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result without an id is unknown",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "display_name": "Germany",
+              "lat": "52.5",
+              "lon": "13.4",
+              "osm_type": "way"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "latitude": 0.0,
+            "longitude": 0.0,
+            "osm_id": 0,
+            "osm_type": "unknown"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result whose id is null is unknown",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "display_name": "Germany",
+              "lat": "52.5",
+              "lon": "13.4",
+              "osm_id": null,
+              "osm_type": "way"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "latitude": 0.0,
+            "longitude": 0.0,
+            "osm_id": 0,
+            "osm_type": "unknown"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a result whose type is null is unknown",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "display_name": "Germany",
+              "lat": "52.5",
+              "lon": "13.4",
+              "osm_id": 1,
+              "osm_type": null
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "Unknown",
+            "latitude": 0.0,
+            "longitude": 0.0,
+            "osm_id": 0,
+            "osm_type": "unknown"
+          }
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a request the server does not understand",
+      "given": {
+        "language": "en",
+        "reverse": {
+          "latitude": 52.51,
+          "longitude": 13.38
+        },
+        "responses": [
+          {
+            "status": 400,
+            "body": {
+              "error": "Bad request"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "Bad request"
+        },
+        "logs": [
+          "[warning] GET https://nominatim.openstreetmap.org/reverse -> 400 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.51&lon=13.38"
+          }
+        ]
+      }
+    },
+    {
+      "name": "every label an address can have",
+      "given": {
+        "language": "en",
+        "details": [
+          {
+            "osm_id": 1,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 2,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 3,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 4,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 5,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 6,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 7,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 8,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 9,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 10,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 11,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 12,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 13,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 14,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 15,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 16,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 17,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 18,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 19,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 20,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 21,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 22,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 23,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 24,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 25,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 26,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 27,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 28,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 29,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 30,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 31,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 32,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 33,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 34,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 35,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 36,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 37,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 38,
+            "osm_type": "way"
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "road": "road"
+                }
+              },
+              {
+                "osm_id": 2,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "pedestrian": "pedestrian"
+                }
+              },
+              {
+                "osm_id": 3,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "footway": "footway"
+                }
+              },
+              {
+                "osm_id": 4,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "path": "path"
+                }
+              },
+              {
+                "osm_id": 5,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "isolated_dwelling": "isolated_dwelling"
+                }
+              },
+              {
+                "osm_id": 6,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "farm": "farm"
+                }
+              },
+              {
+                "osm_id": 7,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "mountain_pass": "mountain_pass"
+                }
+              },
+              {
+                "osm_id": 8,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "square": "square"
+                }
+              },
+              {
+                "osm_id": 9,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "locality": "locality"
+                }
+              },
+              {
+                "osm_id": 10,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "neighbourhood": "neighbourhood"
+                }
+              },
+              {
+                "osm_id": 11,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "city_block": "city_block"
+                }
+              },
+              {
+                "osm_id": 12,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "subdivision": "subdivision"
+                }
+              },
+              {
+                "osm_id": 13,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "quarter": "quarter"
+                }
+              },
+              {
+                "osm_id": 14,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "suburb": "suburb"
+                }
+              },
+              {
+                "osm_id": 15,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "hamlet": "hamlet"
+                }
+              },
+              {
+                "osm_id": 16,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "croft": "croft"
+                }
+              },
+              {
+                "osm_id": 17,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "borough": "borough"
+                }
+              },
+              {
+                "osm_id": 18,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "city_district": "city_district"
+                }
+              },
+              {
+                "osm_id": 19,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "ward": "ward"
+                }
+              },
+              {
+                "osm_id": 20,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "residential": "residential"
+                }
+              },
+              {
+                "osm_id": 21,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "farmyard": "farmyard"
+                }
+              },
+              {
+                "osm_id": 22,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "industrial": "industrial"
+                }
+              },
+              {
+                "osm_id": 23,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "commercial": "commercial"
+                }
+              },
+              {
+                "osm_id": 24,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "allotments": "allotments"
+                }
+              },
+              {
+                "osm_id": 25,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "retail": "retail"
+                }
+              },
+              {
+                "osm_id": 26,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "city": "city"
+                }
+              },
+              {
+                "osm_id": 27,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "town": "town"
+                }
+              },
+              {
+                "osm_id": 28,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "village": "village"
+                }
+              },
+              {
+                "osm_id": 29,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "township": "township"
+                }
+              },
+              {
+                "osm_id": 30,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "subcounty": "subcounty"
+                }
+              },
+              {
+                "osm_id": 31,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "municipality": "municipality"
+                }
+              },
+              {
+                "osm_id": 32,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "subdistrict": "subdistrict"
+                }
+              },
+              {
+                "osm_id": 33,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "county": "county"
+                }
+              },
+              {
+                "osm_id": 34,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "district": "district"
+                }
+              },
+              {
+                "osm_id": 35,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "department": "department"
+                }
+              },
+              {
+                "osm_id": 36,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "state": "state"
+                }
+              },
+              {
+                "osm_id": 37,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "province": "province"
+                }
+              },
+              {
+                "osm_id": 38,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "territory": "territory"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": [
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 1,
+              "osm_type": "way",
+              "road": "road"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 2,
+              "osm_type": "way",
+              "road": "pedestrian"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 3,
+              "osm_type": "way",
+              "road": "footway"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 4,
+              "osm_type": "way",
+              "road": "path"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 5,
+              "osm_type": "way",
+              "road": "isolated_dwelling"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 6,
+              "osm_type": "way",
+              "road": "farm"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 7,
+              "osm_type": "way",
+              "road": "mountain_pass"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 8,
+              "osm_type": "way",
+              "road": "square"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 9,
+              "osm_type": "way",
+              "road": "locality"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "neighbourhood",
+              "osm_id": 10,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "city_block",
+              "osm_id": 11,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "subdivision",
+              "osm_id": 12,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "quarter",
+              "osm_id": 13,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "suburb",
+              "osm_id": 14,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "hamlet",
+              "osm_id": 15,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "croft",
+              "osm_id": 16,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "borough",
+              "osm_id": 17,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "city_district",
+              "osm_id": 18,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "ward",
+              "osm_id": 19,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "residential",
+              "osm_id": 20,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "farmyard",
+              "osm_id": 21,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "industrial",
+              "osm_id": 22,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "commercial",
+              "osm_id": 23,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "allotments",
+              "osm_id": 24,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "retail",
+              "osm_id": 25,
+              "osm_type": "way"
+            },
+            {
+              "city": "city",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 26,
+              "osm_type": "way"
+            },
+            {
+              "city": "town",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 27,
+              "osm_type": "way"
+            },
+            {
+              "city": "village",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 28,
+              "osm_type": "way"
+            },
+            {
+              "city": "township",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 29,
+              "osm_type": "way"
+            },
+            {
+              "city": "subcounty",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 30,
+              "osm_type": "way"
+            },
+            {
+              "city": "municipality",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 31,
+              "osm_type": "way"
+            },
+            {
+              "city": "subdistrict",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 32,
+              "osm_type": "way"
+            },
+            {
+              "county": "county",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 33,
+              "osm_type": "way"
+            },
+            {
+              "county": "district",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 34,
+              "osm_type": "way"
+            },
+            {
+              "county": "department",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 35,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 36,
+              "osm_type": "way",
+              "state": "state"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 37,
+              "osm_type": "way",
+              "state": "province"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 38,
+              "osm_type": "way",
+              "state": "territory"
+            }
+          ]
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1%2CW2%2CW3%2CW4%2CW5%2CW6%2CW7%2CW8%2CW9%2CW10%2CW11%2CW12%2CW13%2CW14%2CW15%2CW16%2CW17%2CW18%2CW19%2CW20%2CW21%2CW22%2CW23%2CW24%2CW25%2CW26%2CW27%2CW28%2CW29%2CW30%2CW31%2CW32%2CW33%2CW34%2CW35%2CW36%2CW37%2CW38&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19"
+          }
+        ]
+      }
+    },
+    {
+      "name": "of two labels of the same kind the more specific one counts",
+      "given": {
+        "language": "en",
+        "details": [
+          {
+            "osm_id": 1,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 2,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 3,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 4,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 5,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 6,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 7,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 8,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 9,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 10,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 11,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 12,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 13,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 14,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 15,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 16,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 17,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 18,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 19,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 20,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 21,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 22,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 23,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 24,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 25,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 26,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 27,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 28,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 29,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 30,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 31,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 32,
+            "osm_type": "way"
+          },
+          {
+            "osm_id": 33,
+            "osm_type": "way"
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "pedestrian": "pedestrian",
+                  "road": "road"
+                }
+              },
+              {
+                "osm_id": 2,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "footway": "footway",
+                  "pedestrian": "pedestrian"
+                }
+              },
+              {
+                "osm_id": 3,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "path": "path",
+                  "footway": "footway"
+                }
+              },
+              {
+                "osm_id": 4,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "isolated_dwelling": "isolated_dwelling",
+                  "path": "path"
+                }
+              },
+              {
+                "osm_id": 5,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "farm": "farm",
+                  "isolated_dwelling": "isolated_dwelling"
+                }
+              },
+              {
+                "osm_id": 6,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "mountain_pass": "mountain_pass",
+                  "farm": "farm"
+                }
+              },
+              {
+                "osm_id": 7,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "square": "square",
+                  "mountain_pass": "mountain_pass"
+                }
+              },
+              {
+                "osm_id": 8,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "locality": "locality",
+                  "square": "square"
+                }
+              },
+              {
+                "osm_id": 9,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "city_block": "city_block",
+                  "neighbourhood": "neighbourhood"
+                }
+              },
+              {
+                "osm_id": 10,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "subdivision": "subdivision",
+                  "city_block": "city_block"
+                }
+              },
+              {
+                "osm_id": 11,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "quarter": "quarter",
+                  "subdivision": "subdivision"
+                }
+              },
+              {
+                "osm_id": 12,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "suburb": "suburb",
+                  "quarter": "quarter"
+                }
+              },
+              {
+                "osm_id": 13,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "hamlet": "hamlet",
+                  "suburb": "suburb"
+                }
+              },
+              {
+                "osm_id": 14,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "croft": "croft",
+                  "hamlet": "hamlet"
+                }
+              },
+              {
+                "osm_id": 15,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "borough": "borough",
+                  "croft": "croft"
+                }
+              },
+              {
+                "osm_id": 16,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "city_district": "city_district",
+                  "borough": "borough"
+                }
+              },
+              {
+                "osm_id": 17,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "ward": "ward",
+                  "city_district": "city_district"
+                }
+              },
+              {
+                "osm_id": 18,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "residential": "residential",
+                  "ward": "ward"
+                }
+              },
+              {
+                "osm_id": 19,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "farmyard": "farmyard",
+                  "residential": "residential"
+                }
+              },
+              {
+                "osm_id": 20,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "industrial": "industrial",
+                  "farmyard": "farmyard"
+                }
+              },
+              {
+                "osm_id": 21,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "commercial": "commercial",
+                  "industrial": "industrial"
+                }
+              },
+              {
+                "osm_id": 22,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "allotments": "allotments",
+                  "commercial": "commercial"
+                }
+              },
+              {
+                "osm_id": 23,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "retail": "retail",
+                  "allotments": "allotments"
+                }
+              },
+              {
+                "osm_id": 24,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "town": "town",
+                  "city": "city"
+                }
+              },
+              {
+                "osm_id": 25,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "village": "village",
+                  "town": "town"
+                }
+              },
+              {
+                "osm_id": 26,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "township": "township",
+                  "village": "village"
+                }
+              },
+              {
+                "osm_id": 27,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "subcounty": "subcounty",
+                  "township": "township"
+                }
+              },
+              {
+                "osm_id": 28,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "municipality": "municipality",
+                  "subcounty": "subcounty"
+                }
+              },
+              {
+                "osm_id": 29,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "subdistrict": "subdistrict",
+                  "municipality": "municipality"
+                }
+              },
+              {
+                "osm_id": 30,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "district": "district",
+                  "county": "county"
+                }
+              },
+              {
+                "osm_id": 31,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "department": "department",
+                  "district": "district"
+                }
+              },
+              {
+                "osm_id": 32,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "province": "province",
+                  "state": "state"
+                }
+              },
+              {
+                "osm_id": 33,
+                "osm_type": "way",
+                "lat": "52.5",
+                "lon": "13.4",
+                "display_name": "x",
+                "address": {
+                  "territory": "territory",
+                  "province": "province"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": [
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 1,
+              "osm_type": "way",
+              "road": "road"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 2,
+              "osm_type": "way",
+              "road": "pedestrian"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 3,
+              "osm_type": "way",
+              "road": "footway"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 4,
+              "osm_type": "way",
+              "road": "path"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 5,
+              "osm_type": "way",
+              "road": "isolated_dwelling"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 6,
+              "osm_type": "way",
+              "road": "farm"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 7,
+              "osm_type": "way",
+              "road": "mountain_pass"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 8,
+              "osm_type": "way",
+              "road": "square"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "neighbourhood",
+              "osm_id": 9,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "city_block",
+              "osm_id": 10,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "subdivision",
+              "osm_id": 11,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "quarter",
+              "osm_id": 12,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "suburb",
+              "osm_id": 13,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "hamlet",
+              "osm_id": 14,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "croft",
+              "osm_id": 15,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "borough",
+              "osm_id": 16,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "city_district",
+              "osm_id": 17,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "ward",
+              "osm_id": 18,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "residential",
+              "osm_id": 19,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "farmyard",
+              "osm_id": 20,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "industrial",
+              "osm_id": 21,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "commercial",
+              "osm_id": 22,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "neighbourhood": "allotments",
+              "osm_id": 23,
+              "osm_type": "way"
+            },
+            {
+              "city": "city",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 24,
+              "osm_type": "way"
+            },
+            {
+              "city": "town",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 25,
+              "osm_type": "way"
+            },
+            {
+              "city": "village",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 26,
+              "osm_type": "way"
+            },
+            {
+              "city": "township",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 27,
+              "osm_type": "way"
+            },
+            {
+              "city": "subcounty",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 28,
+              "osm_type": "way"
+            },
+            {
+              "city": "municipality",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 29,
+              "osm_type": "way"
+            },
+            {
+              "county": "county",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 30,
+              "osm_type": "way"
+            },
+            {
+              "county": "district",
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 31,
+              "osm_type": "way"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 32,
+              "osm_type": "way",
+              "state": "state"
+            },
+            {
+              "display_name": "x",
+              "latitude": "52.5",
+              "longitude": "13.4",
+              "osm_id": 33,
+              "osm_type": "way",
+              "state": "province"
+            }
+          ]
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1%2CW2%2CW3%2CW4%2CW5%2CW6%2CW7%2CW8%2CW9%2CW10%2CW11%2CW12%2CW13%2CW14%2CW15%2CW16%2CW17%2CW18%2CW19%2CW20%2CW21%2CW22%2CW23%2CW24%2CW25%2CW26%2CW27%2CW28%2CW29%2CW30%2CW31%2CW32%2CW33&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19"
+          }
+        ]
+      }
+    }
+  ]
+}

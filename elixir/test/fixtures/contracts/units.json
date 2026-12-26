@@ -1,0 +1,294 @@
+{
+  "description": "Conversions between the units Tesla reports, the metric ones TeslaMate stores and those it shows. A mile is 1.609344 km. A duration keeps its number and unit together with a no-break space.",
+  "cases": [
+    {
+      "name": "a speed in mph is a whole number of km/h",
+      "given": {
+        "convert": "mph_to_kmh",
+        "value": 60
+      },
+      "expect": {
+        "result": 97
+      }
+    },
+    {
+      "name": "a speed of zero",
+      "given": {
+        "convert": "mph_to_kmh",
+        "value": 0
+      },
+      "expect": {
+        "result": 0
+      }
+    },
+    {
+      "name": "no speed is no speed, not zero",
+      "given": {
+        "convert": "mph_to_kmh",
+        "value": null
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "a range in miles, to two places as stored",
+      "given": {
+        "convert": "miles_to_km",
+        "value": 250.17,
+        "digits": 2
+      },
+      "expect": {
+        "result": 402.61
+      }
+    },
+    {
+      "name": "an odometer in miles, to six places as stored",
+      "given": {
+        "convert": "miles_to_km",
+        "value": 10000.5,
+        "digits": 6
+      },
+      "expect": {
+        "result": 16094.244672
+      }
+    },
+    {
+      "name": "miles to whole km",
+      "given": {
+        "convert": "miles_to_km",
+        "value": 100,
+        "digits": 0
+      },
+      "expect": {
+        "result": 161
+      }
+    },
+    {
+      "name": "no range is no range, not zero",
+      "given": {
+        "convert": "miles_to_km",
+        "value": null,
+        "digits": 2
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "km to miles",
+      "given": {
+        "convert": "km_to_miles",
+        "value": 402.61,
+        "digits": 2
+      },
+      "expect": {
+        "result": 250.17
+      }
+    },
+    {
+      "name": "km to whole miles",
+      "given": {
+        "convert": "km_to_miles",
+        "value": 100,
+        "digits": 0
+      },
+      "expect": {
+        "result": 62
+      }
+    },
+    {
+      "name": "both temperature scales meet at -40",
+      "given": {
+        "convert": "celsius_to_fahrenheit",
+        "value": -40,
+        "digits": 1
+      },
+      "expect": {
+        "result": -40
+      }
+    },
+    {
+      "name": "a temperature with a decimal place",
+      "given": {
+        "convert": "celsius_to_fahrenheit",
+        "value": 21.5,
+        "digits": 1
+      },
+      "expect": {
+        "result": 70.7
+      }
+    },
+    {
+      "name": "a temperature in whole degrees",
+      "given": {
+        "convert": "celsius_to_fahrenheit",
+        "value": 20,
+        "digits": 0
+      },
+      "expect": {
+        "result": 68
+      }
+    },
+    {
+      "name": "a duration below a minute",
+      "given": {
+        "convert": "duration",
+        "value": 59
+      },
+      "expect": {
+        "result": "59 s"
+      }
+    },
+    {
+      "name": "a duration names its two largest units",
+      "given": {
+        "convert": "duration",
+        "value": 183845
+      },
+      "expect": {
+        "result": "2 d 3 h"
+      }
+    },
+    {
+      "name": "a unit without an amount is left out",
+      "given": {
+        "convert": "duration",
+        "value": 604860
+      },
+      "expect": {
+        "result": "1 wk 1 min"
+      }
+    },
+    {
+      "name": "no time at all",
+      "given": {
+        "convert": "duration",
+        "value": 0
+      },
+      "expect": {
+        "result": ""
+      }
+    },
+    {
+      "name": "a stored range in miles",
+      "given": {
+        "convert": "km_to_miles",
+        "value": 402.61,
+        "digits": 2,
+        "stored": true
+      },
+      "expect": {
+        "result": 250.17
+      }
+    },
+    {
+      "name": "a stored range from miles",
+      "given": {
+        "convert": "miles_to_km",
+        "value": 250.17,
+        "digits": 2,
+        "stored": true
+      },
+      "expect": {
+        "result": 402.61
+      }
+    },
+    {
+      "name": "a stored temperature",
+      "given": {
+        "convert": "celsius_to_fahrenheit",
+        "value": 21.5,
+        "digits": 1,
+        "stored": true
+      },
+      "expect": {
+        "result": 70.7
+      }
+    },
+    {
+      "name": "a stored radius in feet",
+      "given": {
+        "convert": "m_to_ft",
+        "value": 100.0,
+        "stored": true
+      },
+      "expect": {
+        "result": 328.084
+      }
+    },
+    {
+      "name": "a stored speed",
+      "given": {
+        "convert": "mph_to_kmh",
+        "value": 60.0,
+        "stored": true
+      },
+      "expect": {
+        "result": 97
+      }
+    },
+    {
+      "name": "a radius in feet",
+      "given": {
+        "convert": "m_to_ft",
+        "value": 100
+      },
+      "expect": {
+        "result": 328.084
+      }
+    },
+    {
+      "name": "feet to metres",
+      "given": {
+        "convert": "ft_to_m",
+        "value": 328.084
+      },
+      "expect": {
+        "result": 100.0
+      }
+    },
+    {
+      "name": "no radius",
+      "given": {
+        "convert": "m_to_ft",
+        "value": null
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "no feet",
+      "given": {
+        "convert": "ft_to_m",
+        "value": null
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "no temperature is no temperature, not 32 °F",
+      "given": {
+        "convert": "celsius_to_fahrenheit",
+        "value": null,
+        "digits": 1
+      },
+      "expect": {
+        "result": null
+      }
+    },
+    {
+      "name": "no distance is no distance, not zero",
+      "given": {
+        "convert": "km_to_miles",
+        "value": null,
+        "digits": 2
+      },
+      "expect": {
+        "result": null
+      }
+    }
+  ]
+}

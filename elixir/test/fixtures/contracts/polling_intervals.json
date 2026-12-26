@@ -1,0 +1,172 @@
+{
+  "description": "The seconds between two polls of the car.",
+  "cases": [
+    {
+      "name": "the defaults",
+      "source": "website/docs/configuration/environment_variables.md, POLLING_*",
+      "given": {},
+      "expect": {
+        "result": {
+          "asleep": 30,
+          "charging": 5,
+          "driving": 2.5,
+          "online": 60,
+          "default": 15,
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "name": "every interval can be raised",
+      "source": "website/docs/configuration/environment_variables.md, POLLING_*",
+      "given": {
+        "env": {
+          "POLLING_ASLEEP_INTERVAL": "120",
+          "POLLING_CHARGING_INTERVAL": "30",
+          "POLLING_DRIVING_INTERVAL": "10",
+          "POLLING_ONLINE_INTERVAL": "90",
+          "POLLING_DEFAULT_INTERVAL": "45",
+          "POLLING_MINIMUM_INTERVAL": "20"
+        }
+      },
+      "expect": {
+        "result": {
+          "asleep": 120,
+          "charging": 30,
+          "driving": 10,
+          "online": 90,
+          "default": 45,
+          "minimum": 20
+        }
+      }
+    },
+    {
+      "name": "the default is also the least",
+      "source": "website/docs/configuration/environment_variables.md, POLLING_*",
+      "given": {
+        "env": {
+          "POLLING_ASLEEP_INTERVAL": "1",
+          "POLLING_ONLINE_INTERVAL": "1"
+        }
+      },
+      "expect": {
+        "result": {
+          "asleep": 30,
+          "charging": 5,
+          "driving": 2.5,
+          "online": 60,
+          "default": 15,
+          "minimum": 0
+        }
+      }
+    },
+    {
+      "name": "the documented default of the driving interval is set",
+      "source": "website/docs/configuration/environment_variables.md, POLLING_DRIVING_INTERVAL: defaults to 2.5",
+      "pins": "#6146: POLLING_DRIVING_INTERVAL=2.5 raises",
+      "given": {
+        "env": {
+          "POLLING_DRIVING_INTERVAL": "2.5"
+        }
+      },
+      "expect": {
+        "crash": "ArgumentError"
+      }
+    },
+    {
+      "name": "a sleeping car is polled every 30 s",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "sleeps": "cars_1"
+      },
+      "expect": {
+        "result": {
+          "asleep": 30,
+          "asleep_again": [30.0, 30.0, 30.0],
+          "charging": 5,
+          "default": 15,
+          "driving": 2.5,
+          "minimum": 0,
+          "online": 60
+        },
+        "logs": ["[info] Start / :asleep"],
+        "database": {
+          "states": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "id": "new_states_1",
+                "start_date": "2024-01-01T00:00:00",
+                "state": "asleep"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a sleeping car is polled at the raised interval",
+      "given": {
+        "env": {
+          "POLLING_ASLEEP_INTERVAL": "120"
+        },
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "sleeps": "cars_1"
+      },
+      "expect": {
+        "result": {
+          "asleep": 120,
+          "asleep_again": [120.0, 120.0, 120.0],
+          "charging": 5,
+          "default": 15,
+          "driving": 2.5,
+          "minimum": 0,
+          "online": 60
+        },
+        "logs": ["[info] Start / :asleep"],
+        "database": {
+          "states": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "id": "new_states_1",
+                "start_date": "2024-01-01T00:00:00",
+                "state": "asleep"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,4578 @@
+{
+  "description": "What the actions of the user on a page cause: where they lead and what is stored.",
+  "cases": [
+    {
+      "name": "a new geofence is stored and leads to the list",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Home",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "radius": 30,
+                "billing_type": "per_kwh"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new geofence without a name is not stored",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "checking the values while typing stores nothing",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a tariff for a place with charges without costs asks before anything is stored",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the costs of the charges are calculated if the user wants it",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          },
+          {
+            "do": "calc-costs",
+            "with": {
+              "result": "yes"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, "/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Home",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "radius": 30,
+                "billing_type": "per_kwh",
+                "cost_per_unit": 0.3
+              }
+            ]
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": "new_geofences_1",
+                "cost": 3.3
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the costs of the charges are left out if the user does not want them",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          },
+          {
+            "do": "calc-costs",
+            "with": {
+              "result": "no"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, "/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Home",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "radius": 30,
+                "billing_type": "per_kwh",
+                "cost_per_unit": 0.3
+              }
+            ]
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": "new_geofences_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "another key does not close the question",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          },
+          {
+            "do": "keyup",
+            "with": {
+              "code": "Enter"
+            }
+          },
+          {
+            "do": "calc-costs",
+            "with": {
+              "result": "no"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null, "/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Home",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "radius": 30,
+                "billing_type": "per_kwh",
+                "cost_per_unit": 0.3
+              }
+            ]
+          },
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": "new_geofences_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "closing the question stores nothing",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          },
+          {
+            "do": "close-modal"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the escape key closes the question",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          },
+          {
+            "do": "keyup",
+            "with": {
+              "code": "Escape"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a tariff for a place without charges is stored at once",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "inserted": [
+              {
+                "id": "new_geofences_1",
+                "name": "Home",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "radius": 30,
+                "billing_type": "per_kwh",
+                "cost_per_unit": 0.3
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "changing a geofence",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Old",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 30
+            }
+          ]
+        },
+        "page": "/geo-fences/geofences_1/edit",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "New",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "updated": {
+              "geofences_1": {
+                "name": "New"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "another name for a geofence with a tariff does not ask",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Old",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 30,
+              "cost_per_unit": 0.3
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60,
+              "geofence_id": "geofences_1"
+            }
+          ]
+        },
+        "page": "/geo-fences/geofences_1/edit",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "New",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "cost_per_unit": "0.3"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/geo-fences"]
+        },
+        "database": {
+          "geofences": {
+            "updated": {
+              "geofences_1": {
+                "name": "New"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deleting a geofence",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Old",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 30
+            }
+          ]
+        },
+        "page": "/geo-fences",
+        "actions": [
+          {
+            "do": "delete",
+            "with": {
+              "id": "geofences_1"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "geofences": {
+            "deleted": ["geofences_1"]
+          }
+        }
+      }
+    },
+    {
+      "name": "a link from a dashboard tells where Grafana is",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {
+          "referrer": "https://example.com/grafana/d/abc/drive?var=1"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "grafana_url": "https://example.com/grafana"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a link from a dashboard at the root of a server",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {
+          "referrer": "https://grafana.example.com/d/abc/drive"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "grafana_url": "https://grafana.example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a browser that names only the server",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {
+          "referrer": "http://localhost:3000/"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "grafana_url": "http://localhost:3000"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a link from another page of the server does not tell where Grafana is",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {
+          "referrer": "https://example.com/grafana/explore"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a page opened without a link",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {}
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a link from a dashboard does not change a Grafana URL that is set",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "settings": [
+            {
+              "id": "settings_1",
+              "grafana_url": "https://g.example.com"
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {
+          "referrer": "https://example.com/d/abc"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "changing the unit of length",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "en",
+                "unit_of_length": "mi"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "unit_of_length": "mi"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "changing the settings of a car",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "car_settings of cars_1": {
+                "suspend_min": "15"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "suspend_min": 15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the settings of a car are stored with what they are set to",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "car_settings of cars_1": {
+                "suspend_min": "15",
+                "suspend_after_idle_min": "30",
+                "req_not_unlocked": "true",
+                "free_supercharging": "true",
+                "use_streaming_api": "false",
+                "lfp_battery": "true",
+                "usable_kwh_new": "74.5"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "actions": [null],
+          "opening_leads_to": null
+        },
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "free_supercharging": true,
+                "lfp_battery": true,
+                "req_not_unlocked": true,
+                "suspend_after_idle_min": 30,
+                "suspend_min": 15,
+                "usable_kwh_new": 74.5,
+                "use_streaming_api": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a setting of a car that is refused is not stored",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "car_settings of cars_1": {
+                "suspend_min": "abc"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "logs": ["[warning] $Ecto.Changeset"],
+        "database": {}
+      }
+    },
+    {
+      "name": "changing the settings of the car named in the address",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 2
+            }
+          ]
+        },
+        "page": "/settings?car=cars_2",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "car_settings of cars_2": {
+                "suspend_min": "15"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_2": {
+                "suspend_min": 15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a car in the address that does not exist leaves the first one chosen",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 2
+            }
+          ]
+        },
+        "page": "/settings?car=12345678",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "car_settings of cars_1": {
+                "suspend_min": "15"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "car_settings": {
+            "updated": {
+              "car_settings_1": {
+                "suspend_min": 15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a URL that is refused is not stored",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "en",
+                "base_url": "tm.example.com"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "another language of the web interface opens the page in it",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "de"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/settings?locale=de"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "choosing another car",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 2
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "car",
+            "with": {
+              "id": "cars_2"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/settings?car=cars_2"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "moving a car up",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 2
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "move_car",
+            "with": {
+              "id": "cars_2",
+              "direction": "up"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "display_priority": 2
+              },
+              "cars_2": {
+                "display_priority": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "moving a car in no direction",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 2
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "move_car",
+            "with": {
+              "id": "cars_2",
+              "direction": "left"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "signing out leads to the start page",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "sign_out"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/"],
+          "signed_in": false
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reloading the vehicles finds a new one",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "reload_vehicles"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "enabled": true,
+                "free_supercharging": false,
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "display_priority": 1,
+                "settings_id": "new_car_settings_1",
+                "eid": 1002,
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002",
+                "name": "car 2"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reloading the vehicles without tokens leads to the sign-in",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "reload_vehicles"
+          }
+        ],
+        "signed_in": false,
+        "responses": []
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": ["/sign_in"],
+          "signed_in": false
+        },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "database": {},
+        "requests": []
+      }
+    },
+    {
+      "name": "signing in leads to the start page",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/sign_in",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "tokens": {
+                "access": "access-1",
+                "refresh": "refresh-1"
+              }
+            }
+          },
+          {
+            "do": "sign_in"
+          }
+        ],
+        "signed_in": false,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, "/"],
+          "signed_in": true
+        },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'",
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          {
+            "at_the_same_time": [
+              ["[info] Scheduling token refresh in 6 h"],
+              [
+                "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+                "[info] Starting logger for 'car 1'"
+              ]
+            ]
+          }
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "signing in with tokens Tesla refuses",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/sign_in",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "tokens": {
+                "access": "access-1",
+                "refresh": "refresh-1"
+              }
+            }
+          },
+          {
+            "do": "sign_in"
+          }
+        ],
+        "signed_in": false,
+        "responses": [
+          {
+            "status": 401,
+            "body": {
+              "error": "login_required"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null],
+          "signed_in": false
+        },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 401 ($n ms)"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "signing in while Tesla does not answer",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/sign_in",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "tokens": {
+                "access": "access-1",
+                "refresh": "refresh-1"
+              }
+            }
+          },
+          {
+            "do": "sign_in"
+          }
+        ],
+        "signed_in": false,
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null],
+          "signed_in": false
+        },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "signing in twice leads to the start page",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/sign_in",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "tokens": {
+                "access": "access-1",
+                "refresh": "refresh-1"
+              }
+            }
+          },
+          {
+            "do": "sign_in"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, "/"],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the start page stores the address it is opened with",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [],
+        "signed_in": true,
+        "browser": {
+          "baseUrl": "https://tm.example.com"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "base_url": "https://tm.example.com"
+              }
+            }
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the start page does not change an address that is set",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "settings": [
+            {
+              "id": "settings_1",
+              "base_url": "https://a.example.com"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [],
+        "signed_in": true,
+        "browser": {
+          "baseUrl": "https://tm.example.com"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reloading the vehicles on the start page",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "settings": [
+            {
+              "id": "settings_1",
+              "base_url": "https://a.example.com"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [
+          {
+            "do": "reload_vehicles"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "suspending the logging of a car",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": {
+          "car": "cars_1"
+        },
+        "actions": [
+          {
+            "do": "suspend_logging"
+          }
+        ],
+        "logger": {
+          "suspend_logging": "ok"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "logger": ["suspend_logging"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "suspending the logging of a car that is unlocked",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": {
+          "car": "cars_1"
+        },
+        "actions": [
+          {
+            "do": "suspend_logging"
+          }
+        ],
+        "logger": {
+          "suspend_logging": "unlocked"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "logger": ["suspend_logging"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "resuming the logging of a car",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": {
+          "car": "cars_1"
+        },
+        "actions": [
+          {
+            "do": "resume_logging"
+          }
+        ],
+        "logger": {
+          "resume_logging": "ok"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "logger": ["resume_logging"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "without files to import the import leads to the start page",
+      "given": {
+        "database": {},
+        "page": "/import",
+        "actions": []
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": "/",
+          "actions": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the import runs in the time zone the user chose",
+      "given": {
+        "page": "/import",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "settings": {
+                "timezone": "Europe/Berlin"
+              }
+            }
+          },
+          {
+            "do": "import",
+            "with": {
+              "settings": {
+                "timezone": "Etc/UTC"
+              }
+            }
+          }
+        ],
+        "import_files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null],
+          "imports": [["complete", "Etc/UTC"]]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "an import without a file is refused",
+      "given": {
+        "database": {},
+        "page": "/import",
+        "actions": [
+          {
+            "do": "import",
+            "with": {
+              "settings": {
+                "timezone": "Etc/UTC"
+              }
+            }
+          }
+        ],
+        "import_files": {}
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "imports": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "nothing is there to discard",
+      "given": {
+        "database": {},
+        "page": "/import",
+        "actions": [
+          {
+            "do": "discard-interrupted-import"
+          }
+        ],
+        "import_files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "imports": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "reading the directory again",
+      "given": {
+        "database": {},
+        "page": "/import",
+        "actions": [
+          {
+            "do": "reload"
+          }
+        ],
+        "import_files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "imports": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "reloading the vehicles again while Tesla has not answered asks only once",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "reload_vehicles",
+            "times": 2
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "enabled": true,
+                "free_supercharging": false,
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "display_priority": 1,
+                "settings_id": "new_car_settings_1",
+                "eid": 1002,
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002",
+                "name": "car 2"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reloading the vehicles on the start page again while Tesla has not answered asks only once",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "settings": [
+            {
+              "id": "settings_1",
+              "base_url": "https://a.example.com"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [
+          {
+            "do": "reload_vehicles",
+            "times": 2
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "enabled": true,
+                "free_supercharging": false,
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "display_priority": 1,
+                "settings_id": "new_car_settings_1",
+                "eid": 1002,
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002",
+                "name": "car 2"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a reload that crashes can be repeated",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "reload_vehicles"
+          },
+          {
+            "do": "reload_vehicles"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "crash": true
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[warning] Reloading vehicles failed: {$RuntimeError, $stacktrace}",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "enabled": true,
+                "free_supercharging": false,
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "display_priority": 1,
+                "settings_id": "new_car_settings_1",
+                "eid": 1002,
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002",
+                "name": "car 2"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a reload on the start page that crashes can be repeated",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "settings": [
+            {
+              "id": "settings_1",
+              "base_url": "https://a.example.com"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [
+          {
+            "do": "reload_vehicles"
+          },
+          {
+            "do": "reload_vehicles"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "crash": true
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[warning] Reloading vehicles failed: {$RuntimeError, $stacktrace}",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "id": "new_car_settings_1",
+                "enabled": true,
+                "free_supercharging": false,
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "id": "new_cars_1",
+                "display_priority": 1,
+                "settings_id": "new_car_settings_1",
+                "eid": 1002,
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002",
+                "name": "car 2"
+              }
+            ]
+          }
+        },
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reloading the vehicles on the start page after signing out elsewhere leads to the sign-in",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "settings": [
+            {
+              "id": "settings_1",
+              "base_url": "https://a.example.com"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [
+          {
+            "elsewhere": "sign_out"
+          },
+          {
+            "do": "reload_vehicles"
+          }
+        ],
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, "/sign_in"],
+          "signed_in": false
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "signing in again while Tesla has not answered asks only once",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/sign_in",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "tokens": {
+                "access": "access-1",
+                "refresh": "refresh-1"
+              }
+            }
+          },
+          {
+            "do": "sign_in",
+            "times": 2
+          }
+        ],
+        "signed_in": false,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, "/"],
+          "signed_in": true
+        },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'",
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          {
+            "at_the_same_time": [
+              ["[info] Scheduling token refresh in 6 h"],
+              [
+                "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+                "[info] Starting logger for 'car 1'"
+              ]
+            ]
+          }
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a sign-in that crashes can be repeated",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/sign_in",
+        "actions": [
+          {
+            "do": "validate",
+            "with": {
+              "tokens": {
+                "access": "access-1",
+                "refresh": "refresh-1"
+              }
+            }
+          },
+          {
+            "do": "sign_in"
+          },
+          {
+            "do": "sign_in"
+          }
+        ],
+        "signed_in": false,
+        "responses": [
+          {
+            "crash": true
+          },
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null, "/"],
+          "signed_in": true
+        },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'",
+          "[error] Sign in failed: exited in: GenServer.call(TeslaMate.Api, {:sign_in, [$TeslaMate.Auth.Tokens]}, 120000)\n    ** (EXIT) an exception was raised:\n        ** (RuntimeError) the request crashed\n$stacktrace",
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          {
+            "at_the_same_time": [
+              ["[info] Scheduling token refresh in 6 h"],
+              [
+                "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+                "[info] Starting logger for 'car 1'"
+              ]
+            ]
+          }
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the start page does not store an address without a scheme",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "page": "/",
+        "actions": [],
+        "signed_in": true,
+        "browser": {
+          "baseUrl": "tm.example.com"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "signed_in": true
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[warning] Updating settings failed: $Ecto.Changeset"
+        ],
+        "database": {},
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link from an app does not tell where Grafana is",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ]
+        },
+        "page": "/geo-fences/new?lat=52.5&lng=13.4",
+        "actions": [],
+        "browser": {
+          "referrer": "android-app://com.example.browser/"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": []
+        },
+        "logs": ["[warning] Updating settings failed: $Ecto.Changeset"],
+        "database": {}
+      }
+    },
+    {
+      "name": "changing the unit of length before there is a car",
+      "given": {
+        "database": {},
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "en",
+                "unit_of_length": "mi"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "unit_of_length": "mi"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "another language of the addresses fetches them again",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 0,
+              "osm_type": "unknown",
+              "display_name": "Unknown",
+              "latitude": 0,
+              "longitude": 0,
+              "raw": {}
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "de"
+              }
+            }
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "48.1",
+                "lon": "11.5",
+                "display_name": "München, Deutschland",
+                "name": "Laden",
+                "address": {
+                  "road": "Straße",
+                  "city": "München",
+                  "country": "Deutschland"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "logs": [
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "language": "de"
+              }
+            }
+          },
+          "addresses": {
+            "updated": {
+              "addresses_1": {
+                "display_name": "München, Deutschland",
+                "city": "München",
+                "country": "Deutschland"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "if the addresses cannot be fetched, the language stays as it is",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "de"
+              }
+            }
+          }
+        ],
+        "responses": [
+          {
+            "error": "timeout"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null]
+        },
+        "logs": [
+          "[error] GET https://nominatim.openstreetmap.org/lookup -> error: :timeout ($n ms)",
+          "[warning] Updating settings failed: :timeout"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a change of the language that crashes can be repeated",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "Munich, Germany",
+              "name": "Shop",
+              "road": "Road",
+              "city": "Munich",
+              "country": "Germany",
+              "latitude": 48.1,
+              "longitude": 11.5,
+              "raw": {}
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 0,
+              "osm_type": "unknown",
+              "display_name": "Unknown",
+              "latitude": 0,
+              "longitude": 0,
+              "raw": {}
+            }
+          ]
+        },
+        "page": "/settings",
+        "actions": [
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "de"
+              }
+            }
+          },
+          {
+            "do": "change",
+            "with": {
+              "global_settings": {
+                "ui": "en",
+                "language": "de"
+              }
+            }
+          }
+        ],
+        "responses": [
+          {
+            "crash": true
+          },
+          {
+            "status": 200,
+            "body": [
+              {
+                "osm_id": 1,
+                "osm_type": "way",
+                "lat": "48.1",
+                "lon": "11.5",
+                "display_name": "München, Deutschland",
+                "name": "Laden",
+                "address": {
+                  "road": "Straße",
+                  "city": "München",
+                  "country": "Deutschland"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null, null]
+        },
+        "logs": [
+          "[error] Updating settings failed: {$RuntimeError,\n $stacktrace}",
+          "[info] GET https://nominatim.openstreetmap.org/lookup -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=W1&format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19",
+            "headers": {
+              "accept-language": "de",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {
+          "settings": {
+            "updated": {
+              "settings_1": {
+                "language": "de"
+              }
+            }
+          },
+          "addresses": {
+            "updated": {
+              "addresses_1": {
+                "display_name": "München, Deutschland",
+                "city": "München",
+                "country": "Deutschland"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the page for the cost of a charge leads back to the dashboard it was opened from",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00"
+            }
+          ]
+        },
+        "page": "/charge-cost/charging_processes_1",
+        "actions": [],
+        "browser": {
+          "referrer": "https://grafana.example.com/d/abc/charges"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "back_leads_to": "https://grafana.example.com/d/abc/charges"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the page for the cost of a charge leads to the start page if it was opened from itself",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00"
+            }
+          ]
+        },
+        "page": "/charge-cost/charging_processes_1",
+        "actions": [],
+        "browser": {
+          "referrer": "http://www.example.com/charge-cost/charging_processes_1"
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "back_leads_to": "/"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the page for the cost of a charge leads to the start page if the browser names no page",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00"
+            }
+          ]
+        },
+        "page": "/charge-cost/charging_processes_1",
+        "actions": [],
+        "browser": {
+          "referrer": ""
+        }
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "back_leads_to": "/"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the page for the cost of a charge leads to the start page without a word of the browser",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00"
+            }
+          ]
+        },
+        "page": "/charge-cost/charging_processes_1",
+        "actions": [],
+        "browser": {}
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [],
+          "back_leads_to": "/"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "discarding an interrupted import",
+      "given": {
+        "page": "/import",
+        "actions": [
+          {
+            "do": "discard-interrupted-import"
+          }
+        ],
+        "import_files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "interrupted_import": "Europe/Berlin"
+      },
+      "expect": {
+        "result": {
+          "opening_leads_to": null,
+          "actions": [null],
+          "imports": [["abandoned", "Europe/Berlin"]]
+        }
+      }
+    },
+    {
+      "name": "a fee for a place with charges without costs asks before anything is stored",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30",
+                "session_fee": "1.5"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "actions": [null],
+          "opening_leads_to": null
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a place without a tariff is stored at once, even if its charges have no costs",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T11:00:00",
+              "charge_energy_added": 10,
+              "charge_energy_used": 11,
+              "duration_min": 60
+            }
+          ]
+        },
+        "page": "/geo-fences/new",
+        "actions": [
+          {
+            "do": "save",
+            "with": {
+              "geo_fence": {
+                "name": "Home",
+                "latitude": "52.5",
+                "longitude": "13.4",
+                "radius": "30"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "actions": ["/geo-fences"],
+          "opening_leads_to": null
+        },
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "geofence_id": "new_geofences_1"
+              }
+            }
+          },
+          "geofences": {
+            "inserted": [
+              {
+                "billing_type": "per_kwh",
+                "id": "new_geofences_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "name": "Home",
+                "radius": 30
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

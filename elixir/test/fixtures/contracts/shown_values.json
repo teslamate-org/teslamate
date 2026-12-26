@@ -1,0 +1,998 @@
+{
+  "description": "What TeslaMate shows and publishes for a value of Tesla's answer, where it is not the value itself.",
+  "cases": [
+    {
+      "name": "all windows are closed",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 0,
+            "fp_window": 0,
+            "rd_window": 0,
+            "rp_window": 0
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": false,
+          "driver_rear_window_open": false,
+          "passenger_front_window_open": false,
+          "passenger_rear_window_open": false,
+          "windows_open": false
+        }
+      }
+    },
+    {
+      "name": "the driver's front window is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 1,
+            "fp_window": 0,
+            "rd_window": 0,
+            "rp_window": 0
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": true,
+          "driver_rear_window_open": false,
+          "passenger_front_window_open": false,
+          "passenger_rear_window_open": false,
+          "windows_open": true
+        }
+      }
+    },
+    {
+      "name": "the passenger's front window is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 0,
+            "fp_window": 1,
+            "rd_window": 0,
+            "rp_window": 0
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": false,
+          "driver_rear_window_open": false,
+          "passenger_front_window_open": true,
+          "passenger_rear_window_open": false,
+          "windows_open": true
+        }
+      }
+    },
+    {
+      "name": "the driver's rear window is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 0,
+            "fp_window": 0,
+            "rd_window": 1,
+            "rp_window": 0
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": false,
+          "driver_rear_window_open": true,
+          "passenger_front_window_open": false,
+          "passenger_rear_window_open": false,
+          "windows_open": true
+        }
+      }
+    },
+    {
+      "name": "the passenger's rear window is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 0,
+            "fp_window": 0,
+            "rd_window": 0,
+            "rp_window": 1
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": false,
+          "driver_rear_window_open": false,
+          "passenger_front_window_open": false,
+          "passenger_rear_window_open": true,
+          "windows_open": true
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the driver's front window is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": null,
+            "fp_window": 2,
+            "rd_window": 2,
+            "rp_window": 2
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": null,
+          "driver_rear_window_open": true,
+          "passenger_front_window_open": true,
+          "passenger_rear_window_open": true,
+          "windows_open": null
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the passenger's front window is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 2,
+            "fp_window": null,
+            "rd_window": 2,
+            "rp_window": 2
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": true,
+          "driver_rear_window_open": true,
+          "passenger_front_window_open": null,
+          "passenger_rear_window_open": true,
+          "windows_open": null
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the driver's rear window is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 2,
+            "fp_window": 2,
+            "rd_window": null,
+            "rp_window": 2
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": true,
+          "driver_rear_window_open": null,
+          "passenger_front_window_open": true,
+          "passenger_rear_window_open": true,
+          "windows_open": null
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the passenger's rear window is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "fd_window": 2,
+            "fp_window": 2,
+            "rd_window": 2,
+            "rp_window": null
+          }
+        },
+        "values": [
+          "windows_open",
+          "driver_front_window_open",
+          "passenger_front_window_open",
+          "driver_rear_window_open",
+          "passenger_rear_window_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "driver_front_window_open": true,
+          "driver_rear_window_open": true,
+          "passenger_front_window_open": true,
+          "passenger_rear_window_open": null,
+          "windows_open": null
+        }
+      }
+    },
+    {
+      "name": "all doors are closed",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": false,
+          "driver_front_door_open": false,
+          "driver_rear_door_open": false,
+          "passenger_front_door_open": false,
+          "passenger_rear_door_open": false
+        }
+      }
+    },
+    {
+      "name": "the driver's front door is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": true,
+          "driver_front_door_open": true,
+          "driver_rear_door_open": false,
+          "passenger_front_door_open": false,
+          "passenger_rear_door_open": false
+        }
+      }
+    },
+    {
+      "name": "the passenger's front door is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 1,
+            "dr": 0,
+            "pr": 0
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": true,
+          "driver_front_door_open": false,
+          "driver_rear_door_open": false,
+          "passenger_front_door_open": true,
+          "passenger_rear_door_open": false
+        }
+      }
+    },
+    {
+      "name": "the driver's rear door is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 0,
+            "dr": 1,
+            "pr": 0
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": true,
+          "driver_front_door_open": false,
+          "driver_rear_door_open": true,
+          "passenger_front_door_open": false,
+          "passenger_rear_door_open": false
+        }
+      }
+    },
+    {
+      "name": "the passenger's rear door is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 0,
+            "dr": 0,
+            "pr": 1
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": true,
+          "driver_front_door_open": false,
+          "driver_rear_door_open": false,
+          "passenger_front_door_open": false,
+          "passenger_rear_door_open": true
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the driver's front door is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": null,
+            "pf": 2,
+            "dr": 2,
+            "pr": 2
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": null,
+          "driver_front_door_open": null,
+          "driver_rear_door_open": true,
+          "passenger_front_door_open": true,
+          "passenger_rear_door_open": true
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the passenger's front door is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 2,
+            "pf": null,
+            "dr": 2,
+            "pr": 2
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": null,
+          "driver_front_door_open": true,
+          "driver_rear_door_open": true,
+          "passenger_front_door_open": null,
+          "passenger_rear_door_open": true
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the driver's rear door is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 2,
+            "pf": 2,
+            "dr": null,
+            "pr": 2
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": null,
+          "driver_front_door_open": true,
+          "driver_rear_door_open": null,
+          "passenger_front_door_open": true,
+          "passenger_rear_door_open": true
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the passenger's rear door is open, the others are",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "df": 2,
+            "pf": 2,
+            "dr": 2,
+            "pr": null
+          }
+        },
+        "values": [
+          "doors_open",
+          "driver_front_door_open",
+          "passenger_front_door_open",
+          "driver_rear_door_open",
+          "passenger_rear_door_open"
+        ]
+      },
+      "expect": {
+        "result": {
+          "doors_open": null,
+          "driver_front_door_open": true,
+          "driver_rear_door_open": true,
+          "passenger_front_door_open": true,
+          "passenger_rear_door_open": null
+        }
+      }
+    },
+    {
+      "name": "the trunks are closed",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 0,
+            "rt": 0
+          }
+        },
+        "values": ["trunk_open", "frunk_open"]
+      },
+      "expect": {
+        "result": {
+          "frunk_open": false,
+          "trunk_open": false
+        }
+      }
+    },
+    {
+      "name": "the rear trunk is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 0,
+            "rt": 1
+          }
+        },
+        "values": ["trunk_open", "frunk_open"]
+      },
+      "expect": {
+        "result": {
+          "frunk_open": false,
+          "trunk_open": true
+        }
+      }
+    },
+    {
+      "name": "the front trunk is open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 16,
+            "rt": 0
+          }
+        },
+        "values": ["trunk_open", "frunk_open"]
+      },
+      "expect": {
+        "result": {
+          "frunk_open": true,
+          "trunk_open": false
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the trunks are open",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "ft": null
+          }
+        },
+        "values": ["trunk_open", "frunk_open"]
+      },
+      "expect": {
+        "result": {
+          "frunk_open": null,
+          "trunk_open": null
+        }
+      }
+    },
+    {
+      "name": "a car without a sun roof",
+      "given": {
+        "vehicle": {
+          "vehicle_config": {
+            "sun_roof_installed": 0
+          }
+        },
+        "values": ["sun_roof_installed"]
+      },
+      "expect": {
+        "result": {
+          "sun_roof_installed": false
+        }
+      }
+    },
+    {
+      "name": "a car with a sun roof",
+      "given": {
+        "vehicle": {
+          "vehicle_config": {
+            "sun_roof_installed": 1
+          }
+        },
+        "values": ["sun_roof_installed"]
+      },
+      "expect": {
+        "result": {
+          "sun_roof_installed": true
+        }
+      }
+    },
+    {
+      "name": "it is not known whether the car has a sun roof",
+      "given": {
+        "vehicle": {
+          "vehicle_config": {
+            "sun_roof_installed": null
+          }
+        },
+        "values": ["sun_roof_installed"]
+      },
+      "expect": {
+        "result": {
+          "sun_roof_installed": null
+        }
+      }
+    },
+    {
+      "name": "a car that is not plugged in",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "charging_state": "Disconnected"
+          }
+        },
+        "values": ["plugged_in", "charging_state"]
+      },
+      "expect": {
+        "result": {
+          "charging_state": "Disconnected",
+          "plugged_in": false
+        }
+      }
+    },
+    {
+      "name": "a charged car is still plugged in",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "charging_state": "Complete"
+          }
+        },
+        "values": ["plugged_in", "charging_state"]
+      },
+      "expect": {
+        "result": {
+          "charging_state": "Complete",
+          "plugged_in": true
+        }
+      }
+    },
+    {
+      "name": "a car without power is plugged in",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "charging_state": "NoPower"
+          }
+        },
+        "values": ["plugged_in", "charging_state"]
+      },
+      "expect": {
+        "result": {
+          "charging_state": "NoPower",
+          "plugged_in": true
+        }
+      }
+    },
+    {
+      "name": "a car whose charging state is not known counts as plugged in",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "charging_state": null
+          }
+        },
+        "values": ["plugged_in", "charging_state"]
+      },
+      "expect": {
+        "result": {
+          "charging_state": null,
+          "plugged_in": true
+        }
+      }
+    },
+    {
+      "name": "without the state of charge it is not known whether the car is plugged in",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "locked": true
+          }
+        },
+        "values": ["plugged_in"]
+      },
+      "expect": {
+        "result": {
+          "plugged_in": null
+        }
+      }
+    },
+    {
+      "name": "an update is there: available",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "available"
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": true,
+          "update_status": "available"
+        }
+      }
+    },
+    {
+      "name": "an update is there: downloading",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "downloading"
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": true,
+          "update_status": "downloading"
+        }
+      }
+    },
+    {
+      "name": "an update is there: downloading_wifi_wait",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "downloading_wifi_wait"
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": true,
+          "update_status": "downloading_wifi_wait"
+        }
+      }
+    },
+    {
+      "name": "an update is there: scheduled",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "scheduled"
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": true,
+          "update_status": "scheduled"
+        }
+      }
+    },
+    {
+      "name": "an update is there: installing",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "installing"
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": true,
+          "update_status": "installing"
+        }
+      }
+    },
+    {
+      "name": "an empty status is no update",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": ""
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": false,
+          "update_status": ""
+        }
+      }
+    },
+    {
+      "name": "another status is no update",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "paused"
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": false,
+          "update_status": "paused"
+        }
+      }
+    },
+    {
+      "name": "without a status it is not known whether there is an update",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": null
+            }
+          }
+        },
+        "values": ["update_available", "update_status"]
+      },
+      "expect": {
+        "result": {
+          "update_available": null,
+          "update_status": null
+        }
+      }
+    },
+    {
+      "name": "a version is shown without the build that follows it",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "car_version": "2024.8.7 abc def",
+            "software_update": {
+              "version": "2024.14.3 123 456"
+            }
+          }
+        },
+        "values": ["version", "update_version"]
+      },
+      "expect": {
+        "result": {
+          "update_version": "2024.14.3",
+          "version": "2024.8.7"
+        }
+      }
+    },
+    {
+      "name": "a version without a build",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "car_version": "2024.8.7",
+            "software_update": {
+              "version": "2024.14.3"
+            }
+          }
+        },
+        "values": ["version", "update_version"]
+      },
+      "expect": {
+        "result": {
+          "update_version": "2024.14.3",
+          "version": "2024.8.7"
+        }
+      }
+    },
+    {
+      "name": "an empty version of an update stays empty",
+      "given": {
+        "vehicle": {
+          "vehicle_state": {
+            "car_version": "",
+            "software_update": {
+              "version": ""
+            }
+          }
+        },
+        "values": ["version", "update_version"]
+      },
+      "expect": {
+        "result": {
+          "update_version": "",
+          "version": ""
+        }
+      }
+    },
+    {
+      "name": "ranges are shown in km with two decimals",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "ideal_battery_range": 250.0,
+            "est_battery_range": 230.5,
+            "battery_range": 0.005
+          }
+        },
+        "values": [
+          "ideal_battery_range_km",
+          "est_battery_range_km",
+          "rated_battery_range_km"
+        ]
+      },
+      "expect": {
+        "result": {
+          "est_battery_range_km": 370.95,
+          "ideal_battery_range_km": 402.34,
+          "rated_battery_range_km": 0.01
+        }
+      }
+    },
+    {
+      "name": "a planned charge is shown as a date",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "scheduled_charging_start_time": 1704067200
+          }
+        },
+        "values": ["scheduled_charging_start_time"]
+      },
+      "expect": {
+        "result": {
+          "scheduled_charging_start_time": "2024-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "no charge is planned",
+      "given": {
+        "vehicle": {
+          "charge_state": {
+            "scheduled_charging_start_time": null
+          }
+        },
+        "values": ["scheduled_charging_start_time"]
+      },
+      "expect": {
+        "result": {
+          "scheduled_charging_start_time": null
+        }
+      }
+    }
+  ]
+}

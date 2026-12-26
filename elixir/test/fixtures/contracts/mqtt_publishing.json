@@ -1,0 +1,1065 @@
+{
+  "description": "What is published of a car while the broker refuses some of it.",
+  "cases": [
+    {
+      "name": "a value is published when it changes, the health always",
+      "given": {
+        "settings": {},
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "battery_level": 60
+            }
+          },
+          {
+            "show": {
+              "battery_level": 60
+            }
+          },
+          {
+            "show": {
+              "battery_level": 61
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/battery_level = 60",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            },
+            {
+              "values": ["teslamate/cars/1/healthy = true (not retained)"]
+            },
+            {
+              "values": [
+                "teslamate/cars/1/battery_level = 61",
+                "teslamate/cars/1/healthy = true (not retained)"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a refused value is published again with the next data",
+      "given": {
+        "settings": {},
+        "refused": {
+          "teslamate/cars/1/battery_level": 1
+        },
+        "steps": [
+          {
+            "show": {
+              "battery_level": 60,
+              "odometer": 1000.0
+            }
+          },
+          {
+            "show": {
+              "battery_level": 60,
+              "odometer": 1000.0
+            }
+          },
+          {
+            "show": {
+              "battery_level": 60,
+              "odometer": 1000.0
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/battery_level = 60",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/odometer = 1000.0",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            },
+            {
+              "values": [
+                "teslamate/cars/1/battery_level = 60",
+                "teslamate/cars/1/healthy = true (not retained)"
+              ]
+            },
+            {
+              "values": ["teslamate/cars/1/healthy = true (not retained)"]
+            }
+          ]
+        },
+        "logs": ["[warning] MQTT publishing failed: {:error, :disconnected}"]
+      }
+    },
+    {
+      "name": "a value that is gone is emptied, once",
+      "given": {
+        "settings": {},
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "shift_state": "D"
+            }
+          },
+          {
+            "show": {
+              "shift_state": null
+            }
+          },
+          {
+            "show": {
+              "shift_state": null
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/shift_state = D",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            },
+            {
+              "values": [
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/shift_state = "
+              ]
+            },
+            {
+              "values": ["teslamate/cars/1/healthy = true (not retained)"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a value that is gone is emptied again if the broker refused it",
+      "given": {
+        "settings": {},
+        "refused": {
+          "teslamate/cars/1/trim_badging": 1
+        },
+        "steps": [
+          {
+            "show": {
+              "shift_state": "D"
+            }
+          },
+          {
+            "show": {
+              "shift_state": null
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/shift_state = D",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            },
+            {
+              "values": [
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/shift_state = ",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        },
+        "logs": ["[warning] MQTT publishing failed: {:error, :disconnected}"]
+      }
+    },
+    {
+      "name": "a value that was not observed is not emptied",
+      "given": {
+        "settings": {},
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "shift_state": "D"
+            }
+          },
+          {
+            "show": {}
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/shift_state = D",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            },
+            {
+              "values": ["teslamate/cars/1/healthy = true (not retained)"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "with a namespace",
+      "given": {
+        "settings": {
+          "namespace": "home"
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "battery_level": 60
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/home/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/home/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/home/cars/1/active_route_destination = nil",
+                "teslamate/home/cars/1/active_route_latitude = nil",
+                "teslamate/home/cars/1/active_route_longitude = nil",
+                "teslamate/home/cars/1/battery_level = 60",
+                "teslamate/home/cars/1/healthy = true (not retained)",
+                "teslamate/home/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the discovery is published once, after the topics of older versions are emptied, and again when the device changes",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "version": "2026.1"
+            }
+          },
+          {
+            "show": {
+              "version": "2026.1",
+              "battery_level": 60
+            }
+          },
+          {
+            "show": {
+              "version": "2026.2"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = ",
+                "teslamate/cars/1/version = 2026.1"
+              ]
+            },
+            {
+              "values": [
+                "teslamate/cars/1/battery_level = 60",
+                "teslamate/cars/1/healthy = true (not retained)"
+              ]
+            },
+            {
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.2"
+              ],
+              "values": [
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/version = 2026.2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a refused discovery is tried again after 5 s, then after 10 s, with the newest data",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {
+          "homeassistant/device/teslamate_1/config": 2
+        },
+        "steps": [
+          {
+            "show": {
+              "version": "2026.1"
+            }
+          },
+          {
+            "show": {
+              "version": "2026.2"
+            }
+          },
+          "retry",
+          "retry"
+        ]
+      },
+      "expect": {
+        "logs": [
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 5s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 10s"
+        ],
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 5,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = ",
+                "teslamate/cars/1/version = 2026.1"
+              ]
+            },
+            {
+              "retry": 5,
+              "values": [
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/version = 2026.2"
+              ]
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.2"
+              ],
+              "paused_s": 1.0,
+              "retry": 10
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.2"
+              ],
+              "paused_s": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the time between two tries doubles up to 5 minutes",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {
+          "homeassistant/device/teslamate_1/config": 8
+        },
+        "steps": [
+          {
+            "show": {
+              "version": "2026.1"
+            }
+          },
+          "retry",
+          "retry",
+          "retry",
+          "retry",
+          "retry",
+          "retry",
+          "retry",
+          "retry"
+        ]
+      },
+      "expect": {
+        "logs": [
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 5s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 10s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 20s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 40s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 80s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 160s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 300s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 300s"
+        ],
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 5,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = ",
+                "teslamate/cars/1/version = 2026.1"
+              ]
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 10
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 20
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 40
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 80
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 160
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 300
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 300
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a refused clean-up is tried again before the discovery is published",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {
+          "homeassistant/sensor/teslamate_1/display_name/config": 1
+        },
+        "steps": [
+          {
+            "show": {
+              "version": "2026.1"
+            }
+          },
+          "retry"
+        ]
+      },
+      "expect": {
+        "logs": [
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 5s"
+        ],
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 1,
+              "retry": 5,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = ",
+                "teslamate/cars/1/version = 2026.1"
+              ]
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a refused clean-up without discovery does not hold up the values",
+      "given": {
+        "settings": {},
+        "refused": {
+          "homeassistant/device/teslamate_1/config": 1
+        },
+        "steps": [
+          {
+            "show": {
+              "battery_level": 60
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 1
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/battery_level = 60",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        },
+        "logs": ["[warning] MQTT HA discovery cleanup failed: :disconnected"]
+      }
+    },
+    {
+      "name": "under another discovery prefix",
+      "given": {
+        "settings": {
+          "discovery": true,
+          "discovery_prefix": "ha"
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "version": "2026.1"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "ha/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = ",
+                "teslamate/cars/1/version = 2026.1"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the device has the name of the car and its model",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "display_name": "blue",
+              "model": "3"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: blue, Model 3, "
+              ],
+              "paused_s": 1.0,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/display_name = blue",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/model = 3",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "the device of a car without a name, with its trim, color, wheels and spoiler",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "model": "Y",
+              "trim_badging": "74D",
+              "exterior_color": "MidnightSilver",
+              "wheel_type": "Gemini19",
+              "spoiler_type": "Passive"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Model Y 74D (Midnight Silver, Gemini 19\" Wheels, Passive Spoiler), "
+              ],
+              "paused_s": 1.0,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/exterior_color = MidnightSilver",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/model = Y",
+                "teslamate/cars/1/spoiler_type = Passive",
+                "teslamate/cars/1/trim_badging = 74D",
+                "teslamate/cars/1/wheel_type = Gemini19"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a try of the discovery that comes due after it succeeded is dropped",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {
+          "homeassistant/device/teslamate_1/config": 2
+        },
+        "steps": [
+          {
+            "show": {
+              "version": "2026.1"
+            }
+          },
+          {
+            "show": {
+              "version": "2026.2"
+            }
+          },
+          "retry",
+          "retry",
+          "retry_too_late"
+        ]
+      },
+      "expect": {
+        "logs": [
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 5s",
+          "[warning] MQTT HA discovery publishing failed: :disconnected; retrying in 10s"
+        ],
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.1"
+              ],
+              "paused_s": 1.0,
+              "retry": 5,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = ",
+                "teslamate/cars/1/version = 2026.1"
+              ]
+            },
+            {
+              "retry": 5,
+              "values": [
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/version = 2026.2"
+              ]
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.2"
+              ],
+              "paused_s": 1.0,
+              "retry": 10
+            },
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Tesla, 2026.2"
+              ],
+              "paused_s": 1.0
+            },
+            {}
+          ]
+        }
+      }
+    },
+    {
+      "name": "the device has the stored name of the car while Tesla names none",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "car": {
+                "name": "blue"
+              },
+              "model": "3"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: blue, Model 3, "
+              ],
+              "paused_s": 1.0,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/model = 3",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "without a longitude there is no location",
+      "given": {
+        "settings": {},
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "latitude": 52.5,
+              "longitude": null
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "],
+            "cleared": 63
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/latitude = 52.5",
+                "teslamate/cars/1/longitude = ",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "after 5 s without an answer a value counts as refused and is published again with the next data",
+      "given": {
+        "settings": {},
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "battery_level": 60
+            }
+          },
+          {
+            "show": {
+              "battery_level": 61
+            },
+            "no_answer": "teslamate/cars/1/battery_level"
+          },
+          {
+            "show": {
+              "battery_level": 61
+            }
+          },
+          {
+            "show": {
+              "battery_level": 61
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "cleared": 63,
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/battery_level = 60",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            },
+            {
+              "values": [
+                "teslamate/cars/1/battery_level = 61",
+                "teslamate/cars/1/healthy = true (not retained)"
+              ],
+              "waited_s": 5.0
+            },
+            {
+              "values": [
+                "teslamate/cars/1/battery_level = 61",
+                "teslamate/cars/1/healthy = true (not retained)"
+              ]
+            },
+            {
+              "values": ["teslamate/cars/1/healthy = true (not retained)"]
+            }
+          ]
+        },
+        "logs": ["[warning] MQTT publishing failed: :timeout"]
+      }
+    },
+    {
+      "name": "the device of a car whose stored name is empty is named by its number",
+      "given": {
+        "settings": {
+          "discovery": true
+        },
+        "refused": {},
+        "steps": [
+          {
+            "show": {
+              "car": {
+                "name": ""
+              },
+              "model": "3"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "start": {
+            "values": ["teslamate/cars/1/healthy = "]
+          },
+          "steps": [
+            {
+              "cleared": 62,
+              "discovery": [
+                "homeassistant/device/teslamate_1/config: Tesla #1, Model 3, "
+              ],
+              "paused_s": 1.0,
+              "values": [
+                "teslamate/cars/1/active_route = {\"error\":\"No active route available\"}",
+                "teslamate/cars/1/active_route_destination = nil",
+                "teslamate/cars/1/active_route_latitude = nil",
+                "teslamate/cars/1/active_route_longitude = nil",
+                "teslamate/cars/1/healthy = true (not retained)",
+                "teslamate/cars/1/model = 3",
+                "teslamate/cars/1/trim_badging = "
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

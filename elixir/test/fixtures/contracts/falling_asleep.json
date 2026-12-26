@@ -1,0 +1,1064 @@
+{
+  "description": "What keeps TeslaMate from leaving a parked car alone, so that it can fall asleep.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        },
+        {
+          "id": "car_settings_2",
+          "req_not_unlocked": true
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        },
+        {
+          "id": "cars_2",
+          "eid": 1002,
+          "vid": 2002,
+          "vin": "5YJ3E1EA1KF000002",
+          "settings_id": "car_settings_2"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "a parked and locked car",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {}
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "the driver's front door is open",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "doors_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the passenger's front door is open",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 1,
+            "dr": 0,
+            "pr": 0
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "doors_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the driver's rear door is open",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 0,
+            "dr": 1,
+            "pr": 0
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "doors_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the passenger's rear door is open",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 0,
+            "dr": 0,
+            "pr": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "doors_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "all doors are closed",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 0,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "doors do not count as long as one of them is not known: df",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": null,
+            "pf": 1,
+            "dr": 1,
+            "pr": 1
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "doors do not count as long as one of them is not known: pf",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 1,
+            "pf": null,
+            "dr": 1,
+            "pr": 1
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "doors do not count as long as one of them is not known: dr",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 1,
+            "pf": 1,
+            "dr": null,
+            "pr": 1
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "doors do not count as long as one of them is not known: pr",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 1,
+            "pf": 1,
+            "dr": 1,
+            "pr": null
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "the front trunk is open",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 1,
+            "rt": 0
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "trunk_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the rear trunk is open",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 0,
+            "rt": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "trunk_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "both trunks are closed",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 0,
+            "rt": 0
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "trunks do not count as long as the rear one is not known",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 1,
+            "rt": null
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "trunks do not count as long as the front one is not known",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "ft": null,
+            "rt": 1
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "an update is downloaded to 99 percent",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 99
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "downloading_update"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "an update is downloaded completely",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 100
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "the progress of a download is not known",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "downloading",
+              "download_perc": null
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "an update is available",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "available",
+              "download_perc": 50
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "someone is in the car",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "is_user_present": true
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "user_present"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "sentry mode is on",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "sentry_mode": true
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "sentry_mode"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the car is preconditioned",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "climate_state": {
+            "is_preconditioning": true
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "preconditioning"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "dog mode is on",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "climate_state": {
+            "climate_keeper_mode": "dog"
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "dogmode"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the climate is kept on",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "climate_state": {
+            "climate_keeper_mode": "on"
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "the car uses 1 kW",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "power_usage"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the car charges with 1 kW",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "drive_state": {
+            "power": -1
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": -1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "the power is not known",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "drive_state": {
+            "power": null
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "an unlocked car",
+      "given": {
+        "car": "cars_1",
+        "vehicle": {
+          "vehicle_state": {
+            "locked": false
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "an unlocked car that has to be locked",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "locked": false
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "unlocked"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a locked car that has to be locked",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {}
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_2",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a car that has to be locked, and it is not known whether it is",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "locked": null
+          }
+        }
+      },
+      "expect": {
+        "result": "ok",
+        "logs": ["[info] Suspending logging [Triggered manually]"],
+        "database": {
+          "positions": {
+            "inserted": [
+              {
+                "car_id": "cars_2",
+                "date": "2024-01-01T00:00:00",
+                "id": "new_positions_1",
+                "latitude": 52.5,
+                "longitude": 13.4,
+                "odometer": 1609.344,
+                "power": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "someone in the car is named before everything after it: preconditioning, dog mode, sentry mode, a download, open doors, an open trunk, an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "is_user_present": true,
+            "sentry_mode": true,
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 1
+            },
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0,
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "climate_state": {
+            "is_preconditioning": true,
+            "climate_keeper_mode": "dog"
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "user_present"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "preconditioning is named before everything after it: dog mode, sentry mode, a download, open doors, an open trunk, an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "climate_state": {
+            "is_preconditioning": true,
+            "climate_keeper_mode": "dog"
+          },
+          "vehicle_state": {
+            "sentry_mode": true,
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 1
+            },
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0,
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "preconditioning"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "dog mode is named before everything after it: sentry mode, a download, open doors, an open trunk, an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "climate_state": {
+            "climate_keeper_mode": "dog"
+          },
+          "vehicle_state": {
+            "sentry_mode": true,
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 1
+            },
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0,
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "dogmode"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "sentry mode is named before everything after it: a download, open doors, an open trunk, an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "sentry_mode": true,
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 1
+            },
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0,
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "sentry_mode"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a download is named before everything after it: open doors, an open trunk, an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "software_update": {
+              "status": "downloading",
+              "download_perc": 1
+            },
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0,
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "downloading_update"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "open doors is named before everything after it: an open trunk, an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "df": 1,
+            "pf": 0,
+            "dr": 0,
+            "pr": 0,
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "doors_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "an open trunk is named before everything after it: an unlocked car, power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "ft": 1,
+            "rt": 0,
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "trunk_open"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "an unlocked car is named before everything after it: power",
+      "given": {
+        "car": "cars_2",
+        "vehicle": {
+          "vehicle_state": {
+            "locked": false
+          },
+          "drive_state": {
+            "power": 1
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "error": "unlocked"
+        },
+        "database": {}
+      }
+    }
+  ]
+}
