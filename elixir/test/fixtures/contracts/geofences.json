@@ -548,41 +548,8 @@
       "name": "geofences are listed by the code points of their names",
       "source": "the order of COLLATE \"C\" in PostgreSQL",
       "given": {
-        "database": {
-          "geofences": [
-            {
-              "id": "geofences_1",
-              "name": "home",
-              "latitude": 1,
-              "longitude": 2
-            },
-            {
-              "id": "geofences_2",
-              "name": "Work",
-              "latitude": 1,
-              "longitude": 2
-            },
-            {
-              "id": "geofences_3",
-              "name": "Ärzte",
-              "latitude": 1,
-              "longitude": 2
-            },
-            {
-              "id": "geofences_4",
-              "name": "Home",
-              "latitude": 1,
-              "longitude": 2
-            },
-            {
-              "id": "geofences_5",
-              "name": "9th",
-              "latitude": 1,
-              "longitude": 2
-            }
-          ]
-        },
-        "list": true
+        "list": ["home", "Work", "Ärzte", "Home", "9th"],
+        "collation": "en-x-icu"
       },
       "expect": {
         "result": ["9th", "Home", "Work", "home", "Ärzte"],
@@ -619,6 +586,12 @@
               "car_id": "cars_1",
               "start_date": "2024-01-01T10:00:00",
               "position_id": "positions_1"
+            },
+            {
+              "id": "charging_processes_5",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1"
             }
           ]
         },
@@ -629,7 +602,7 @@
         }
       },
       "expect": {
-        "result": 2,
+        "result": 3,
         "database": {}
       }
     },
@@ -654,6 +627,61 @@
       },
       "expect": {
         "result": 0,
+        "database": {}
+      }
+    },
+    {
+      "name": "a geofence that cannot be stored keeps its place, its drives and its charging processes",
+      "given": {
+        "database": {
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50
+            },
+            {
+              "id": "geofences_2",
+              "name": "Street",
+              "latitude": 52.5003,
+              "longitude": 13.4,
+              "radius": 50
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_geofence_id": "geofences_1"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "geofence_id": "geofences_1"
+            }
+          ]
+        },
+        "update": {
+          "id": "geofences_1",
+          "latitude": 10,
+          "radius": 0
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "radius": ["must be greater than 0"]
+          }
+        },
         "database": {}
       }
     }

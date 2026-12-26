@@ -30,6 +30,76 @@
       "expect": {
         "result": [0, 1500]
       }
+    },
+    {
+      "name": "requests asked for while one is running wait for it, in their order",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_once": [
+          {
+            "takes_ms": 4000
+          },
+          {
+            "takes_ms": 200
+          },
+          {
+            "takes_ms": 200
+          }
+        ]
+      },
+      "expect": {
+        "result": [0, 4000, 5500]
+      }
+    },
+    {
+      "name": "a request that fails counts, and the next one gets its turn",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_once": [
+          {
+            "takes_ms": 500,
+            "fails": true
+          },
+          {}
+        ]
+      },
+      "expect": {
+        "result": [0, 1500]
+      }
+    },
+    {
+      "name": "a request whose caller goes down counts, and the next one gets its turn",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_once": [
+          {
+            "takes_ms": 500,
+            "caller_goes_down": true
+          },
+          {}
+        ]
+      },
+      "expect": {
+        "result": [0, 1500]
+      }
+    },
+    {
+      "name": "a request that is given up while it waits does not count",
+      "source": "https://operations.osmfoundation.org/policies/nominatim/: at most 1 request per second; TeslaMate keeps a margin",
+      "given": {
+        "asked_at_once": [
+          {
+            "takes_ms": 500
+          },
+          {
+            "gives_up": true
+          },
+          {}
+        ]
+      },
+      "expect": {
+        "result": [0, null, 1500]
+      }
     }
   ]
 }

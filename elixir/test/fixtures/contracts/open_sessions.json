@@ -268,6 +268,370 @@
         "result": [],
         "database": {}
       }
+    },
+    {
+      "name": "a single drive that is open goes with its positions",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "drives_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:02:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            }
+          ]
+        },
+        "session": "drives_1"
+      },
+      "expect": {
+        "result": [["drives_1", 2]],
+        "database": {
+          "drives": {
+            "deleted": ["drives_1"]
+          },
+          "positions": {
+            "deleted": ["positions_1", "positions_2"]
+          }
+        }
+      }
+    },
+    {
+      "name": "a single drive that was closed meanwhile stays",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "drives_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:01:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:02:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            }
+          ]
+        },
+        "session": "drives_2"
+      },
+      "expect": {
+        "result": [],
+        "database": {}
+      }
+    },
+    {
+      "name": "a single charging process that is open goes with its charges and its position",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:01:00",
+              "charge_energy_added": 1,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            }
+          ]
+        },
+        "session": "charging_processes_1"
+      },
+      "expect": {
+        "result": [["charging_processes_1", 2]],
+        "database": {
+          "charging_processes": {
+            "deleted": ["charging_processes_1"]
+          },
+          "charges": {
+            "deleted": ["charges_1", "charges_2"]
+          },
+          "positions": {
+            "deleted": ["positions_1"]
+          }
+        }
+      }
+    },
+    {
+      "name": "a single charging process that was closed meanwhile stays",
+      "given": {
+        "database": {
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "end_date": "2024-01-01T10:05:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:01:00",
+              "charge_energy_added": 1,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320.0,
+              "rated_battery_range_km": 300.0
+            }
+          ]
+        },
+        "session": "charging_processes_1"
+      },
+      "expect": {
+        "result": [],
+        "database": {}
+      }
+    },
+    {
+      "name": "each session goes by its own data: one before the date goes, one that reaches it and one without data stay",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "drives_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "drives_3",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_1",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_1"
+            },
+            {
+              "id": "positions_2",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            },
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T12:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "drive_id": "drives_2"
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T09:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            },
+            {
+              "id": "positions_5",
+              "car_id": "cars_1",
+              "date": "2024-01-01T09:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            },
+            {
+              "id": "positions_6",
+              "car_id": "cars_1",
+              "date": "2024-01-01T09:00:00",
+              "latitude": 52.5,
+              "longitude": 13.4
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_4",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "position_id": "positions_5",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_3",
+              "car_id": "cars_1",
+              "position_id": "positions_6",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 1,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 1,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320
+            },
+            {
+              "id": "charges_3",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T12:00:00",
+              "charge_energy_added": 1,
+              "charger_power": 11,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320
+            }
+          ]
+        },
+        "car": "cars_1",
+        "before": "2024-01-01T12:00:00Z"
+      },
+      "expect": {
+        "result": [
+          ["drives_1", 1],
+          ["charging_processes_1", 1]
+        ],
+        "database": {
+          "charges": {
+            "deleted": ["charges_1"]
+          },
+          "charging_processes": {
+            "deleted": ["charging_processes_1"]
+          },
+          "drives": {
+            "deleted": ["drives_1"]
+          },
+          "positions": {
+            "deleted": ["positions_1", "positions_4"]
+          }
+        }
+      }
     }
   ]
 }

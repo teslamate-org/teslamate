@@ -218,7 +218,10 @@
           "emptied": [
             "homeassistant/device/teslamate_cars_2/config",
             "homeassistant/device/teslamate_cars_3/config"
-          ]
+          ],
+          "discovered": {
+            "homeassistant/device/teslamate_cars_1/config": null
+          }
         },
         "database": {}
       }
@@ -269,7 +272,8 @@
         "settings": {
           "discovery": true,
           "discovery_prefix": "ha",
-          "namespace": "home"
+          "namespace": "home",
+          "discovery_base_url": "https://tm.example.com"
         }
       },
       "expect": {
@@ -278,7 +282,10 @@
           "emptied": [
             "ha/device/teslamate_home_cars_2/config",
             "ha/device/teslamate_home_cars_3/config"
-          ]
+          ],
+          "discovered": {
+            "ha/device/teslamate_home_cars_1/config": "https://tm.example.com"
+          }
         },
         "database": {}
       }
@@ -339,6 +346,19 @@
             "homeassistant/device/teslamate_cars_3/config"
           ]
         },
+        "logs": [
+          {
+            "at_the_same_time": [
+              [
+                "[warning] MQTT retained cleanup failed for teslamate/cars/$id_1/healthy: {:error, :disconnected}"
+              ],
+              [
+                "[warning] MQTT HA discovery cleanup failed: :disconnected",
+                "[warning] MQTT HA discovery cleanup failed: :disconnected"
+              ]
+            ]
+          }
+        ],
         "database": {}
       }
     }

@@ -1,0 +1,118 @@
+{
+  "description": "The start of TeslaMate on an empty database.",
+  "cases": [
+    {
+      "name": "without a broker everything but MQTT runs",
+      "source": "website/docs/configuration/environment_variables.md, DISABLE_MQTT",
+      "given": {
+        "mqtt": false,
+        "importing": false
+      },
+      "expect": {
+        "result": {
+          "migrated": true,
+          "migrated_again": true,
+          "running": [
+            "address repair",
+            "elevation repair",
+            "session with Tesla",
+            "terrain lookup",
+            "update check",
+            "vehicles",
+            "web interface"
+          ],
+          "health_check": 200
+        },
+        "logs": [
+          "[info] System Info: $runtime",
+          "[info] Version: $teslamate_version",
+          "[info] PostgreSQL version $postgres_version is compatible",
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
+      }
+    },
+    {
+      "name": "with a broker",
+      "given": {
+        "mqtt": true,
+        "importing": false
+      },
+      "expect": {
+        "result": {
+          "migrated": true,
+          "migrated_again": true,
+          "running": [
+            "address repair",
+            "elevation repair",
+            "mqtt",
+            "session with Tesla",
+            "terrain lookup",
+            "update check",
+            "vehicles",
+            "web interface"
+          ],
+          "health_check": 200
+        },
+        "logs": [
+          "[info] System Info: $runtime",
+          "[info] Version: $teslamate_version",
+          "[info] PostgreSQL version $postgres_version is compatible",
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
+      }
+    },
+    {
+      "name": "during an import no car is logged, no elevation looked up and nothing published",
+      "source": "website/docs/import/teslafi.md",
+      "given": {
+        "mqtt": true,
+        "importing": true
+      },
+      "expect": {
+        "result": {
+          "migrated": true,
+          "migrated_again": true,
+          "running": [
+            "address repair",
+            "import",
+            "session with Tesla",
+            "update check",
+            "web interface"
+          ],
+          "health_check": 200
+        },
+        "logs": [
+          "[info] System Info: $runtime",
+          "[info] Version: $teslamate_version",
+          "[info] PostgreSQL version $postgres_version is compatible",
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
+      }
+    },
+    {
+      "name": "with a PostgreSQL that is too old TeslaMate does not start",
+      "given": {
+        "mqtt": false,
+        "importing": false,
+        "postgres": {
+          "version": "16.6",
+          "number": 160006
+        }
+      },
+      "expect": {
+        "result": {
+          "migrated": true,
+          "migrated_again": true,
+          "refused": "PostgreSQL version 16.6 is not supported. Minimum required for 16.x is 16.7."
+        },
+        "logs": [
+          "[info] System Info: $runtime",
+          "[info] Version: $teslamate_version"
+        ]
+      }
+    }
+  ]
+}

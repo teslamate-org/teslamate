@@ -247,6 +247,58 @@
           }
         }
       }
+    },
+    {
+      "name": "a state cannot start before the open one",
+      "given": {
+        "database": {
+          "states": [
+            {
+              "id": "states_1",
+              "car_id": "cars_1",
+              "state": "online",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "start": {
+          "state": "asleep",
+          "date": "2024-01-01T09:55:00Z"
+        }
+      },
+      "expect": {
+        "result": {
+          "error": {
+            "end_date": ["end date must be after start date"]
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "before an import, a car without a state stays without",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "reopen": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
+    },
+    {
+      "name": "after an import, a car without a state stays without",
+      "given": {
+        "database": {},
+        "car": "cars_1",
+        "complete": true
+      },
+      "expect": {
+        "result": "ok",
+        "database": {}
+      }
     }
   ]
 }

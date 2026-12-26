@@ -24,7 +24,8 @@
             },
             "next_action_in_s": 10
           }
-        ]
+        ],
+        "logs": ["[debug] Connection established", "[debug] Subscribing …"]
       }
     },
     {
@@ -53,7 +54,8 @@
             },
             "next_action_in_s": 10
           }
-        ]
+        ],
+        "logs": ["[debug] Connection established", "[debug] Subscribing …"]
       }
     },
     {
@@ -75,7 +77,8 @@
           {
             "next_action_in_s": 30
           }
-        ]
+        ],
+        "logs": ["[debug] control:hello – 0"]
       }
     },
     {
@@ -212,7 +215,8 @@
           {
             "next_action_in_s": 30
           }
-        ]
+        ],
+        "logs": ["[warning] Unknown Message: $map"]
       }
     },
     {
@@ -231,7 +235,8 @@
           {
             "next_action_in_s": 30
           }
-        ]
+        ],
+        "logs": ["[error] Invalid data frame: $Jason.DecodeError"]
       }
     },
     {
@@ -285,6 +290,12 @@
             },
             "next_action_in_s": 10
           }
+        ],
+        "logs": [
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Connection established",
+          "[debug] Subscribing …"
         ]
       }
     },
@@ -334,6 +345,9 @@
             },
             "next_action_in_s": 30
           }
+        ],
+        "logs": [
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
         ]
       }
     },
@@ -358,6 +372,9 @@
             "next_action_in_s": 30,
             "replace_in_s": 10
           }
+        ],
+        "logs": [
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,60,621.4,80,34,120,90.1,13.350144,15,D,240,230,121"
         ]
       }
     },
@@ -379,7 +396,10 @@
         ]
       },
       "expect": {
-        "crash": "ArgumentError"
+        "crash": "ArgumentError",
+        "logs": [
+          "[error] ** (ArgumentError) errors were found at the given arguments:\n\n  * 1st argument: not a textual representation of an integer\n\n    :erlang.binary_to_integer(\"\")\n$stacktrace"
+        ]
       }
     },
     {
@@ -487,6 +507,23 @@
           {
             "close": true
           }
+        ],
+        "logs": [
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 0",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 1",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 2",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 3",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 4"
         ]
       }
     },
@@ -621,6 +658,23 @@
             "close": true,
             "deliver": "inactive"
           }
+        ],
+        "logs": [
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 0",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 1",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 2",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 3",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 4"
         ]
       }
     },
@@ -744,7 +798,8 @@
           {
             "deliver": "too_many_disconnects"
           }
-        ]
+        ],
+        "logs": ["[warning] Too many disconnects from streaming API"]
       }
     },
     {
@@ -847,7 +902,8 @@
             "deliver": "vehicle_offline",
             "next_action_in_s": 30
           }
-        ]
+        ],
+        "logs": ["[info] Streaming API: Vehicle offline"]
       }
     },
     {
@@ -872,7 +928,8 @@
             "deliver": "tokens_expired",
             "next_action_in_s": 30
           }
-        ]
+        ],
+        "logs": ["[warning] Streaming API: Tokens expired"]
       }
     },
     {
@@ -896,7 +953,8 @@
           {
             "close": true
           }
-        ]
+        ],
+        "logs": ["[warning] Streaming API Client Error: owner_api error: 500"]
       }
     },
     {
@@ -916,7 +974,8 @@
             "connects_again_after_s": 2,
             "deliver": "blind: connection"
           }
-        ]
+        ],
+        "logs": ["[warning] WebSocket disconnected. Reconnecting …"]
       }
     },
     {
@@ -936,7 +995,8 @@
             "connects_again_after_s": 2,
             "deliver": "blind: connection"
           }
-        ]
+        ],
+        "logs": ["[warning] Disconnected! $connection_error | 1"]
       }
     },
     {
@@ -955,6 +1015,9 @@
           {
             "connects_again_after_s": 0
           }
+        ],
+        "logs": [
+          "[debug] Connection was closed (a:1|t:0|d:0|g:0). Reconnecting …"
         ]
       }
     },
@@ -975,7 +1038,1711 @@
             "send": {
               "msg_type": "data:unsubscribe",
               "tag": "1000"
+            },
+            "ends": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "another error of the vehicle is logged, the connection goes on",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_error",
+              "value": "Vehicle is asleep"
             }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30
+          }
+        ],
+        "logs": ["[error] Vehicle Error: Vehicle is asleep"]
+      }
+    },
+    {
+      "name": "an unknown error is logged, the connection goes on",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "timeout",
+              "value": "The request timed out"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30
+          }
+        ],
+        "logs": ["[error] Error \"timeout\": The request timed out"]
+      }
+    },
+    {
+      "name": "an unknown client error is logged, the connection goes on",
+      "pins": "#6166: any client error but the two known ones raises, which takes the logger of the car down",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "client_error",
+              "value": "Too many connections"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "crash": "RuntimeError",
+        "logs": ["[error] ** (RuntimeError) Client Error: $map\n$stacktrace"]
+      }
+    },
+    {
+      "name": "a value that is no number is null",
+      "source": "decode_frame!/1: every column but the time is read as empty if it cannot be parsed",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,x,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30,
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": null,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 15,
+              "shift_state": "D",
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a replacement that comes due while a valid frame arrives is dropped",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "replace": "too_late"
+          }
+        ]
+      },
+      "expect": {
+        "result": [{}]
+      }
+    },
+    {
+      "name": "a connection the server refuses is made again after 2 s, and the vehicle does not rely on it meanwhile",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "refused"
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          }
+        ],
+        "logs": ["[warning] Disconnected! $connection_error | 1"]
+      }
+    },
+    {
+      "name": "a connection the server ends with a close frame is made again",
+      "source": "RFC 6455, section 7.1.5: the connection close code",
+      "pins": "#6165: a close frame with a code raises, which takes the logger of the car down",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": {
+              "close_frame": 1001
+            }
+          }
+        ]
+      },
+      "expect": {
+        "crash": "CaseClauseError",
+        "logs": [
+          "[error] ** (CaseClauseError) no case clause matching:\n\n    {:remote, 1001, \"\"}\n\n$stacktrace"
+        ]
+      }
+    },
+    {
+      "name": "a connection the server ends with a close frame without a code is made again",
+      "source": "RFC 6455, section 7.1.5: a close frame may have no code",
+      "pins": "#6165: a close frame without a code raises, which takes the logger of the car down",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": {
+              "close_frame": null
+            }
+          }
+        ]
+      },
+      "expect": {
+        "crash": "CaseClauseError",
+        "logs": [
+          "[error] ** (CaseClauseError) no case clause matching:\n\n    {:remote, :normal}\n\n$stacktrace"
+        ]
+      }
+    },
+    {
+      "name": "after the server closed the connection, a car that was driving is not taken for driving any more",
+      "source": "the backoff after vehicle_disconnected is short only while the last frame of this connection has a gear",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          },
+          {
+            "disconnected": "closed"
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "time": "2024-01-01T00:00:10.000Z",
+              "speed": 60,
+              "odometer": 621.4,
+              "soc": 80,
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "power": 15,
+              "shift_state": "D",
+              "range": 240,
+              "est_range": 230,
+              "heading": 121
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          },
+          {
+            "next_action_in_s": 15
+          }
+        ],
+        "logs": ["[warning] WebSocket disconnected. Reconnecting …"]
+      }
+    },
+    {
+      "name": "a connection the server keeps closing is made again after 10 s at most",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "closed",
+            "attempt": 0
+          },
+          {
+            "disconnected": "closed",
+            "attempt": 1
+          },
+          {
+            "disconnected": "closed",
+            "attempt": 2
+          },
+          {
+            "disconnected": "closed",
+            "attempt": 3
+          },
+          {
+            "disconnected": "closed",
+            "attempt": 4
+          },
+          {
+            "disconnected": "closed",
+            "attempt": 5
+          },
+          {
+            "disconnected": "closed",
+            "attempt": 9
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 1,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 4,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 8,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 10,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 10,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 10,
+            "deliver": "blind: connection"
+          }
+        ],
+        "logs": [
+          "[warning] WebSocket disconnected. Reconnecting …",
+          "[warning] WebSocket disconnected. Reconnecting …",
+          "[warning] WebSocket disconnected. Reconnecting …",
+          "[warning] WebSocket disconnected. Reconnecting …",
+          "[warning] WebSocket disconnected. Reconnecting …",
+          "[warning] WebSocket disconnected. Reconnecting …",
+          "[warning] WebSocket disconnected. Reconnecting …"
+        ]
+      }
+    },
+    {
+      "name": "a connection that keeps failing is made again after 30 s at most",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "failed",
+            "attempt": 0
+          },
+          {
+            "disconnected": "failed",
+            "attempt": 1
+          },
+          {
+            "disconnected": "failed",
+            "attempt": 4
+          },
+          {
+            "disconnected": "failed",
+            "attempt": 5
+          },
+          {
+            "disconnected": "failed",
+            "attempt": 9
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 1,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 16,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 30,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 30,
+            "deliver": "blind: connection"
+          }
+        ],
+        "logs": [
+          "[warning] Disconnected! $connection_error | 0",
+          "[warning] Disconnected! $connection_error | 1",
+          "[warning] Disconnected! $connection_error | 4",
+          "[warning] Disconnected! $connection_error | 5",
+          "[warning] Disconnected! $connection_error | 9"
+        ]
+      }
+    },
+    {
+      "name": "a connection the server keeps refusing is made again after 30 s at most",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "disconnected": "refused",
+            "attempt": 0
+          },
+          {
+            "disconnected": "refused",
+            "attempt": 1
+          },
+          {
+            "disconnected": "refused",
+            "attempt": 4
+          },
+          {
+            "disconnected": "refused",
+            "attempt": 5
+          },
+          {
+            "disconnected": "refused",
+            "attempt": 9
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "connects_again_after_s": 1,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 2,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 16,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 30,
+            "deliver": "blind: connection"
+          },
+          {
+            "connects_again_after_s": 30,
+            "deliver": "blind: connection"
+          }
+        ],
+        "logs": [
+          "[warning] Disconnected! $connection_error | 0",
+          "[warning] Disconnected! $connection_error | 1",
+          "[warning] Disconnected! $connection_error | 4",
+          "[warning] Disconnected! $connection_error | 5",
+          "[warning] Disconnected! $connection_error | 9"
+        ]
+      }
+    },
+    {
+      "name": "a connection that delivers garbled data is kept for longer each time, and after a valid frame for 10 s again",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+            }
+          },
+          {
+            "replace": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 16
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 30
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "D",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 16
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          },
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 30
+          },
+          {
+            "close": true,
+            "deliver": "blind: garbled"
+          }
+        ],
+        "logs": [
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105",
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,,621.4,0,45,,105,52.514521,,52.514521,240,187,105"
+        ]
+      }
+    },
+    {
+      "name": "a car that keeps disconnecting is given up on every ten times",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 15
+          },
+          {
+            "next_action_in_s": 16
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": "too_many_disconnects"
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": "too_many_disconnects"
+          }
+        ],
+        "logs": [
+          "[warning] Too many disconnects from streaming API",
+          "[warning] Too many disconnects from streaming API"
+        ]
+      }
+    },
+    {
+      "name": "a car that keeps disconnecting while driving is subscribed to again after 8 s at most",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:error",
+              "tag": "1000",
+              "error_type": "vehicle_disconnected"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "D",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "next_action_in_s": 1
+          },
+          {
+            "next_action_in_s": 1
+          },
+          {
+            "next_action_in_s": 2
+          },
+          {
+            "next_action_in_s": 2
+          },
+          {
+            "next_action_in_s": 3
+          },
+          {
+            "next_action_in_s": 4
+          },
+          {
+            "next_action_in_s": 5
+          },
+          {
+            "next_action_in_s": 6
+          },
+          {
+            "next_action_in_s": 8
+          },
+          {
+            "next_action_in_s": 8
+          },
+          {
+            "deliver": "too_many_disconnects"
+          }
+        ],
+        "logs": ["[warning] Too many disconnects from streaming API"]
+      }
+    },
+    {
+      "name": "the car counts as inactive again after ten more silent connections",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,,621.4,80,34,120,52.514521,13.350144,0,,240,230,121"
+            }
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          },
+          {
+            "connected": true
+          },
+          {
+            "time_out": true
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 0,
+              "range": 240,
+              "shift_state": null,
+              "soc": 80,
+              "speed": null,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 10,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 10,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 10,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 10,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 16,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true,
+            "deliver": "inactive"
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true
+          },
+          {
+            "deliver": "connected",
+            "next_action_in_s": 30,
+            "send": {
+              "msg_type": "data:subscribe_oauth",
+              "tag": "1000",
+              "token": "access-1",
+              "value": "speed,odometer,soc,elevation,est_heading,est_lat,est_lng,power,shift_state,range,est_range,heading"
+            }
+          },
+          {
+            "close": true,
+            "deliver": "inactive"
+          }
+        ],
+        "logs": [
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 0",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 1",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 2",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 3",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 4",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 5",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 6",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 7",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 8",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 9",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 10",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 11",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 12",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 13",
+          "[debug] Connection established",
+          "[debug] Subscribing …",
+          "[debug] Stream.Timeout / 14"
+        ]
+      }
+    },
+    {
+      "name": "the coordinates at the edge of the world exist",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,90,180,15,D,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,-90,-180,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 90.0,
+              "est_lng": 180.0,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "D",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": -90.0,
+              "est_lng": -180.0,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "D",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "a longitude that does not exist is garbled",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.5,180.1,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "next_action_in_s": 30,
+            "replace_in_s": 10
+          }
+        ],
+        "logs": [
+          "[debug] Ignored garbled data from Tesla's stream (values in the wrong fields) – 1704067210000,60,621.4,80,34,120,52.5,180.1,15,D,240,230,121"
+        ]
+      }
+    },
+    {
+      "name": "a frame without coordinates is no garbled one",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,,,15,D,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": null,
+              "est_lng": null,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "D",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "the gears a frame can have",
+      "given": {
+        "token": "access-1",
+        "vehicle_id": 1000,
+        "events": [
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067210000,60,621.4,80,34,120,52.514521,13.350144,15,P,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067211000,60,621.4,80,34,120,52.514521,13.350144,15,D,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067212000,60,621.4,80,34,120,52.514521,13.350144,15,N,240,230,121"
+            }
+          },
+          {
+            "receive": {
+              "msg_type": "data:update",
+              "tag": "1000",
+              "value": "1704067213000,60,621.4,80,34,120,52.514521,13.350144,15,R,240,230,121"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": [
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "P",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:10.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "D",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:11.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "N",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:12.000Z"
+            },
+            "next_action_in_s": 30
+          },
+          {
+            "deliver": {
+              "elevation": 34,
+              "est_heading": 120,
+              "est_lat": 52.514521,
+              "est_lng": 13.350144,
+              "est_range": 230,
+              "heading": 121,
+              "odometer": 621.4,
+              "power": 15,
+              "range": 240,
+              "shift_state": "R",
+              "soc": 80,
+              "speed": 60,
+              "time": "2024-01-01T00:00:13.000Z"
+            },
+            "next_action_in_s": 30
           }
         ]
       }

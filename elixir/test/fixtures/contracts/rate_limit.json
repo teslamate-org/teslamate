@@ -1,0 +1,98 @@
+{
+  "description": "When a car is polled again after Tesla answered that there were too many requests.",
+  "cases": [
+    {
+      "name": "the car is polled once the time is over",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "retry_after_s": 900,
+        "asked_at_s": []
+      },
+      "expect": {
+        "result": {
+          "polls_at_s": [900]
+        },
+        "logs": ["[error] Too many request / Retry after 900 seconds"],
+        "database": {}
+      }
+    },
+    {
+      "name": "a poll something asks for meanwhile waits until the time is over",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "retry_after_s": 900,
+        "asked_at_s": [10, 300]
+      },
+      "expect": {
+        "result": {
+          "polls_at_s": [900]
+        },
+        "logs": ["[error] Too many request / Retry after 900 seconds"],
+        "database": {}
+      }
+    },
+    {
+      "name": "the time Tesla named counts",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "car": "cars_1",
+        "retry_after_s": 60,
+        "asked_at_s": []
+      },
+      "expect": {
+        "result": {
+          "polls_at_s": [60]
+        },
+        "logs": ["[error] Too many request / Retry after 60 seconds"],
+        "database": {}
+      }
+    }
+  ]
+}

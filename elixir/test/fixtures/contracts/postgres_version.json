@@ -8,7 +8,8 @@
         "number": 160007
       },
       "expect": {
-        "result": "supported"
+        "result": "supported",
+        "logs": ["[info] PostgreSQL version 16.7 is compatible (16.x series)."]
       }
     },
     {
@@ -18,7 +19,8 @@
         "number": 170003
       },
       "expect": {
-        "result": "supported"
+        "result": "supported",
+        "logs": ["[info] PostgreSQL version 17.3 is compatible (17.x series)."]
       }
     },
     {
@@ -28,7 +30,8 @@
         "number": 180000
       },
       "expect": {
-        "result": "supported"
+        "result": "supported",
+        "logs": ["[info] PostgreSQL version 18.0 is compatible (18.x series)."]
       }
     },
     {
@@ -38,7 +41,8 @@
         "number": 190000
       },
       "expect": {
-        "result": "supported"
+        "result": "supported",
+        "logs": ["[info] PostgreSQL version 19.0 is compatible (19.x series)."]
       }
     },
     {
@@ -48,7 +52,8 @@
         "number": 190002
       },
       "expect": {
-        "result": "supported"
+        "result": "supported",
+        "logs": ["[info] PostgreSQL version 19.2 is compatible (19.x series)."]
       }
     },
     {
@@ -94,7 +99,10 @@
         "number": 190000
       },
       "expect": {
-        "result": "supported with a warning"
+        "result": "supported with a warning",
+        "logs": [
+          "[warning] PostgreSQL version 19rc1 is a pre-release and is not officially supported. Use at your own risk."
+        ]
       }
     },
     {
@@ -104,7 +112,10 @@
         "number": 190000
       },
       "expect": {
-        "result": "supported with a warning"
+        "result": "supported with a warning",
+        "logs": [
+          "[warning] PostgreSQL version 19beta2 is a pre-release and is not officially supported. Use at your own risk."
+        ]
       }
     },
     {
@@ -114,7 +125,10 @@
         "number": 190000
       },
       "expect": {
-        "result": "supported with a warning"
+        "result": "supported with a warning",
+        "logs": [
+          "[warning] PostgreSQL version 19devel is a pre-release and is not officially supported. Use at your own risk."
+        ]
       }
     },
     {
@@ -124,7 +138,10 @@
         "number": 200000
       },
       "expect": {
-        "result": "supported with a warning"
+        "result": "supported with a warning",
+        "logs": [
+          "[warning] PostgreSQL version 20.0 is not officially tested or supported yet. Use at your own risk."
+        ]
       }
     }
   ]

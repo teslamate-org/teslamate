@@ -390,7 +390,8 @@
             "timestamp": 1514862245000,
             "state": "unknown"
           }
-        }
+        },
+        "logs": ["[debug] Unhandled import column: \"favourite_colour\""]
       }
     },
     {
@@ -513,6 +514,490 @@
             "state": "unknown",
             "vehicle_id": 42
           }
+        }
+      }
+    },
+    {
+      "name": "an American date in a time zone that does not exist",
+      "given": {
+        "row": {
+          "Date": "1/1/2018 1:00:00 PM"
+        },
+        "timezone": "Mars/Olympus"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_timezone",
+          "fields": ["Date"]
+        }
+      }
+    },
+    {
+      "name": "a truth value that is another word rejects the row",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "is_climate_on": "yes",
+          "battery_heater": "yes",
+          "battery_heater_no_power": "yes"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": [
+            "climate_state.battery_heater",
+            "climate_state.battery_heater_no_power",
+            "climate_state.is_climate_on"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the largest numbers that fit in their columns",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "power": "32767",
+          "battery_level": "32767",
+          "usable_battery_level": "32767",
+          "charger_actual_current": "32767",
+          "charger_phases": "32767",
+          "charger_pilot_current": "32767",
+          "charger_power": "32767",
+          "charger_voltage": "32767",
+          "speed": "20360.7",
+          "outside_temp": "999.94",
+          "inside_temp": "999.94",
+          "driver_temp_setting": "999.94",
+          "passenger_temp_setting": "999.94",
+          "tpms_pressure_fl": "999.94",
+          "tpms_pressure_fr": "999.94",
+          "tpms_pressure_rl": "999.94",
+          "tpms_pressure_rr": "999.94",
+          "battery_range": "6213.7088",
+          "ideal_battery_range": "6213.7088",
+          "est_battery_range": "6213.7088",
+          "charge_energy_added": "999999.994",
+          "latitude": "99.9999994",
+          "longitude": "999.9999994",
+          "fan_status": "2147483647",
+          "vehicle_id": "9223372036854775807"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "charge_state": {
+              "battery_level": 32767,
+              "battery_range": 6213.7088,
+              "charge_energy_added": 999999.994,
+              "charger_actual_current": 32767,
+              "charger_phases": 32767,
+              "charger_pilot_current": 32767,
+              "charger_power": 32767,
+              "charger_voltage": 32767,
+              "est_battery_range": 6213.7088,
+              "ideal_battery_range": 6213.7088,
+              "usable_battery_level": 32767
+            },
+            "climate_state": {
+              "driver_temp_setting": 999.94,
+              "fan_status": 2147483647,
+              "inside_temp": 999.94,
+              "outside_temp": 999.94,
+              "passenger_temp_setting": 999.94
+            },
+            "drive_state": {
+              "latitude": 99.9999994,
+              "longitude": 999.9999994,
+              "power": 32767,
+              "speed": 20360.7
+            },
+            "state": "unknown",
+            "timestamp": 1514862245000,
+            "vehicle_id": 9223372036854775807,
+            "vehicle_state": {
+              "tpms_pressure_fl": 999.94,
+              "tpms_pressure_fr": 999.94,
+              "tpms_pressure_rl": 999.94,
+              "tpms_pressure_rr": 999.94
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "numbers just too large for their columns",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "power": "32768",
+          "battery_level": "32768",
+          "usable_battery_level": "32768",
+          "charger_actual_current": "32768",
+          "charger_phases": "32768",
+          "charger_pilot_current": "32768",
+          "charger_power": "32768",
+          "charger_voltage": "32768",
+          "speed": "20361",
+          "outside_temp": "999.95",
+          "inside_temp": "999.95",
+          "driver_temp_setting": "999.95",
+          "passenger_temp_setting": "999.95",
+          "tpms_pressure_fl": "999.95",
+          "tpms_pressure_fr": "999.95",
+          "tpms_pressure_rl": "999.95",
+          "tpms_pressure_rr": "999.95",
+          "battery_range": "6213.709",
+          "ideal_battery_range": "6213.709",
+          "est_battery_range": "6213.709",
+          "charge_energy_added": "999999.995",
+          "latitude": "99.9999995",
+          "longitude": "999.9999995",
+          "fan_status": "2147483648",
+          "vehicle_id": "9223372036854775808"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": [
+            "vehicle_id",
+            "drive_state.latitude",
+            "drive_state.longitude",
+            "drive_state.speed",
+            "drive_state.power",
+            "charge_state.battery_level",
+            "charge_state.usable_battery_level",
+            "charge_state.battery_range",
+            "charge_state.ideal_battery_range",
+            "charge_state.est_battery_range",
+            "charge_state.charge_energy_added",
+            "charge_state.charger_actual_current",
+            "charge_state.charger_phases",
+            "charge_state.charger_pilot_current",
+            "charge_state.charger_power",
+            "charge_state.charger_voltage",
+            "climate_state.outside_temp",
+            "climate_state.inside_temp",
+            "climate_state.fan_status",
+            "climate_state.driver_temp_setting",
+            "climate_state.passenger_temp_setting",
+            "vehicle_state.tpms_pressure_fl",
+            "vehicle_state.tpms_pressure_fr",
+            "vehicle_state.tpms_pressure_rl",
+            "vehicle_state.tpms_pressure_rr"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the smallest numbers that fit in their columns",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "power": "-32768",
+          "battery_level": "-32768",
+          "usable_battery_level": "-32768",
+          "charger_actual_current": "-32768",
+          "charger_phases": "-32768",
+          "charger_pilot_current": "-32768",
+          "charger_power": "-32768",
+          "charger_voltage": "-32768",
+          "speed": "-20361.2",
+          "outside_temp": "-999.94",
+          "inside_temp": "-999.94",
+          "driver_temp_setting": "-999.94",
+          "passenger_temp_setting": "-999.94",
+          "tpms_pressure_fl": "-999.94",
+          "tpms_pressure_fr": "-999.94",
+          "tpms_pressure_rl": "-999.94",
+          "tpms_pressure_rr": "-999.94",
+          "battery_range": "-6213.7088",
+          "ideal_battery_range": "-6213.7088",
+          "est_battery_range": "-6213.7088",
+          "charge_energy_added": "-999999.994",
+          "latitude": "-99.9999994",
+          "longitude": "-999.9999994",
+          "fan_status": "-2147483648",
+          "vehicle_id": "-9223372036854775808"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "charge_state": {
+              "battery_level": -32768,
+              "battery_range": -6213.7088,
+              "charge_energy_added": -999999.994,
+              "charger_actual_current": -32768,
+              "charger_phases": -32768,
+              "charger_pilot_current": -32768,
+              "charger_power": -32768,
+              "charger_voltage": -32768,
+              "est_battery_range": -6213.7088,
+              "ideal_battery_range": -6213.7088,
+              "usable_battery_level": -32768
+            },
+            "climate_state": {
+              "driver_temp_setting": -999.94,
+              "fan_status": -2147483648,
+              "inside_temp": -999.94,
+              "outside_temp": -999.94,
+              "passenger_temp_setting": -999.94
+            },
+            "drive_state": {
+              "latitude": -99.9999994,
+              "longitude": -999.9999994,
+              "power": -32768,
+              "speed": -20361.2
+            },
+            "state": "unknown",
+            "timestamp": 1514862245000,
+            "vehicle_id": -9223372036854775808,
+            "vehicle_state": {
+              "tpms_pressure_fl": -999.94,
+              "tpms_pressure_fr": -999.94,
+              "tpms_pressure_rl": -999.94,
+              "tpms_pressure_rr": -999.94
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "numbers just too small for their columns",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "power": "-32769",
+          "battery_level": "-32769",
+          "usable_battery_level": "-32769",
+          "charger_actual_current": "-32769",
+          "charger_phases": "-32769",
+          "charger_pilot_current": "-32769",
+          "charger_power": "-32769",
+          "charger_voltage": "-32769",
+          "speed": "-20361.7",
+          "outside_temp": "-999.95",
+          "inside_temp": "-999.95",
+          "driver_temp_setting": "-999.95",
+          "passenger_temp_setting": "-999.95",
+          "tpms_pressure_fl": "-999.95",
+          "tpms_pressure_fr": "-999.95",
+          "tpms_pressure_rl": "-999.95",
+          "tpms_pressure_rr": "-999.95",
+          "battery_range": "-6213.709",
+          "ideal_battery_range": "-6213.709",
+          "est_battery_range": "-6213.709",
+          "charge_energy_added": "-999999.995",
+          "latitude": "-99.9999995",
+          "longitude": "-999.9999995",
+          "fan_status": "-2147483649",
+          "vehicle_id": "-9223372036854775809"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": [
+            "vehicle_id",
+            "drive_state.latitude",
+            "drive_state.longitude",
+            "drive_state.speed",
+            "drive_state.power",
+            "charge_state.battery_level",
+            "charge_state.usable_battery_level",
+            "charge_state.battery_range",
+            "charge_state.ideal_battery_range",
+            "charge_state.est_battery_range",
+            "charge_state.charge_energy_added",
+            "charge_state.charger_actual_current",
+            "charge_state.charger_phases",
+            "charge_state.charger_pilot_current",
+            "charge_state.charger_power",
+            "charge_state.charger_voltage",
+            "climate_state.outside_temp",
+            "climate_state.inside_temp",
+            "climate_state.fan_status",
+            "climate_state.driver_temp_setting",
+            "climate_state.passenger_temp_setting",
+            "vehicle_state.tpms_pressure_fl",
+            "vehicle_state.tpms_pressure_fr",
+            "vehicle_state.tpms_pressure_rl",
+            "vehicle_state.tpms_pressure_rr"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a text of 255 characters fits, spaces after it do not count",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "conn_charge_cable": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  ",
+          "fast_charger_brand": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  ",
+          "fast_charger_type": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  ",
+          "car_version": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  "
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "charge_state": {
+              "conn_charge_cable": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  ",
+              "fast_charger_brand": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  ",
+              "fast_charger_type": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  "
+            },
+            "state": "unknown",
+            "timestamp": 1514862245000,
+            "vehicle_state": {
+              "car_version": "äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää  "
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a text of 256 characters does not fit",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "conn_charge_cable": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+          "fast_charger_brand": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+          "fast_charger_type": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+          "car_version": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": [
+            "charge_state.conn_charge_cable",
+            "charge_state.fast_charger_brand",
+            "charge_state.fast_charger_type",
+            "vehicle_state.car_version"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a text with a zero byte cannot be stored",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "vin": "5YJ\u0000",
+          "display_name": "a\u0000b",
+          "trim_badging": "\u0000",
+          "exterior_color": "\u0000",
+          "wheel_type": "\u0000",
+          "spoiler_type": "\u0000",
+          "car_version": "2019\u0000"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": [
+            "vin",
+            "display_name",
+            "vehicle_config.trim_badging",
+            "vehicle_config.exterior_color",
+            "vehicle_config.wheel_type",
+            "vehicle_config.spoiler_type",
+            "vehicle_state.car_version"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a text that is not UTF-8 cannot be stored",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "vin": {
+            "base64": "5PY="
+          },
+          "display_name": {
+            "base64": "5PY="
+          },
+          "trim_badging": {
+            "base64": "5PY="
+          },
+          "exterior_color": {
+            "base64": "5PY="
+          },
+          "wheel_type": {
+            "base64": "5PY="
+          },
+          "spoiler_type": {
+            "base64": "5PY="
+          },
+          "car_version": {
+            "base64": "5PY="
+          }
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_fields",
+          "fields": [
+            "vin",
+            "display_name",
+            "vehicle_config.trim_badging",
+            "vehicle_config.exterior_color",
+            "vehicle_config.wheel_type",
+            "vehicle_config.spoiler_type",
+            "vehicle_state.car_version"
+          ]
+        }
+      }
+    },
+    {
+      "name": "no truth value is the number 0, too",
+      "given": {
+        "row": {
+          "Date": "2018-01-02 03:04:05",
+          "fast_charger_present": "0",
+          "battery_heater_on": "0"
+        },
+        "timezone": "Etc/UTC"
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "charge_state": {
+              "battery_heater_on": false,
+              "fast_charger_present": false
+            },
+            "state": "unknown",
+            "timestamp": 1514862245000
+          }
+        }
+      }
+    },
+    {
+      "name": "a time zone that is no name of one",
+      "given": {
+        "row": {
+          "Date": "1/1/2018 1:00:00 PM"
+        },
+        "timezone": "Nope"
+      },
+      "expect": {
+        "result": {
+          "error": "invalid_timezone",
+          "fields": ["Date"]
         }
       }
     }

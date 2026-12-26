@@ -2,7 +2,7 @@ defmodule TeslaMate.ContractTest do
   use TeslaMate.DataCase, async: false
 
   alias TeslaMate.Contract
-  alias TeslaMate.Contract.{Database, Http}
+  alias TeslaMate.Contract.{Database, Http, Timers}
 
   @moduletag :capture_log
 
@@ -90,6 +90,36 @@ defmodule TeslaMate.ContractTest do
                  "deleted" => ["geofences_2"]
                }
              }
+    end
+
+    test "accepts messages logged at the same time in every order that keeps each list's own" do
+      order = &Contract.order_logs(%{"logs" => &1}, ["a", %{"at_the_same_time" => &2}, "z"])
+      lists = [["b", "c"], ["d"]]
+      ordered = %{"logs" => ["a", %{"at_the_same_time" => lists}, "z"]}
+
+      for logs <- [~w(a b c d z), ~w(a b d c z), ~w(a d b c z)] do
+        assert order.(logs, lists) == ordered
+      end
+
+      for logs <- [~w(a c b d z), ~w(b a c d z), ~w(a b c z), ~w(a b c d d z)] do
+        assert order.(logs, lists) == %{"logs" => logs}
+      end
+    end
+
+    test "reads the timers a process sets" do
+      {agent, timers} =
+        Timers.set_by(fn ->
+          start_supervised!({Agent, fn -> Process.send_after(self(), :later, 60_000) end})
+        end)
+
+      assert timers == [%{ms: 60_000, message: :later}]
+
+      Timers.record(agent, fn set_timers ->
+        assert set_timers.() == []
+        Agent.update(agent, fn _ -> :timer.send_interval(30_000, :again) end)
+        assert set_timers.() == [{agent, %{ms: 30_000, message: :again, repeats: true}}]
+        assert set_timers.() == []
+      end)
     end
 
     test "refuses tables and labels it does not know" do

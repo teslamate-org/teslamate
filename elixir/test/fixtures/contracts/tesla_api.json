@@ -33,6 +33,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -77,6 +80,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.vn.cloud.tesla.cn/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -123,6 +129,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -167,6 +176,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -212,6 +224,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -259,6 +274,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://api.example.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -307,6 +325,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -355,6 +376,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -421,6 +445,9 @@
             ]
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -473,6 +500,9 @@
             }
           ]
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -504,6 +534,9 @@
         "result": {
           "ok": []
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -547,6 +580,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -578,6 +614,9 @@
         "result": {
           "error": "unauthorized"
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -609,6 +648,9 @@
         "result": {
           "error": "vehicle_not_found"
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 404 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -640,6 +682,9 @@
         "result": {
           "error": "vehicle_in_service"
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 405 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -671,6 +716,9 @@
         "result": {
           "error": "vehicle_unavailable"
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 408 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -704,6 +752,9 @@
           "error": "too_many_request",
           "message": 42
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 429 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -733,6 +784,9 @@
           "error": "too_many_request",
           "message": 300
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 429 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -764,6 +818,9 @@
       },
       "expect": {
         "crash": "ArgumentError",
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 429 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -796,6 +853,9 @@
           "error": "too_many_request",
           "message": 900
         },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 403 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -828,6 +888,9 @@
         "result": {
           "error": "timeout"
         },
+        "logs": [
+          "[warning] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 504 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -860,6 +923,9 @@
           "error": "unknown",
           "message": "internal error"
         },
+        "logs": [
+          "[warning] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 500 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -888,6 +954,9 @@
         "result": {
           "error": "timeout"
         },
+        "logs": [
+          "[error] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> error: :timeout ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -916,6 +985,9 @@
         "result": {
           "error": "closed"
         },
+        "logs": [
+          "[error] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> error: :closed ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -960,6 +1032,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1004,6 +1079,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1048,6 +1126,9 @@
             "states": []
           }
         },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1056,6 +1137,352 @@
               "authorization": "Bearer a.bm90IGpzb24.c",
               "user-agent": "TeslaMate/$teslamate_version"
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the vehicles of a Chinese account are listed by the Chinese API",
+      "given": {
+        "operation": "list_vehicles",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "response": [
+                {
+                  "id": 100021,
+                  "vehicle_id": 99999,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "blue"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": [
+            {
+              "id": 100021,
+              "vehicle_id": 99999,
+              "vin": "5YJ3E1EA1KF000001",
+              "state": "asleep",
+              "display_name": "blue",
+              "states": []
+            }
+          ]
+        },
+        "logs": [
+          "[debug] GET https://owner-api.vn.cloud.tesla.cn/api/1/products -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.vn.cloud.tesla.cn/api/1/products",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "the data of a Chinese vehicle comes from the Chinese API",
+      "given": {
+        "operation": "get_vehicle_data",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "logs": [
+          "[debug] GET https://owner-api.vn.cloud.tesla.cn/api/1/vehicles/100021/vehicle_data -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.vn.cloud.tesla.cn/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a token of any other issuer goes to the global API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5vcmcvb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5vcmcvb2F1dGgyL3YzIiwic3ViIjoiMSJ9.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TOKEN in its legacy form without the question mark is the same token",
+      "source": "website/docs/configuration/environment_variables.md, TOKEN",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ],
+        "env": {
+          "TOKEN": "token=proxy-token"
+        }
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "id": 100021,
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001",
+            "state": "asleep",
+            "display_name": "blue",
+            "states": []
+          }
+        },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer proxy-token",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer that is no JSON, although it says so, is an unknown error",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": "<html>"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "unknown"
+        },
+        "logs": [
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a certificate that is not trusted is an unknown error",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "error": {
+              "tls_alert": "unknown_ca"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "unknown"
+        },
+        "logs": [
+          "[error] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> error: {:tls_alert, :unknown_ca} ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021",
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "400 is an unknown error, too",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 400,
+            "body": {
+              "error": "bad request"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "unknown",
+          "message": "%{\"error\" => \"bad request\"}"
+        },
+        "logs": [
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 400 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Chinese token whose encoded payload is no multiple of four characters long goes to the Chinese API",
+      "given": {
+        "operation": "get_vehicle",
+        "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMTIifQ.c2lnbmF0dXJl",
+        "id": 100021,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 100021,
+                "vehicle_id": 99999,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "asleep",
+                "display_name": "blue"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "ok": {
+            "display_name": "blue",
+            "id": 100021,
+            "state": "asleep",
+            "states": [],
+            "vehicle_id": 99999,
+            "vin": "5YJ3E1EA1KF000001"
+          }
+        },
+        "logs": [
+          "[debug] GET https://owner-api.vn.cloud.tesla.cn/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY24vb2F1dGgyL3YzIiwic3ViIjoiMTIifQ.c2lnbmF0dXJl",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.vn.cloud.tesla.cn/api/1/vehicles/100021"
           }
         ]
       }

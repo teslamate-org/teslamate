@@ -2,9 +2,10 @@ defmodule TeslaMate.Contract.StreamConnection do
   @moduledoc """
   Where the stream of a car connects to.
 
-  `given`: `token`, the access token, null without one. The result is the `url`
-  and whether the certificate of the server is verified (`verify`), or
-  `{"error": "not_signed_in"}`.
+  `given`: `token`, the access token, null without one. The result is the `url`,
+  whether the certificate of the server is verified (`verify`), how long the
+  connection and then the answer of the server may take (`connects_within_s`,
+  `answers_within_s`), or `{"error": "not_signed_in"}`.
   """
   @behaviour TeslaMate.Contract
 
@@ -24,7 +25,15 @@ defmodule TeslaMate.Contract.StreamConnection do
     if token, do: :ok = Auth.save(%{token: token, refresh_token: "refresh-1"})
     start_supervised!({Api, name: __MODULE__})
 
-    connect = fn url, _module, _state, opts -> {:ok, %{url: url, verify: not opts[:insecure]}} end
+    connect = fn url, _module, _state, opts ->
+      {:ok,
+       %{
+         url: url,
+         verify: not opts[:insecure],
+         connects_within_s: opts[:socket_connect_timeout] / 1000,
+         answers_within_s: opts[:socket_recv_timeout] / 1000
+       }}
+    end
 
     with_mocks [{WebSockex, [:passthrough], start_link: connect}] do
       case Api.stream(__MODULE__, 2001, fn _event -> :ok end) do

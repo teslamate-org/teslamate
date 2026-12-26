@@ -60,6 +60,15 @@
       "expect": {
         "result": []
       }
+    },
+    {
+      "name": "a token with a broken percent sign",
+      "given": {
+        "url": "https://proxy.example.com/api/1/products?token=secret%zz"
+      },
+      "expect": {
+        "result": "https://proxy.example.com/api/1/products?token=%5Bredacted%5D"
+      }
     }
   ]
 }

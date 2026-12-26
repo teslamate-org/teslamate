@@ -72,6 +72,101 @@
       "expect": {
         "crash": "ArgumentError"
       }
+    },
+    {
+      "name": "a sleeping car is polled every 30 s",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "sleeps": "cars_1"
+      },
+      "expect": {
+        "result": {
+          "asleep": 30,
+          "asleep_again": [30.0, 30.0, 30.0],
+          "charging": 5,
+          "default": 15,
+          "driving": 2.5,
+          "minimum": 0,
+          "online": 60
+        },
+        "logs": ["[info] Start / :asleep"],
+        "database": {
+          "states": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "id": "new_states_1",
+                "start_date": "2024-01-01T00:00:00",
+                "state": "asleep"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a sleeping car is polled at the raised interval",
+      "given": {
+        "env": {
+          "POLLING_ASLEEP_INTERVAL": "120"
+        },
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "sleeps": "cars_1"
+      },
+      "expect": {
+        "result": {
+          "asleep": 120,
+          "asleep_again": [120.0, 120.0, 120.0],
+          "charging": 5,
+          "default": 15,
+          "driving": 2.5,
+          "minimum": 0,
+          "online": 60
+        },
+        "logs": ["[info] Start / :asleep"],
+        "database": {
+          "states": {
+            "inserted": [
+              {
+                "car_id": "cars_1",
+                "id": "new_states_1",
+                "start_date": "2024-01-01T00:00:00",
+                "state": "asleep"
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

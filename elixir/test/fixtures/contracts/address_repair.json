@@ -69,26 +69,33 @@
         }
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": ["52.5,13.4", "52.6,13.4"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[info] OK"
+        ],
         "database": {
           "addresses": {
             "inserted": [
               {
-                "id": "new_addresses_1",
-                "osm_id": 11,
-                "osm_type": "way",
                 "display_name": "A11",
+                "id": "new_addresses_1",
                 "latitude": 1.5,
                 "longitude": 2.5,
+                "osm_id": 11,
+                "osm_type": "way",
                 "raw": {}
               },
               {
-                "id": "new_addresses_2",
-                "osm_id": 12,
-                "osm_type": "way",
                 "display_name": "A12",
+                "id": "new_addresses_2",
                 "latitude": 1.5,
                 "longitude": 2.5,
+                "osm_id": 12,
+                "osm_type": "way",
                 "raw": {}
               }
             ]
@@ -96,8 +103,8 @@
           "drives": {
             "updated": {
               "drives_1": {
-                "start_address_id": "new_addresses_1",
-                "end_address_id": "new_addresses_2"
+                "end_address_id": "new_addresses_2",
+                "start_address_id": "new_addresses_1"
               }
             }
           }
@@ -140,7 +147,14 @@
         }
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": ["52.5,13.4"]
+        },
+        "logs": [
+          "[info] Repairing charging process #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[info] OK"
+        ],
         "database": {
           "charging_processes": {
             "updated": {
@@ -172,7 +186,15 @@
         }
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": ["52.5,13.4"]
+        },
+        "logs": [
+          "[info] Repairing charging process #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK"
+        ],
         "database": {}
       }
     },
@@ -217,17 +239,25 @@
         }
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": ["52.5,13.4", "52.6,13.4"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK"
+        ],
         "database": {
           "addresses": {
             "inserted": [
               {
-                "id": "new_addresses_1",
-                "osm_id": 12,
-                "osm_type": "way",
                 "display_name": "A12",
+                "id": "new_addresses_1",
                 "latitude": 1.5,
                 "longitude": 2.5,
+                "osm_id": 12,
+                "osm_type": "way",
                 "raw": {}
               }
             ]
@@ -258,7 +288,9 @@
         "lookups": {}
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": []
+        },
         "database": {}
       }
     },
@@ -392,7 +424,32 @@
         }
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": ["67,13", "66,13", "65,13", "64,13", "63,13", "62,13"]
+        },
+        "logs": [
+          "[info] Repairing charging process #$id_7 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK",
+          "[info] Repairing charging process #$id_6 ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK",
+          "[info] Repairing charging process #$id_5 ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK",
+          "[info] Repairing charging process #$id_4 ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK",
+          "[info] Repairing charging process #$id_3 ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK",
+          "[info] Repairing charging process #$id_2 ...",
+          "[warning] Address not found: \"timeout\"",
+          "[info] OK",
+          "[info] Repairing charging process #$id_1 ...",
+          "[info] OK"
+        ],
         "database": {}
       }
     },
@@ -538,17 +595,50 @@
         }
       },
       "expect": {
-        "result": "ok",
+        "result": {
+          "looked_up": [
+            "67,13",
+            "66,13",
+            "65,13",
+            "64,13",
+            "63,13",
+            "62,13",
+            "61,13"
+          ]
+        },
+        "logs": [
+          "[info] Repairing charging process #$id_7 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_6 ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_5 ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_4 ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_3 ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_2 ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_1 ...",
+          "[info] OK"
+        ],
         "database": {
           "addresses": {
             "inserted": [
               {
-                "id": "new_addresses_1",
-                "osm_id": 12,
-                "osm_type": "way",
                 "display_name": "A12",
+                "id": "new_addresses_1",
                 "latitude": 1.5,
                 "longitude": 2.5,
+                "osm_id": 12,
+                "osm_type": "way",
                 "raw": {}
               }
             ]
@@ -557,6 +647,510 @@
             "updated": {
               "charging_processes_1": {
                 "address_id": "new_addresses_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "missing addresses are looked up again every hour",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "osm_id": 11,
+            "osm_type": "way",
+            "display_name": "A11",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          },
+          "52.6,13.4": {
+            "error": "induced_error"
+          }
+        },
+        "again": true
+      },
+      "expect": {
+        "result": {
+          "every_h": 1.0,
+          "looked_up": ["52.5,13.4", "52.6,13.4", "52.5,13.4", "52.6,13.4"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Address not found: \"induced_error\"",
+          "[info] OK",
+          "[info] Repairing drive #$id_1 ...",
+          "[warning] Address not found: \"induced_error\"",
+          "[info] OK"
+        ],
+        "database": {
+          "addresses": {
+            "inserted": [
+              {
+                "display_name": "A11",
+                "id": "new_addresses_1",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "osm_id": 11,
+                "osm_type": "way",
+                "raw": {}
+              }
+            ]
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "start_address_id": "new_addresses_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive that lacks its start address only",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "A1",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 2,
+              "osm_type": "way",
+              "display_name": "A2",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "end_address_id": "addresses_2"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "A1",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          },
+          "52.6,13.4": {
+            "osm_id": 2,
+            "osm_type": "way",
+            "display_name": "A2",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "looked_up": ["52.5,13.4", "52.6,13.4"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[info] OK"
+        ],
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "start_address_id": "addresses_1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive that lacks its end address only",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "A1",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 2,
+              "osm_type": "way",
+              "display_name": "A2",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_address_id": "addresses_1"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "osm_id": 1,
+            "osm_type": "way",
+            "display_name": "A1",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          },
+          "52.6,13.4": {
+            "osm_id": 2,
+            "osm_type": "way",
+            "display_name": "A2",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "looked_up": ["52.5,13.4", "52.6,13.4"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[info] OK"
+        ],
+        "database": {
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_address_id": "addresses_2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a drive with both addresses and a charging process with one are left alone",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "A1",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            },
+            {
+              "id": "addresses_2",
+              "osm_id": 2,
+              "osm_type": "way",
+              "display_name": "A2",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2",
+              "start_address_id": "addresses_1",
+              "end_address_id": "addresses_2"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_1",
+              "address_id": "addresses_1"
+            }
+          ]
+        },
+        "lookups": {}
+      },
+      "expect": {
+        "result": {
+          "looked_up": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a drive without an end position is left alone",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1"
+            }
+          ]
+        },
+        "lookups": {}
+      },
+      "expect": {
+        "result": {
+          "looked_up": []
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "a pass takes the newest drives and charging processes, and those without an address only",
+      "given": {
+        "database": {
+          "addresses": [
+            {
+              "id": "addresses_1",
+              "osm_id": 1,
+              "osm_type": "way",
+              "display_name": "A1",
+              "latitude": 1.5,
+              "longitude": 2.5,
+              "raw": {}
+            }
+          ],
+          "positions": [
+            {
+              "id": "positions_3",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 63,
+              "longitude": 13
+            },
+            {
+              "id": "positions_4",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 64,
+              "longitude": 13
+            },
+            {
+              "id": "positions_5",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 65,
+              "longitude": 13
+            },
+            {
+              "id": "positions_6",
+              "car_id": "cars_1",
+              "date": "2024-01-01T10:00:00",
+              "latitude": 66,
+              "longitude": 13
+            }
+          ],
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_3",
+              "end_position_id": "positions_3"
+            },
+            {
+              "id": "drives_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_4",
+              "end_position_id": "positions_4"
+            }
+          ],
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_5"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "position_id": "positions_6"
+            }
+          ]
+        },
+        "per_pass": 1,
+        "lookups": {
+          "63,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "64,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "65,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          },
+          "66,13": {
+            "error": {
+              "geocoding_failed": "Unable to geocode"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "looked_up": ["64,13", "64,13", "66,13"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_2 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK",
+          "[info] Repairing charging process #$id_2 ...",
+          "[warning] Geocoding failed: Unable to geocode",
+          "[info] OK"
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "an address is stored with all its parts",
+      "given": {
+        "database": {
+          "drives": [
+            {
+              "id": "drives_1",
+              "car_id": "cars_1",
+              "start_date": "2024-01-01T10:00:00",
+              "start_position_id": "positions_1",
+              "end_position_id": "positions_2"
+            }
+          ]
+        },
+        "lookups": {
+          "52.5,13.4": {
+            "osm_id": 11,
+            "osm_type": "way",
+            "display_name": "A11",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {},
+            "name": "Shop",
+            "house_number": "1",
+            "road": "Road",
+            "neighbourhood": "Old town",
+            "city": "Munich",
+            "county": "Munich district",
+            "postcode": "80331",
+            "state": "Bavaria",
+            "state_district": "Upper Bavaria",
+            "country": "Germany"
+          },
+          "52.6,13.4": {
+            "osm_id": 12,
+            "osm_type": "way",
+            "display_name": "A12",
+            "latitude": "1.5",
+            "longitude": "2.5",
+            "raw": {}
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "looked_up": ["52.5,13.4", "52.6,13.4"]
+        },
+        "logs": [
+          "[info] Repairing drive #$id_1 ...",
+          "[debug] Installing circuit-breaker :addr_fuse ...",
+          "[info] OK"
+        ],
+        "database": {
+          "addresses": {
+            "inserted": [
+              {
+                "city": "Munich",
+                "country": "Germany",
+                "county": "Munich district",
+                "display_name": "A11",
+                "house_number": "1",
+                "id": "new_addresses_1",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "name": "Shop",
+                "neighbourhood": "Old town",
+                "osm_id": 11,
+                "osm_type": "way",
+                "postcode": "80331",
+                "raw": {},
+                "road": "Road",
+                "state": "Bavaria",
+                "state_district": "Upper Bavaria"
+              },
+              {
+                "display_name": "A12",
+                "id": "new_addresses_2",
+                "latitude": 1.5,
+                "longitude": 2.5,
+                "osm_id": 12,
+                "osm_type": "way",
+                "raw": {}
+              }
+            ]
+          },
+          "drives": {
+            "updated": {
+              "drives_1": {
+                "end_address_id": "new_addresses_2",
+                "start_address_id": "new_addresses_1"
               }
             }
           }

@@ -97,7 +97,10 @@
       "expect": {
         "result": {
           "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
-        }
+        },
+        "logs": [
+          "[info] Restored encryption key from $directory/tmp/tm_encryption.key:\n\nsecret-key"
+        ]
       }
     },
     {
@@ -113,7 +116,10 @@
       "expect": {
         "result": {
           "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
-        }
+        },
+        "logs": [
+          "[info] Restored encryption key from $directory/import/tm_encryption.key:\n\nsecret-key"
+        ]
       }
     },
     {
@@ -128,7 +134,10 @@
       "expect": {
         "result": {
           "plaintext": "eyJhbGciOiJSUzI1NiJ9.token"
-        }
+        },
+        "logs": [
+          "[info] Restored encryption key from $directory/import/tm_encryption.key:\n\nsecret-key"
+        ]
       }
     },
     {
@@ -170,6 +179,23 @@
       "expect": {
         "result": {
           "error": true
+        },
+        "logs": [
+          "[warning] \n------------------------------------------------------------------------------\nNo ENCRYPTION_KEY was found to encrypt and securely store your API tokens.\n\nTherefore, the following randomly generated key will be used instead for this\nsession:\n\n\n$key\n\n\nCreate an environment variable named \"ENCRYPTION_KEY\" with the value set to\nthe key above (or choose your own) and pass it to the application from now on.\n\nOTHERWISE, A LOGIN WITH YOUR API TOKENS WILL BE REQUIRED AFTER EVERY RESTART!\n------------------------------------------------------------------------------",
+          "[warning] \n------------------------------------------------------------------------------\nNo ENCRYPTION_KEY was found to encrypt and securely store your API tokens.\n\nTherefore, the following randomly generated key will be used instead for this\nsession:\n\n\n$key\n\n\nCreate an environment variable named \"ENCRYPTION_KEY\" with the value set to\nthe key above (or choose your own) and pass it to the application from now on.\n\nOTHERWISE, A LOGIN WITH YOUR API TOKENS WILL BE REQUIRED AFTER EVERY RESTART!\n------------------------------------------------------------------------------"
+        ]
+      }
+    },
+    {
+      "name": "an ENCRYPTION_KEY of a single character is used, too",
+      "given": {
+        "encryption_key": "k",
+        "encrypt": "token",
+        "after_restart": true
+      },
+      "expect": {
+        "result": {
+          "plaintext": "token"
         }
       }
     }

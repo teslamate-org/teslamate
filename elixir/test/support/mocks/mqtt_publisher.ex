@@ -1,7 +1,7 @@
 defmodule MqttPublisherMock do
   use GenServer
 
-  defstruct [:pid, responses: %{}]
+  defstruct [:pid, responses: %{}, unanswered: 0]
   alias __MODULE__, as: State
 
   # API
@@ -11,6 +11,10 @@ defmodule MqttPublisherMock do
   end
 
   def publish(name, topic, msg, opts), do: GenServer.call(name, {:publish, topic, msg, opts})
+
+  # The next message of the topic gets no answer.
+  def ignore_next(name, topic), do: GenServer.call(name, {:ignore_next, topic})
+  def unanswered(name), do: GenServer.call(name, :unanswered)
 
   # Callbacks
 
@@ -37,6 +41,21 @@ defmodule MqttPublisherMock do
         [] -> {:ok, responses}
       end
 
-    {:reply, response, %{state | responses: responses}}
+    case response do
+      :no_answer ->
+        {:noreply, %{state | responses: responses, unanswered: state.unanswered + 1}}
+
+      response ->
+        {:reply, response, %{state | responses: responses}}
+    end
+  end
+
+  def handle_call({:ignore_next, topic}, _from, %State{} = state) do
+    {:reply, :ok,
+     %{state | responses: Map.put(state.responses, topic, [:no_answer]), unanswered: 0}}
+  end
+
+  def handle_call(:unanswered, _from, %State{unanswered: unanswered} = state) do
+    {:reply, unanswered, state}
   end
 end

@@ -26,6 +26,10 @@
       },
       "expect": {
         "result": 2001,
+        "logs": [
+          "[info] Vehicle online at startup, connect stream to check for real online",
+          "[info] Stream connecting ..."
+        ],
         "database": {}
       }
     },
@@ -40,6 +44,10 @@
       },
       "expect": {
         "result": "5YJ3E1EA1KF000001",
+        "logs": [
+          "[info] Vehicle online at startup, connect stream to check for real online",
+          "[info] Stream connecting ..."
+        ],
         "database": {}
       }
     },
@@ -55,6 +63,10 @@
       },
       "expect": {
         "result": "5YJ3E1EA1KF000001",
+        "logs": [
+          "[info] Vehicle online at startup, connect stream to check for real online",
+          "[info] Stream connecting ..."
+        ],
         "database": {}
       }
     }

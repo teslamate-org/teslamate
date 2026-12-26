@@ -17,11 +17,12 @@ defmodule TeslaMate.Contract.HttpTimeouts do
 
   import ExUnit.Callbacks, only: [start_supervised!: 1]
 
-  alias TeslaMate.{Api, Auth, Contract}
+  alias TeslaMate.{Api, Auth, Contract, Updater}
   alias TeslaMate.Contract.Http
   alias TeslaMate.Locations.Geocoder
 
   @name __MODULE__
+  @updater Module.concat(__MODULE__, Updater)
 
   @impl true
   def run(given) do
@@ -38,6 +39,8 @@ defmodule TeslaMate.Contract.HttpTimeouts do
   defp waits("requests") do
     {:ok, [_vehicle]} = Api.list_vehicles(@name)
     {:ok, _address} = Geocoder.reverse_lookup(52.5, 13.4)
+    # Checks for an update before it answers.
+    @updater |> tap(&start_supervised!({Updater, name: &1, check_after: 0})) |> :sys.get_state()
     Http.waits()
   end
 

@@ -19,7 +19,8 @@
             }
           ],
           "asked": 1
-        }
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
       }
     },
     {
@@ -40,7 +41,8 @@
             }
           ],
           "asked": 1
-        }
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
       }
     },
     {
@@ -61,7 +63,11 @@
             }
           ],
           "asked": 1
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
       }
     },
     {
@@ -88,7 +94,11 @@
             }
           ],
           "asked": 2
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}"
+        ]
       }
     },
     {
@@ -120,7 +130,12 @@
             }
           ],
           "asked": 2
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
       }
     },
     {
@@ -149,7 +164,12 @@
             }
           ],
           "asked": 2
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
       }
     },
     {
@@ -178,7 +198,12 @@
             }
           ],
           "asked": 2
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}"
+        ]
       }
     },
     {
@@ -211,7 +236,12 @@
             }
           ],
           "asked": 1
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
       }
     },
     {
@@ -240,7 +270,12 @@
             }
           ],
           "asked": 1
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
       }
     },
     {
@@ -269,7 +304,12 @@
             }
           ],
           "asked": 1
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}"
+        ]
       }
     },
     {
@@ -308,7 +348,13 @@
             }
           ],
           "asked": 3
-        }
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[warning] Elevation query failed: :nxdomain",
+          "[warning] Elevation query failed: {$RuntimeError, $stacktrace}",
+          "[warning] Elevation query failed: :nxdomain"
+        ]
       }
     },
     {
@@ -353,7 +399,8 @@
             }
           ],
           "asked": 5
-        }
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
       }
     },
     {
@@ -375,6 +422,105 @@
           ],
           "asked": 0
         }
+      }
+    },
+    {
+      "name": "two stored positions wait for a slow lookup, and the second is looked up after the first",
+      "given": {
+        "source": [
+          {
+            "elevation": 34,
+            "slow": true
+          },
+          {
+            "elevation": 35
+          }
+        ],
+        "steps": [
+          {
+            "await_during": ["await"]
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "meanwhile": [
+                {
+                  "elevation": 35
+                }
+              ],
+              "awaited": {
+                "elevation": 34
+              }
+            }
+          ],
+          "asked": 2
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 50ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
+      }
+    },
+    {
+      "name": "while the lookups are not running, a car and a stored position get no elevation",
+      "given": {
+        "source": [
+          {
+            "elevation": 34
+          }
+        ],
+        "steps": ["look_up", "down", "look_up", "await"]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "elevation": 34
+            },
+            "ok",
+            {
+              "error": "unavailable"
+            },
+            {
+              "error": "unavailable"
+            }
+          ],
+          "asked": 1
+        },
+        "logs": ["[debug] Installing circuit-breaker TeslaMate.Terrain ..."]
+      }
+    },
+    {
+      "name": "a car waits 100 ms",
+      "given": {
+        "source": [
+          {
+            "elevation": 34,
+            "slow": true
+          }
+        ],
+        "steps": ["look_up", "finish"],
+        "default_time": true
+      },
+      "expect": {
+        "result": {
+          "asked": 1,
+          "steps": [
+            {
+              "error": "timeout"
+            },
+            "ok"
+          ]
+        },
+        "logs": [
+          "[debug] Installing circuit-breaker TeslaMate.Terrain ...",
+          "[info] Querying location for elevation takes longer than 100ms ...",
+          "[debug] Received delayed SRTM message: 34m"
+        ]
       }
     }
   ]

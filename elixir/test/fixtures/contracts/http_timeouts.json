@@ -56,6 +56,14 @@
                 "city": "Berlin"
               }
             }
+          },
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v1.0.0",
+              "prerelease": false,
+              "draft": false
+            }
           }
         ]
       },
@@ -72,8 +80,23 @@
           "https://nominatim.openstreetmap.org": {
             "connection_ms": null,
             "answer_ms": 30000
+          },
+          "https://api.github.com": {
+            "connection_ms": null,
+            "answer_ms": 30000
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 200 ($n ms)",
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)",
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] No update available"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -112,6 +135,13 @@
             "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.5&lon=13.4",
             "headers": {
               "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
               "user-agent": "TeslaMate/$teslamate_version"
             }
           }
@@ -176,6 +206,14 @@
                 "city": "Berlin"
               }
             }
+          },
+          {
+            "status": 200,
+            "body": {
+              "tag_name": "v1.0.0",
+              "prerelease": false,
+              "draft": false
+            }
           }
         ]
       },
@@ -192,8 +230,23 @@
           "https://nominatim.openstreetmap.org": {
             "connection_ms": null,
             "answer_ms": 30000
+          },
+          "https://api.github.com": {
+            "connection_ms": null,
+            "answer_ms": 30000
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 200 ($n ms)",
+          "[info] GET https://nominatim.openstreetmap.org/reverse -> 200 ($n ms)",
+          "[debug] Checking for updates …",
+          "[debug] GET https://api.github.com/repos/teslamate-org/teslamate/releases/latest -> 200 ($n ms)",
+          "[debug] No update available"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -232,6 +285,13 @@
             "url": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&zoom=19&lat=52.5&lon=13.4",
             "headers": {
               "accept-language": "en",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://api.github.com/repos/teslamate-org/teslamate/releases/latest",
+            "headers": {
               "user-agent": "TeslaMate/$teslamate_version"
             }
           }
@@ -288,6 +348,13 @@
           "on_timeout": "exit",
           "answer_ms": 35000
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",

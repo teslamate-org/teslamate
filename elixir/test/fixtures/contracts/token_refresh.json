@@ -26,6 +26,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -71,6 +74,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.cn/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -118,6 +124,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -163,6 +172,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -212,6 +224,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.example.com/api/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -262,6 +277,7 @@
             "expires_in": 28800
           }
         },
+        "logs": ["[info] POST https://auth.example.com/token -> 200 ($n ms)"],
         "requests": [
           {
             "method": "POST",
@@ -310,6 +326,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -360,6 +379,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://api.example.com/api/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -405,6 +427,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -445,6 +470,9 @@
           "error": "invalid_tokens",
           "message": "login_required: The refresh_token is invalid."
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 401 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -485,6 +513,9 @@
           "error": "invalid_tokens",
           "message": "invalid_grant"
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 400 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -526,6 +557,9 @@
           "error": "token_refresh",
           "message": "invalid_client: Unknown client."
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 401 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -565,6 +599,9 @@
           "error": "token_refresh",
           "message": "redirected to https://example.com/login"
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 302 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -605,6 +642,9 @@
           "error": "token_refresh",
           "message": "HTTP 503"
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 503 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -645,6 +685,9 @@
           "error": "token_refresh",
           "message": "invalid token response"
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -685,6 +728,9 @@
           "error": "token_refresh",
           "message": "invalid token response"
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -721,6 +767,9 @@
           "error": "token_refresh",
           "message": "timeout"
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -767,6 +816,9 @@
             "expires_in": 28800
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -783,6 +835,256 @@
               "client_id": "ownerapi",
               "refresh_token": "refresh-1"
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a redirect without a target",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 302
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "HTTP 302"
+        },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 302 ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a certificate that is not trusted",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "error": {
+              "tls_alert": "unknown_ca"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "{:tls_alert, :unknown_ca}"
+        },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: {:tls_alert, :unknown_ca} ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a failure the HTTP client puts into words",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "error": {
+              "in_words": "the server closed the connection prematurely"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "the server closed the connection prematurely"
+        },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: $Mint.HTTPError ($n ms)"
+        ],
+        "requests": [
+          {
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token",
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "body": {
+              "grant_type": "refresh_token",
+              "scope": "openid email offline_access",
+              "client_id": "ownerapi",
+              "refresh_token": "refresh-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer whose lifetime of the token is a text is no token response",
+      "source": "RFC 6749, section 5.1",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": "28800"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "invalid token response"
+        },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "body": {
+              "client_id": "ownerapi",
+              "grant_type": "refresh_token",
+              "refresh_token": "refresh-1",
+              "scope": "openid email offline_access"
+            },
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer whose access token is no text is no token response",
+      "source": "RFC 6749, section 5.1",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": null,
+              "refresh_token": "refresh-2",
+              "expires_in": 28800
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "invalid token response"
+        },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "body": {
+              "client_id": "ownerapi",
+              "grant_type": "refresh_token",
+              "refresh_token": "refresh-1",
+              "scope": "openid email offline_access"
+            },
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token"
+          }
+        ]
+      }
+    },
+    {
+      "name": "300 is a redirect, too",
+      "given": {
+        "access": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2F1dGgudGVzbGEuY29tL29hdXRoMi92MyIsInN1YiI6IjEifQ.c2lnbmF0dXJl",
+        "refresh": "refresh-1",
+        "responses": [
+          {
+            "status": 300
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "error": "token_refresh",
+          "message": "HTTP 300"
+        },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 300 ($n ms)"
+        ],
+        "requests": [
+          {
+            "body": {
+              "client_id": "ownerapi",
+              "grant_type": "refresh_token",
+              "refresh_token": "refresh-1",
+              "scope": "openid email offline_access"
+            },
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token"
           }
         ]
       }

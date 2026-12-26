@@ -4,8 +4,8 @@ defmodule TeslaMate.Contract.ApiSession do
   when it gives up.
 
   `given`: `stored` are the tokens in the database when TeslaMate starts, or
-  null, encrypted with another `ENCRYPTION_KEY` if `other_key` is true;
-  `steps` run one after the other on the started session:
+  null, encrypted with another `ENCRYPTION_KEY` if `other_key` is true and there
+  twice if `twice` is true; `steps` run one after the other on the started session:
 
     * `{"get_vehicle": <id>}` — a poll
     * `{"get_vehicle_data": <id>}` — a poll for all data
@@ -20,20 +20,22 @@ defmodule TeslaMate.Contract.ApiSession do
   The result lists the outcome of each step, whether the session is
   `signed_in` at the end and the tokens `stored` then, `"unreadable"` if they
   cannot be decrypted. The outcome of `renew` is the time until the next
-  renewal.
+  renewal. If TeslaMate does not start with these tokens, the result is
+  `{"refused": <message>}`.
   """
   @behaviour TeslaMate.Contract
 
-  import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
+  import ExUnit.Callbacks, only: [start_supervised: 1, start_supervised!: 1, stop_supervised: 1]
 
-  alias TeslaMate.{Api, Auth, Contract}
+  alias TeslaMate.{Api, Auth, Contract, Repo}
   alias TeslaMate.Auth.Tokens
 
   @name __MODULE__
 
   @impl true
   def run(given) do
-    [stored, steps, other_key?] = Contract.take!(given, ["stored", "steps"], ["other_key"])
+    [stored, steps, other_key?, twice?] =
+      Contract.take!(given, ["stored", "steps"], ["other_key", "twice"])
 
     if other_key?, do: store_with_another_key(stored)
     start_supervised!(TeslaMate.Vault)
@@ -44,8 +46,16 @@ defmodule TeslaMate.Contract.ApiSession do
       :ok = Auth.save(%{token: stored["access"], refresh_token: stored["refresh"]})
     end
 
-    start_supervised!({Api, name: @name, vehicles: {VehiclesMock, vehicles}})
+    # The table allows it, TeslaMate itself never stores a second pair.
+    if twice?, do: Repo.insert!(Tokens.changeset(%Tokens{}, stored))
 
+    case start_supervised({Api, name: @name, vehicles: {VehiclesMock, vehicles}}) do
+      {:ok, _session} -> run_steps(steps)
+      {:error, {{%RuntimeError{message: message}, _stacktrace}, _child}} -> %{refused: message}
+    end
+  end
+
+  defp run_steps(steps) do
     outcomes =
       for step <- steps do
         outcome = step(Enum.to_list(step))
@@ -84,7 +94,8 @@ defmodule TeslaMate.Contract.ApiSession do
   defp outcome({:error, reason}), do: %{error: reason}
   defp outcome({:error, reason, seconds}), do: %{error: reason, retry_after: seconds}
 
-  defp store_with_another_key(stored) do
+  @doc "Stores tokens as if `ENCRYPTION_KEY` had another value then."
+  def store_with_another_key(stored) do
     config = Application.get_env(:teslamate, TeslaMate.Vault)
     Application.put_env(:teslamate, TeslaMate.Vault, Keyword.put(config, :key, "another key"))
     start_supervised!(TeslaMate.Vault)

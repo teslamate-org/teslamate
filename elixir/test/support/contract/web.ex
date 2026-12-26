@@ -9,8 +9,9 @@ defmodule TeslaMate.Contract.Web do
   there are tokens and files to import.
 
   The result is the `status`, the `headers` that carry meaning for the client
-  and the `body`: decoded if it is JSON, otherwise its lines, without
-  indentation and empty ones, which XML does not distinguish.
+  and the `body`: decoded if it is JSON, `{"file": <name>}` if it is this file of
+  the repository, otherwise its lines, without indentation and empty ones, which
+  XML does not distinguish.
   """
   @behaviour TeslaMate.Contract
 
@@ -50,7 +51,7 @@ defmodule TeslaMate.Contract.Web do
 
     # The tests are compiled without the lookup of the tokens.
     conn = Plug.Conn.assign(build_conn(), :signed_in?, signed_in? || false)
-    conn = dispatch(conn, @endpoint, method |> String.downcase() |> String.to_atom(), path)
+    conn = answer(conn, method |> String.downcase() |> String.to_atom(), path)
 
     %{
       status: conn.status,
@@ -58,6 +59,19 @@ defmodule TeslaMate.Contract.Web do
         for({name, value} <- conn.resp_headers, name in @headers, into: %{}, do: {name, value}),
       body: body(conn.resp_body)
     }
+  end
+
+  # An error is raised here again after the client got its answer.
+  defp answer(conn, method, path) do
+    dispatch(conn, @endpoint, method, path)
+  catch
+    _kind, _reason ->
+      receive do
+        {_ref, {status, headers, body}} ->
+          %{status: status, resp_headers: headers, resp_body: body}
+      after
+        0 -> raise "no answer to the client"
+      end
   end
 
   defp import_mode do
@@ -76,6 +90,12 @@ defmodule TeslaMate.Contract.Web do
   defp reply(%{"too_many_request" => seconds}), do: {:error, {:too_many_request, seconds}}
   # Not to_existing_atom: the module that knows the reason may not be loaded yet.
   defp reply(reason), do: {:error, String.to_atom(reason)}
+
+  @files Map.new(~w(LICENSE NOTICE), fn name ->
+           {File.read!(Path.expand("../../../../#{name}", __DIR__)), name}
+         end)
+
+  defp body(body) when is_map_key(@files, body), do: %{file: @files[body]}
 
   defp body(body) do
     case Jason.decode(body) do

@@ -154,6 +154,7 @@
             "error": "vehicle_not_parked"
           }
         },
+        "logs": ["[info] Could not suspend manually: :vehicle_not_parked"],
         "database": {}
       }
     },
@@ -178,6 +179,7 @@
             "error": "charging_in_progress"
           }
         },
+        "logs": ["[info] Could not suspend manually: :charging_in_progress"],
         "database": {}
       }
     },
@@ -202,6 +204,7 @@
             "error": "update_in_progress"
           }
         },
+        "logs": ["[info] Could not suspend manually: :update_in_progress"],
         "database": {}
       }
     },
@@ -226,6 +229,7 @@
             "error": "user_present"
           }
         },
+        "logs": ["[info] Could not suspend manually: :user_present"],
         "database": {}
       }
     },
@@ -250,6 +254,7 @@
             "error": "unlocked"
           }
         },
+        "logs": ["[info] Could not suspend manually: :unlocked"],
         "database": {}
       }
     },
@@ -269,7 +274,14 @@
         }
       },
       "expect": {
-        "crash": "Protocol.UndefinedError",
+        "result": {
+          "status": 500,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "Internal Server Error"
+        },
+        "logs": ["[info] Could not suspend manually: {:too_many_request, 900}"],
         "database": {}
       }
     },
@@ -357,6 +369,122 @@
           "body": [
             "<html><body>You are being <a href=\"/import\">redirected</a>.</body></html>"
           ]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the notice of TeslaMate",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/notice"
+      },
+      "expect": {
+        "result": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          },
+          "body": {
+            "file": "NOTICE"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "the license of TeslaMate",
+      "given": {
+        "database": {},
+        "method": "GET",
+        "path": "/license"
+      },
+      "expect": {
+        "result": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          },
+          "body": {
+            "file": "LICENSE"
+          }
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "suspending the logging of a car that does not exist",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_9/logging/suspend"
+      },
+      "expect": {
+        "result": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "Not Found"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "resuming the logging of a car that does not exist",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_9/logging/resume"
+      },
+      "expect": {
+        "result": {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": "Not Found"
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "suspending the logging of a car that is not logged is refused",
+      "source": "website/docs/guides/api.mdx",
+      "pins": "#5794: without a logger the request fails, which the client gets as status 500",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/suspend"
+      },
+      "expect": {
+        "result": {
+          "status": 500,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "body": ["Internal Server Error"]
+        },
+        "database": {}
+      }
+    },
+    {
+      "name": "resuming the logging of a car that is not logged is refused",
+      "source": "website/docs/guides/api.mdx",
+      "pins": "#5794: without a logger the request fails, which the client gets as status 500",
+      "given": {
+        "database": {},
+        "method": "PUT",
+        "path": "/api/car/cars_1/logging/resume"
+      },
+      "expect": {
+        "result": {
+          "status": 500,
+          "headers": {
+            "content-type": "text/html; charset=utf-8"
+          },
+          "body": ["Internal Server Error"]
         },
         "database": {}
       }

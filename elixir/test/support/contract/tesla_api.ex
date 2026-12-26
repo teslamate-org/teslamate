@@ -7,7 +7,7 @@ defmodule TeslaMate.Contract.TeslaApi do
 
   The result is `{"ok": <vehicles>}` or `{"error": <reason>}` with the
   `message` that goes with the reason, if any: for `too_many_request` the
-  seconds to wait. A vehicle is shown by its identity and the names of the
+  seconds to wait. An answer that cannot be read has none. A vehicle is shown by its identity and the names of the
   states its answer brought.
   """
   @behaviour TeslaMate.Contract
@@ -30,10 +30,15 @@ defmodule TeslaMate.Contract.TeslaApi do
     |> case do
       {:ok, vehicles} when is_list(vehicles) -> %{ok: Enum.map(vehicles, &vehicle/1)}
       {:ok, %Vehicle{} = vehicle} -> %{ok: vehicle(vehicle)}
-      {:error, %TeslaApi.Error{message: nil} = error} -> %{error: error.reason}
-      {:error, %TeslaApi.Error{} = error} -> %{error: error.reason, message: error.message}
+      {:error, %TeslaApi.Error{reason: reason, message: message}} -> error(reason, message)
     end
   end
+
+  defp error(reason, message) when is_binary(message) or is_integer(message),
+    do: %{error: reason, message: message}
+
+  # What the HTTP client gives as the reason instead of a text.
+  defp error(reason, _none), do: %{error: reason}
 
   defp vehicle(%Vehicle{} = vehicle) do
     vehicle

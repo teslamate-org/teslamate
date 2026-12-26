@@ -10,15 +10,17 @@ defmodule TeslaMate.Contract.Terrain do
     * `"await"` — the elevation of a stored position is asked for, which waits
       as long as it takes
     * `"finish"` — the slow lookup gets its answer
+    * `"down"` — the lookups are not running, as while they are started again
     * `{"await_during": ["look_up", ...]}` — steps that run while a position
-      waits for the slow lookup
+      waits for the slow lookup; an `await` among them waits, too
 
+  A car waits 50 ms here, with `default_time: true` as long as in production.
   `disabled` turns the lookups off. The result lists the outcome of each step
   and how often the elevation data was asked.
   """
   @behaviour TeslaMate.Contract
 
-  import ExUnit.Callbacks, only: [start_supervised!: 1]
+  import ExUnit.Callbacks, only: [start_supervised!: 1, start_supervised!: 2, stop_supervised: 1]
 
   alias TeslaMate.{Contract, Terrain}
 
@@ -60,21 +62,30 @@ defmodule TeslaMate.Contract.Terrain do
 
   @impl true
   def run(given) do
-    [source, steps, disabled] = Contract.take!(given, ["source", "steps"], ["disabled"])
+    [source, steps, disabled, default_time?] =
+      Contract.take!(given, ["source", "steps"], ["disabled", "default_time"])
 
     # The breaker outlives a case: failures of an earlier one must not count.
     :fuse.remove(@name)
     start_supervised!({Source, source})
 
-    start_supervised!(
-      {Terrain, name: @name, timeout: @timeout_ms, disabled: disabled || false, deps_srtm: Source}
-    )
+    opts = [name: @name, disabled: disabled || false, deps_srtm: Source]
+    opts = if default_time?, do: opts, else: [timeout: @timeout_ms] ++ opts
+    start_supervised!({Terrain, opts}, id: @name)
 
     %{steps: Enum.map(steps, &step/1), asked: Source.asked()}
   end
 
+  @impl true
+  def logged(message), do: String.replace(message, inspect(@name), inspect(Terrain))
+
   defp step("look_up"), do: @name |> Terrain.get_elevation({52.5, 13.4}) |> outcome()
   defp step("await"), do: @name |> Terrain.await_elevation({52.5, 13.4}) |> outcome()
+
+  defp step("down") do
+    :ok = stop_supervised(@name)
+    "ok"
+  end
 
   defp step("finish") do
     Source.finish()
@@ -85,9 +96,25 @@ defmodule TeslaMate.Contract.Terrain do
   defp step(%{"await_during" => steps}) do
     awaiting = Task.async(fn -> step("await") end)
     wait_until_waiting()
-    meanwhile = Enum.map(steps, &step/1)
+
+    meanwhile =
+      Enum.map(steps, fn
+        "await" -> Task.async(fn -> step("await") end)
+        step -> step(step)
+      end)
+
+    # Every call made meanwhile has arrived.
+    :sys.get_state(@name)
     Source.finish()
-    %{meanwhile: meanwhile, awaited: Task.await(awaiting)}
+    awaited = Task.await(awaiting)
+
+    %{
+      meanwhile:
+        Enum.map(meanwhile, fn outcome ->
+          if is_struct(outcome, Task), do: Task.await(outcome), else: outcome
+        end),
+      awaited: awaited
+    }
   end
 
   defp wait_until_ready, do: wait_until(&match?({:ready, _data}, &1))

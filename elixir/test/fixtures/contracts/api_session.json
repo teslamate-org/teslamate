@@ -73,6 +73,12 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -144,6 +150,12 @@
             "refresh": "refresh-1"
           }
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -240,6 +252,16 @@
             "refresh": "refresh-3"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)",
+          "[info] Refreshing access token ...",
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -410,6 +432,37 @@
             "refresh": "refresh-1"
           }
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[info] Scheduling token refresh in 7 min",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)",
+          "[info] Refreshing access token ...",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[warning] Retrying in 5 minutes...",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)",
+          "[info] Refreshing access token ...",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[warning] Retrying in 5 minutes...",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)",
+          "[info] Refreshing access token ...",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[warning] Retrying in 5 minutes...",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)",
+          "[info] Refreshing access token ...",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[warning] Retrying in 5 minutes...",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)",
+          "[info] Refreshing access token ...",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[warning] Retrying in 5 minutes...",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 401 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -627,6 +680,13 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/2/vehicle_data -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -715,6 +775,11 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -774,6 +839,9 @@
           "signed_in": false,
           "stored": null
         },
+        "logs": [
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> 401 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -833,6 +901,11 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -890,6 +963,11 @@
           "signed_in": false,
           "stored": null
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -935,6 +1013,7 @@
           "signed_in": false,
           "stored": "unreadable"
         },
+        "logs": ["[warning] Could not decrypt API tokens!"],
         "requests": []
       }
     },
@@ -975,6 +1054,11 @@
             "refresh": "refresh-3"
           }
         },
+        "logs": [
+          "[warning] Could not decrypt API tokens!",
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Scheduling token refresh in 6 h"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -1041,6 +1125,14 @@
             "refresh": "refresh-3"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[info] Refreshing access token ...",
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Scheduling token refresh in 50 min"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -1135,6 +1227,16 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[info] Refreshing access token ...",
+          "[error] POST https://auth.tesla.com/oauth2/v3/token -> error: :timeout ($n ms)",
+          "[warning] Token refresh failed: $TeslaApi.Error",
+          "[warning] Retrying in 5 minutes...",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021 -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -1217,6 +1319,12 @@
           "signed_in": false,
           "stored": null
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[warning] Cannot refresh access token: :not_signed_in"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -1334,6 +1442,12 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -1420,6 +1534,14 @@
             "refresh": "refresh-2"
           }
         },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 408 ($n ms)",
+          "[warning] TeslaApi.Error / $TeslaApi.Error"
+        ],
         "requests": [
           {
             "method": "POST",
@@ -1452,6 +1574,179 @@
               "authorization": "Bearer access-2",
               "user-agent": "TeslaMate/$teslamate_version"
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "with two pairs of tokens TeslaMate does not start, as it cannot tell which one is right",
+      "given": {
+        "stored": {
+          "access": "access-1",
+          "refresh": "refresh-1"
+        },
+        "twice": true,
+        "steps": [],
+        "responses": []
+      },
+      "expect": {
+        "result": {
+          "refused": "Found 2 token pairs!\n\nMake sure that there is no more than ONE token pair in the table 'tokens'.\n"
+        },
+        "requests": []
+      }
+    },
+    {
+      "name": "an unexpected answer of Tesla is an error, whose message is logged",
+      "given": {
+        "stored": {
+          "access": "access-1",
+          "refresh": "refresh-1"
+        },
+        "steps": [
+          {
+            "get_vehicle_data": 100021
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 500,
+            "body": {
+              "error": "internal error"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "signed_in": true,
+          "steps": [
+            {
+              "error": "unknown"
+            }
+          ],
+          "stored": {
+            "access": "access-2",
+            "refresh": "refresh-2"
+          }
+        },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[warning] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 500 ($n ms)",
+          "[warning] TeslaApi.Error / internal error"
+        ],
+        "requests": [
+          {
+            "body": {
+              "client_id": "ownerapi",
+              "grant_type": "refresh_token",
+              "refresh_token": "refresh-1",
+              "scope": "openid email offline_access"
+            },
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a vehicle Tesla does not know",
+      "given": {
+        "stored": {
+          "access": "access-1",
+          "refresh": "refresh-1"
+        },
+        "steps": [
+          {
+            "get_vehicle_data": 100021
+          }
+        ],
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "access_token": "access-2",
+              "refresh_token": "refresh-2",
+              "expires_in": 28800,
+              "token_type": "Bearer"
+            }
+          },
+          {
+            "status": 404,
+            "body": {
+              "error": "not_found"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "signed_in": true,
+          "steps": [
+            {
+              "error": "vehicle_not_found"
+            }
+          ],
+          "stored": {
+            "access": "access-2",
+            "refresh": "refresh-2"
+          }
+        },
+        "logs": [
+          "[info] POST https://auth.tesla.com/oauth2/v3/token -> 200 ($n ms)",
+          "[info] Refreshed api tokens",
+          "[info] Scheduling token refresh in 6 h",
+          "[info] GET https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data -> 404 ($n ms)"
+        ],
+        "requests": [
+          {
+            "body": {
+              "client_id": "ownerapi",
+              "grant_type": "refresh_token",
+              "refresh_token": "refresh-1",
+              "scope": "openid email offline_access"
+            },
+            "headers": {
+              "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+              "accept-language": "en-US,de-DE;q=0.5",
+              "content-type": "application/json",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "POST",
+            "url": "https://auth.tesla.com/oauth2/v3/token"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-2",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/100021/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
           }
         ]
       }

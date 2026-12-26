@@ -3,7 +3,7 @@ defmodule TeslaMate.Contract.ImportRow do
   Reading one row of a CSV import.
 
   `given`: `row`, the cells by column name, and `timezone`, the local time zone
-  of the dates in it.
+  of the dates in it. A cell `{"base64": ...}` holds bytes that are no text.
 
   The result is `{"ok": {"timestamp", ...}}` with the milliseconds since the
   epoch and every value read from the row, by the part of the vehicle it
@@ -20,6 +20,12 @@ defmodule TeslaMate.Contract.ImportRow do
   @impl true
   def run(given) do
     [row, timezone] = Contract.take!(given, ["row", "timezone"])
+
+    row =
+      Map.new(row, fn
+        {column, %{"base64" => bytes}} -> {column, Base.decode64!(bytes)}
+        {column, text} -> {column, text}
+      end)
 
     case RowValidator.parse(row, timezone) do
       {:ok, %Vehicle{} = vehicle} -> %{ok: values(vehicle)}

@@ -2,6 +2,54 @@
   "description": "The order in which the user has the cars displayed.",
   "cases": [
     {
+      "name": "cars with the same place are shown in the order they were added",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1,
+              "vid": 1,
+              "vin": "1",
+              "settings_id": "car_settings_1",
+              "display_priority": 2
+            },
+            {
+              "id": "cars_2",
+              "eid": 2,
+              "vid": 2,
+              "vin": "2",
+              "settings_id": "car_settings_2",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_3",
+              "eid": 3,
+              "vid": 3,
+              "vin": "3",
+              "settings_id": "car_settings_3",
+              "display_priority": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": ["cars_2", "cars_3", "cars_1"],
+        "database": {}
+      }
+    },
+    {
       "name": "cars without an order are ordered by id, a move numbers them",
       "given": {
         "database": {
@@ -229,6 +277,67 @@
           "error": "not_found"
         },
         "database": {}
+      }
+    },
+    {
+      "name": "a move up to the first place",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            },
+            {
+              "id": "car_settings_3"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1,
+              "vid": 1,
+              "vin": "1",
+              "settings_id": "car_settings_1",
+              "display_priority": 1
+            },
+            {
+              "id": "cars_2",
+              "eid": 2,
+              "vid": 2,
+              "vin": "2",
+              "settings_id": "car_settings_2",
+              "display_priority": 2
+            },
+            {
+              "id": "cars_3",
+              "eid": 3,
+              "vid": 3,
+              "vin": "3",
+              "settings_id": "car_settings_3",
+              "display_priority": 3
+            }
+          ]
+        },
+        "move": "cars_2",
+        "direction": "up"
+      },
+      "expect": {
+        "result": ["cars_2", "cars_1", "cars_3"],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "display_priority": 2
+              },
+              "cars_2": {
+                "display_priority": 1
+              }
+            }
+          }
+        }
       }
     }
   ]

@@ -124,7 +124,8 @@
           },
           "packets": [],
           "outcomes": []
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -149,7 +150,8 @@
           },
           "packets": [],
           "outcomes": []
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -185,7 +187,8 @@
             }
           ],
           "outcomes": ["ok"]
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -226,7 +229,8 @@
               "error": "timeout"
             }
           ]
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -263,7 +267,8 @@
             }
           ],
           "outcomes": ["ok"]
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -300,7 +305,8 @@
             }
           ],
           "outcomes": ["ok"]
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -335,7 +341,8 @@
             }
           ],
           "outcomes": ["ok"]
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -388,7 +395,8 @@
             },
             "ok"
           ]
-        }
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     },
     {
@@ -421,7 +429,266 @@
               "value": 3
             }
           ]
+        },
+        "logs": ["[info] MQTT connection has been established"]
+      }
+    },
+    {
+      "name": "an acknowledgement that comes too late is not taken for that of the next value",
+      "given": {
+        "settings": {},
+        "publish": [
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "online",
+            "qos": 1,
+            "timeout_ms": 50
+          },
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "asleep",
+            "qos": 1,
+            "timeout_ms": 50
+          }
+        ],
+        "broker": "acknowledge_late"
+      },
+      "expect": {
+        "result": {
+          "connect": {
+            "protocol": "MQTT 4",
+            "client_id_prefix": "TESLAMATE_",
+            "username": null,
+            "password": null,
+            "clean_session": true,
+            "keep_alive_s": 60,
+            "will": null
+          },
+          "packets": [
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "online",
+              "qos": 1,
+              "retain": false
+            },
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "asleep",
+              "qos": 1,
+              "retain": false
+            }
+          ],
+          "outcomes": [
+            {
+              "error": "timeout"
+            },
+            {
+              "error": "timeout"
+            }
+          ]
+        },
+        "logs": ["[info] MQTT connection has been established"]
+      }
+    },
+    {
+      "name": "a value is not published while the broker cannot be reached",
+      "given": {
+        "settings": {},
+        "publish": [
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "online",
+            "qos": 1,
+            "timeout_ms": 50
+          }
+        ],
+        "broker": "unreachable"
+      },
+      "expect": {
+        "result": {
+          "outcomes": [
+            {
+              "error": "timeout"
+            }
+          ]
         }
+      }
+    },
+    {
+      "name": "a connection that is lost is made again, and the next value goes over it",
+      "given": {
+        "settings": {},
+        "publish": [
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "online",
+            "qos": 0
+          },
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "asleep",
+            "qos": 1
+          }
+        ],
+        "broker": "restarts"
+      },
+      "expect": {
+        "result": {
+          "connect": {
+            "protocol": "MQTT 4",
+            "client_id_prefix": "TESLAMATE_",
+            "username": null,
+            "password": null,
+            "clean_session": true,
+            "keep_alive_s": 60,
+            "will": null
+          },
+          "connects_again": {
+            "protocol": "MQTT 4",
+            "client_id_prefix": "TESLAMATE_",
+            "username": null,
+            "password": null,
+            "clean_session": false,
+            "keep_alive_s": 60,
+            "will": null
+          },
+          "packets": [
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "online",
+              "qos": 0,
+              "retain": false
+            },
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "asleep",
+              "qos": 1,
+              "retain": false
+            }
+          ],
+          "outcomes": ["ok", "ok"]
+        },
+        "logs": [
+          "[info] MQTT connection has been established",
+          "[warning] MQTT connection has been dropped",
+          "[info] MQTT connection has been established"
+        ]
+      }
+    },
+    {
+      "name": "a broker that breaks the protocol gets the next value nevertheless",
+      "given": {
+        "settings": {},
+        "publish": [
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "online",
+            "qos": 0
+          },
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "asleep",
+            "qos": 1
+          }
+        ],
+        "broker": "breaks_the_protocol"
+      },
+      "expect": {
+        "result": {
+          "connect": {
+            "protocol": "MQTT 4",
+            "client_id_prefix": "TESLAMATE_",
+            "username": null,
+            "password": null,
+            "clean_session": true,
+            "keep_alive_s": 60,
+            "will": null
+          },
+          "packets": [
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "online",
+              "qos": 0,
+              "retain": false
+            },
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "asleep",
+              "qos": 1,
+              "retain": false
+            }
+          ],
+          "outcomes": ["ok", "ok"]
+        },
+        "logs": [
+          "[info] MQTT connection has been established",
+          "[warning] MQTT Client has been terminated with reason: {:protocol_violation, {:unexpected_package_from_remote, $Tortoise311.Package.Pingreq}}"
+        ]
+      }
+    },
+    {
+      "name": "a value is not published while the MQTT client is not running",
+      "given": {
+        "settings": {},
+        "publish": [
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "online",
+            "qos": 1
+          }
+        ],
+        "broker": "none"
+      },
+      "expect": {
+        "result": {
+          "outcomes": [
+            {
+              "error": "publisher_unavailable"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TeslaMate waits 9.5 s for an acknowledgement",
+      "given": {
+        "settings": {},
+        "publish": [
+          {
+            "topic": "teslamate/cars/1/state",
+            "payload": "online",
+            "qos": 1
+          }
+        ],
+        "broker": "ignore"
+      },
+      "expect": {
+        "result": {
+          "connect": {
+            "protocol": "MQTT 4",
+            "client_id_prefix": "TESLAMATE_",
+            "username": null,
+            "password": null,
+            "clean_session": true,
+            "keep_alive_s": 60,
+            "will": null
+          },
+          "packets": [
+            {
+              "topic": "teslamate/cars/1/state",
+              "payload": "online",
+              "qos": 1,
+              "retain": false
+            }
+          ],
+          "outcomes": [
+            {
+              "error": "timeout"
+            }
+          ],
+          "gives_up_after_s": [9.5]
+        },
+        "logs": ["[info] MQTT connection has been established"]
       }
     }
   ]

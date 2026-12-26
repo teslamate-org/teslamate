@@ -1730,6 +1730,7 @@
       },
       "expect": {
         "result": ["ok"],
+        "logs": ["[info] Phase correction: 2 -> 1"],
         "database": {
           "charging_processes": {
             "updated": {
@@ -2030,6 +2031,7 @@
       },
       "expect": {
         "result": ["ok"],
+        "logs": ["[info] Voltage correction: 208V -> 120V"],
         "database": {
           "charging_processes": {
             "updated": {
@@ -3090,6 +3092,9 @@
       },
       "expect": {
         "result": ["ok"],
+        "logs": [
+          "[info] Derived efficiency factor: 153.0 Wh/km (3x confirmed)"
+        ],
         "database": {
           "charging_processes": {
             "updated": {
@@ -3811,6 +3816,1083 @@
                 "start_battery_level": 50,
                 "end_battery_level": 50,
                 "duration_min": 57
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "sixteen charges are enough to tell the phases",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 0.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_3",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 0.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_4",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:09:00",
+              "charge_energy_added": 0.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_5",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:12:00",
+              "charge_energy_added": 0.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_6",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:15:00",
+              "charge_energy_added": 0.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_7",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:18:00",
+              "charge_energy_added": 0.6,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_8",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:21:00",
+              "charge_energy_added": 0.7,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_9",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:24:00",
+              "charge_energy_added": 0.8,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_10",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:27:00",
+              "charge_energy_added": 0.9,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_11",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:30:00",
+              "charge_energy_added": 1.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_12",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:33:00",
+              "charge_energy_added": 1.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_13",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:36:00",
+              "charge_energy_added": 1.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_14",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:39:00",
+              "charge_energy_added": 1.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_15",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:42:00",
+              "charge_energy_added": 1.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_16",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:45:00",
+              "charge_energy_added": 1.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 7,
+              "charger_phases": 2,
+              "charger_actual_current": 32,
+              "charger_voltage": 230
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "steps": ["complete"]
+      },
+      "expect": {
+        "result": ["ok"],
+        "logs": ["[info] Phase correction: 2 -> 1"],
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "charge_energy_added": 1.5,
+                "charge_energy_used": 5.52,
+                "duration_min": 45,
+                "end_battery_level": 50,
+                "end_date": "2024-01-01T10:45:00",
+                "end_ideal_range_km": 320.0,
+                "end_rated_range_km": 300.0,
+                "start_battery_level": 50,
+                "start_ideal_range_km": 320.0,
+                "start_rated_range_km": 300.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "charges that do not report their phases help to tell them, those of another charge do not",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T08:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 0.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_3",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 0.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_4",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:09:00",
+              "charge_energy_added": 0.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_5",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:12:00",
+              "charge_energy_added": 0.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_6",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:15:00",
+              "charge_energy_added": 0.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_7",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:18:00",
+              "charge_energy_added": 0.6,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_8",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:21:00",
+              "charge_energy_added": 0.7,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_9",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:24:00",
+              "charge_energy_added": 0.8,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_10",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:27:00",
+              "charge_energy_added": 0.9,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": 2,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_11",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:30:00",
+              "charge_energy_added": 1.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": null,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_12",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:33:00",
+              "charge_energy_added": 1.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": null,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_13",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:36:00",
+              "charge_energy_added": 1.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": null,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_14",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:39:00",
+              "charge_energy_added": 1.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": null,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_15",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:42:00",
+              "charge_energy_added": 1.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": null,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_16",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:45:00",
+              "charge_energy_added": 1.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 3,
+              "charger_phases": null,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_17",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 9,
+              "charger_phases": 3,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_18",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 0.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 9,
+              "charger_phases": 3,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_19",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 0.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 9,
+              "charger_phases": 3,
+              "charger_actual_current": 13,
+              "charger_voltage": 230
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "steps": ["complete"]
+      },
+      "expect": {
+        "result": ["ok"],
+        "logs": ["[info] Phase correction: 2 -> 1"],
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "charge_energy_added": 1.5,
+                "charge_energy_used": 2.25,
+                "duration_min": 45,
+                "end_battery_level": 50,
+                "end_date": "2024-01-01T10:45:00",
+                "end_ideal_range_km": 320.0,
+                "end_rated_range_km": 300.0,
+                "start_battery_level": 50,
+                "start_ideal_range_km": 320.0,
+                "start_rated_range_km": 300.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a power far below one phase counts as it is",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 0.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_3",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 0.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_4",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:09:00",
+              "charge_energy_added": 0.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_5",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:12:00",
+              "charge_energy_added": 0.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_6",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:15:00",
+              "charge_energy_added": 0.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_7",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:18:00",
+              "charge_energy_added": 0.6,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_8",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:21:00",
+              "charge_energy_added": 0.7,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_9",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:24:00",
+              "charge_energy_added": 0.8,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_10",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:27:00",
+              "charge_energy_added": 0.9,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_11",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:30:00",
+              "charge_energy_added": 1.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_12",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:33:00",
+              "charge_energy_added": 1.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_13",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:36:00",
+              "charge_energy_added": 1.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_14",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:39:00",
+              "charge_energy_added": 1.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_15",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:42:00",
+              "charge_energy_added": 1.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            },
+            {
+              "id": "charges_16",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:45:00",
+              "charge_energy_added": 1.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "charger_phases": 1,
+              "charger_actual_current": 22,
+              "charger_voltage": 230
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "steps": ["complete"]
+      },
+      "expect": {
+        "result": ["ok"],
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "charge_energy_added": 1.5,
+                "charge_energy_used": 0.75,
+                "duration_min": 45,
+                "end_battery_level": 50,
+                "end_date": "2024-01-01T10:45:00",
+                "end_ideal_range_km": 320.0,
+                "end_rated_range_km": 300.0,
+                "start_battery_level": 50,
+                "start_ideal_range_km": 320.0,
+                "start_rated_range_km": 300.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "free supercharging goes by the kind of charger named most often while power flows",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_2",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "geofence_id": "geofences_1"
+            },
+            {
+              "id": "charging_processes_2",
+              "car_id": "cars_2",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T08:00:00"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 0,
+              "fast_charger_type": "<invalid>"
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 0.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 0,
+              "fast_charger_type": "<invalid>"
+            },
+            {
+              "id": "charges_3",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 0.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 0,
+              "fast_charger_type": "<invalid>"
+            },
+            {
+              "id": "charges_4",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:09:00",
+              "charge_energy_added": 0.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 0,
+              "fast_charger_type": "<invalid>"
+            },
+            {
+              "id": "charges_5",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:12:00",
+              "charge_energy_added": 0.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "fast_charger_type": "Tesla"
+            },
+            {
+              "id": "charges_6",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:15:00",
+              "charge_energy_added": 0.5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 1,
+              "fast_charger_type": "Tesla"
+            },
+            {
+              "id": "charges_7",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:18:00",
+              "charge_energy_added": 0.6,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 50,
+              "fast_charger_type": "Combo"
+            },
+            {
+              "id": "charges_8",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 0.0,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 50,
+              "fast_charger_type": "Combo"
+            },
+            {
+              "id": "charges_9",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 0.1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 50,
+              "fast_charger_type": "Combo"
+            },
+            {
+              "id": "charges_10",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 0.2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 50,
+              "fast_charger_type": "Combo"
+            },
+            {
+              "id": "charges_11",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:09:00",
+              "charge_energy_added": 0.3,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 50,
+              "fast_charger_type": "Combo"
+            },
+            {
+              "id": "charges_12",
+              "charging_process_id": "charging_processes_2",
+              "date": "2024-01-01T10:12:00",
+              "charge_energy_added": 0.4,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 50,
+              "fast_charger_type": "Combo"
+            }
+          ],
+          "car_settings": [
+            {
+              "id": "car_settings_2",
+              "free_supercharging": true
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_2",
+              "eid": 2,
+              "vid": 2,
+              "vin": "2",
+              "settings_id": "car_settings_2"
+            }
+          ],
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50,
+              "cost_per_unit": 0.3
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "steps": ["complete"]
+      },
+      "expect": {
+        "result": ["ok"],
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "charge_energy_added": 0.6,
+                "charge_energy_used": 2.6,
+                "cost": 0.0,
+                "duration_min": 18,
+                "end_battery_level": 50,
+                "end_date": "2024-01-01T10:18:00",
+                "end_ideal_range_km": 320.0,
+                "end_rated_range_km": 300.0,
+                "start_battery_level": 50,
+                "start_ideal_range_km": 320.0,
+                "start_rated_range_km": 300.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a price per kWh applies to the energy used if the energy added is not known",
+      "given": {
+        "database": {
+          "charging_processes": [
+            {
+              "id": "charging_processes_1",
+              "car_id": "cars_1",
+              "position_id": "positions_1",
+              "start_date": "2024-01-01T10:00:00",
+              "geofence_id": "geofences_1"
+            }
+          ],
+          "charges": [
+            {
+              "id": "charges_1",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:00:00",
+              "charge_energy_added": 5,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 11
+            },
+            {
+              "id": "charges_2",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:03:00",
+              "charge_energy_added": 1,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 11
+            },
+            {
+              "id": "charges_3",
+              "charging_process_id": "charging_processes_1",
+              "date": "2024-01-01T10:06:00",
+              "charge_energy_added": 2,
+              "battery_level": 50,
+              "ideal_battery_range_km": 320,
+              "rated_battery_range_km": 300,
+              "charger_power": 11
+            }
+          ],
+          "geofences": [
+            {
+              "id": "geofences_1",
+              "name": "Home",
+              "latitude": 52.5,
+              "longitude": 13.4,
+              "radius": 50,
+              "cost_per_unit": 0.3
+            }
+          ]
+        },
+        "charging_process": "charging_processes_1",
+        "steps": ["complete"]
+      },
+      "expect": {
+        "result": ["ok"],
+        "database": {
+          "charging_processes": {
+            "updated": {
+              "charging_processes_1": {
+                "charge_energy_used": 1.1,
+                "cost": 0.33,
+                "duration_min": 6,
+                "end_battery_level": 50,
+                "end_date": "2024-01-01T10:06:00",
+                "end_ideal_range_km": 320.0,
+                "end_rated_range_km": 300.0,
+                "start_battery_level": 50,
+                "start_ideal_range_km": 320.0,
+                "start_rated_range_km": 300.0
               }
             }
           }

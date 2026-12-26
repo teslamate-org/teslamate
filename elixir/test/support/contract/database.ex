@@ -137,6 +137,16 @@ defmodule TeslaMate.Contract.Database do
   def label(_table, nil), do: nil
   def label(table, id) when id < 0, do: "#{table}_#{id - @id_base}"
 
+  @doc """
+  The message with the ids of the case as `$id_<n>`, the n of their labels, and
+  the id of a drive or charge the operation added as `$id`.
+  """
+  def label_ids(message) do
+    message
+    |> String.replace(~r/-2\d{4}\b/, &"$id_#{String.to_integer(&1) - @id_base}")
+    |> String.replace(~r/\b(drive|charging process) \d+/, "\\1 $id")
+  end
+
   # A queue entry has no id of its own: it is its drive's.
   defp key("terrain_elevation_queue"), do: "drive_id"
   defp key(_table), do: "id"

@@ -34,7 +34,11 @@
             "proxy": null,
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
       }
     },
     {
@@ -75,7 +79,11 @@
             "proxy": null,
             "tls": ["tlsv1.3"]
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
       }
     },
     {
@@ -113,7 +121,11 @@
             "proxy": null,
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=\"http://127.0.0.1:7897\"",
+          "[info] [proxy] set http proxy host=127.0.0.1 port=7897"
+        ]
       }
     },
     {
@@ -151,7 +163,11 @@
             "proxy": null,
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=\"http://proxy\"",
+          "[info] [proxy] set http proxy host=proxy port=80"
+        ]
       }
     },
     {
@@ -190,7 +206,11 @@
             "proxy": "http://proxy:3128",
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=\"http://proxy:3128\"",
+          "[info] [proxy] set http proxy host=proxy port=3128"
+        ]
       }
     },
     {
@@ -228,7 +248,11 @@
             "proxy": null,
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=\"https://proxy:3128\"",
+          "[warning] [proxy] NOMINATIM_PROXY=\"https://proxy:3128\" unsupported scheme=\"https\" (only http). fallback: no proxy"
+        ]
       }
     },
     {
@@ -266,7 +290,11 @@
             "proxy": null,
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=\"proxy:3128\"",
+          "[warning] [proxy] NOMINATIM_PROXY=\"proxy:3128\" unsupported scheme=\"proxy\" (only http). fallback: no proxy"
+        ]
       }
     },
     {
@@ -303,7 +331,11 @@
             "proxy": null,
             "tls": null
           }
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=\"http://\"",
+          "[warning] [proxy] NOMINATIM_PROXY=\"http://\" invalid URI: missing host. fallback: no proxy"
+        ]
       }
     },
     {
@@ -317,7 +349,11 @@
       "expect": {
         "result": {
           "error": "NOMINATIM_API_HOST=\"nominatim:8080\" is not a valid URL: expected http:// or https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use https://nominatim.openstreetmap.org"
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
       }
     },
     {
@@ -331,7 +367,11 @@
       "expect": {
         "result": {
           "error": "NOMINATIM_API_HOST=\"http://\" is not a valid URL: expected http:// or https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use https://nominatim.openstreetmap.org"
-        }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
       }
     },
     {
@@ -368,7 +408,29 @@
             "proxy": null,
             "tls": null
           }
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
+      }
+    },
+    {
+      "name": "a server for the addresses that is not reached over HTTP stops TeslaMate",
+      "source": "website/docs/configuration/environment_variables.md, NOMINATIM_API_HOST",
+      "given": {
+        "env": {
+          "NOMINATIM_API_HOST": "ftp://nominatim"
         }
+      },
+      "expect": {
+        "result": {
+          "error": "NOMINATIM_API_HOST=\"ftp://nominatim\" is not a valid URL: expected http:// or https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use https://nominatim.openstreetmap.org"
+        },
+        "logs": [
+          "[info] [proxy] read NOMINATIM_PROXY=nil",
+          "[info] [proxy] NOMINATIM_PROXY unset -> fallback: no proxy"
+        ]
       }
     }
   ]

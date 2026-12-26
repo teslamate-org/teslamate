@@ -13,7 +13,8 @@ defmodule TeslaMate.Contract.Vault do
   Without `ENCRYPTION_KEY` (null), the key is read from the file
   `tm_encryption.key`, which an earlier version wrote: `key_files` has its
   content by directory, `tmp` or `import`. `after_restart: true` encrypts,
-  starts TeslaMate again and decrypts.
+  starts TeslaMate again and decrypts. A random key, which has 49 to 64
+  characters, is `$key` in the log, centered in a line of 80.
   """
   @behaviour TeslaMate.Contract
 
@@ -40,6 +41,15 @@ defmodule TeslaMate.Contract.Vault do
     end
   end
 
+  @impl true
+  def logged(message) do
+    Regex.replace(~r/^( +)([\w+\/]{49,64})( +)$/m, message, fn line, before, key, _after ->
+      left = String.length(before)
+      centered? = String.length(line) == 80 and left == div(80 - String.length(key), 2)
+      if centered?, do: "$key", else: line
+    end)
+  end
+
   defp restart(plaintext) do
     ciphertext = Vault.encrypt!(plaintext)
     :ok = stop_supervised(Vault)
@@ -50,10 +60,9 @@ defmodule TeslaMate.Contract.Vault do
   # Both directories are the case's own, so that no key of this machine counts.
   defp write_key_files(files) do
     tmp_dir = System.get_env("TMPDIR")
-    base = Path.join(System.tmp_dir!(), "contract_vault_#{System.unique_integer([:positive])}")
+    base = Contract.directory()
 
     on_exit(fn ->
-      File.rm_rf!(base)
       if tmp_dir, do: System.put_env("TMPDIR", tmp_dir), else: System.delete_env("TMPDIR")
     end)
 

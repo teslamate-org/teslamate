@@ -10,9 +10,12 @@ defmodule TeslaMate.Contract.StreamMessages do
     * `{"receive": <message>}` — a message, as JSON; a string is a text that is
       not JSON
     * `{"time_out": true}` — nothing came until `next_action_in_s` was over
-    * `{"replace": true}` — `replace_in_s` is over
+    * `{"replace": true}` — `replace_in_s` is over; `"too_late"`: it was over at
+      the moment something else had settled the matter
     * `{"disconnected": <reason>}` — the connection is over: `"replaced"` by
-      TeslaMate itself, `"closed"` by the server or `"failed"`
+      TeslaMate itself, `"closed"` without a word, `"failed"`, `"refused"` with
+      an HTTP status, or `{"close_frame": <code>}`, null without a code.
+      `attempt` counts the tries to connect again, 1 at first
     * `{"stop": true}` — the vehicle does not need the stream any more
 
   The result lists what followed each event, without what did not occur:
@@ -28,8 +31,11 @@ defmodule TeslaMate.Contract.StreamMessages do
     * `close` — the connection is closed, to be made again at once
     * `connects_again_after_s` — the seconds until a lost connection is made
       again
+    * `ends` — the connection ends for good
   """
   @behaviour TeslaMate.Contract
+
+  import Mock
 
   alias TeslaApi.{Auth, Stream}
   alias TeslaMate.Contract
@@ -45,9 +51,19 @@ defmodule TeslaMate.Contract.StreamMessages do
       receiver: &send(parent, {:deliver, &1})
     }
 
-    {outcomes, state} = Enum.map_reduce(events, state, &event(Enum.to_list(&1), &2))
+    {outcomes, state} = Enum.map_reduce(events, state, &event!(Enum.to_list(&1), &2))
     cancel(state)
     outcomes
+  end
+
+  # A handler that raises ends the connection: its process logs why.
+  defp event!(event, state) do
+    event(event, state)
+  rescue
+    error ->
+      cancel(state)
+      Stream.terminate({error, __STACKTRACE__}, state)
+      reraise error, __STACKTRACE__
   end
 
   defp event([{"connected", true}], state) do
@@ -72,25 +88,57 @@ defmodule TeslaMate.Contract.StreamMessages do
     )
   end
 
-  defp event([{"stop", true}], state) do
-    outcome(Stream.handle_cast(:disconnect, state), state)
+  defp event([{"replace", "too_late"}], state) do
+    outcome(Stream.handle_info({:timeout, make_ref(), :replace}, state), state)
   end
 
-  defp event([{"disconnected", reason}], state) do
+  defp event([{"stop", true}], state) do
+    {outcome, state} = outcome(Stream.handle_cast(:disconnect, state), state)
+    assert_received_exit()
+
+    try do
+      Stream.handle_info(:exit, state)
+    catch
+      :exit, :normal -> :ok = Stream.terminate(:normal, state)
+    end
+
+    {Map.put(outcome, :ends, true), state}
+  end
+
+  defp event([{"disconnected", reason}], state), do: disconnected(reason, 1, state)
+
+  defp event([{"attempt", attempt}, {"disconnected", reason}], state),
+    do: disconnected(reason, attempt, state)
+
+  defp disconnected(reason, attempt, state) do
     reason =
       case reason do
         "replaced" -> {:local, :normal}
         "closed" -> {:remote, :closed}
         "failed" -> %WebSockex.ConnError{original: :econnrefused}
+        "refused" -> %WebSockex.RequestError{code: 503, message: "Service Unavailable"}
+        %{"close_frame" => nil} -> {:remote, :normal}
+        %{"close_frame" => code} -> {:remote, code, ""}
       end
 
-    status = %{reason: reason, attempt_number: 1}
+    status = %{reason: reason, attempt_number: attempt}
+    test = self()
 
-    {us, {:reconnect, %Stream.State{} = state}} =
-      :timer.tc(fn -> Stream.handle_disconnect(status, state) end)
+    # The connection sleeps before it is made again; the case does not.
+    with_mock Process, [:passthrough], sleep: fn ms -> send(test, {:sleeps, ms}) end do
+      {:reconnect, %Stream.State{} = state} = Stream.handle_disconnect(status, state)
 
-    {put_deliveries(%{connects_again_after_s: round(us / 1_000_000)}),
-     %Stream.State{state | timer: nil}}
+      {put_deliveries(%{connects_again_after_s: div(slept_ms(), 1000)}),
+       %Stream.State{state | timer: nil}}
+    end
+  end
+
+  defp slept_ms do
+    receive do
+      {:sleeps, ms} -> ms
+    after
+      0 -> 0
+    end
   end
 
   # The connection subscribes at once, by a message to itself.
@@ -99,6 +147,14 @@ defmodule TeslaMate.Contract.StreamMessages do
       :subscribe -> :ok
     after
       0 -> raise "the connection does not subscribe"
+    end
+  end
+
+  defp assert_received_exit do
+    receive do
+      :exit -> :ok
+    after
+      0 -> raise "the connection does not end"
     end
   end
 

@@ -35,6 +35,7 @@ defmodule TeslaMate.Contract do
             },
             "expect": {
               "result": ...,
+              "logs": ["[warning] ..."],
               "requests": [{"method": "GET", "url": "...", "headers": {...}}],
               "database": {"drives": {"updated": {"drives_1": {"distance": 1.5}}}}
             }
@@ -61,6 +62,13 @@ defmodule TeslaMate.Contract do
   latter holds only what the operation changed, and any change that is not
   listed is a failure.
 
+  `logs` is what the operation logs, word for word and in this order
+  (`TeslaMate.LogMessages`), and present if it logs anything. What differs
+  from run to run is named: an id is `$id_<n>`, the n of its label, or `$id`
+  for a new row, and the directory of the case `$directory`. Messages without an
+  order between them are `{"at_the_same_time": [[...], [...]]}`: each list is in
+  its order.
+
   ## Expectations are written, not recorded
 
   There is no record mode on purpose. A recorded value says what the code
@@ -86,6 +94,7 @@ defmodule TeslaMate.Contract do
   import ExUnit.Assertions
 
   alias __MODULE__.{Database, Http}
+  alias TeslaMate.LogMessages
 
   defmodule Case do
     @moduledoc "One case of a contract file, with `common` merged into `given`."
@@ -98,11 +107,16 @@ defmodule TeslaMate.Contract do
   """
   @callback run(given :: map) :: term
 
+  @doc "The message without what differs from run to run, if the subject logs that."
+  @callback logged(message :: String.t()) :: String.t()
+
+  @optional_callbacks logged: 1
+
   @fixtures Path.expand("../fixtures/contracts", __DIR__)
   @drivers Path.expand("contract", __DIR__)
 
   # The files below @drivers that are part of the harness, not drivers.
-  @harness_modules ~w(database http)
+  @harness_modules ~w(database http timers)
 
   # Every variable the code under contract reads at run time.
   @variables ~w(TESLA_API_HOST TESLA_API_POOL_SIZE HTTP_POOL_TIMEOUT TESLA_AUTH_HOST TESLA_AUTH_PATH
@@ -118,7 +132,7 @@ defmodule TeslaMate.Contract do
                 MQTT_PASSWORD MQTT_TLS MQTT_TLS_ACCEPT_INVALID_CERTS MQTT_NAMESPACE MQTT_IPV6
                 MQTT_HOME_ASSISTANT_DISCOVERY MQTT_HOME_ASSISTANT_DISCOVERY_URL
                 MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX DEFAULT_GEOFENCE IMPORT_DIR SRTM_CACHE
-                ENCRYPTION_KEY TZDATA_DIR)
+                ENCRYPTION_KEY TZDATA_DIR TZ)
 
   @doc "Every case of every contract file, in the order of the files."
   def cases do
@@ -176,7 +190,7 @@ defmodule TeslaMate.Contract do
 
   @doc "Runs the case and compares its outcome with `expect`."
   def check(%Case{} = kase) do
-    actual = run(kase)
+    actual = kase |> run() |> order_logs(kase.expect["logs"])
 
     assert actual == kase.expect, """
     #{kase.subject}: #{kase.name}
@@ -186,6 +200,38 @@ defmodule TeslaMate.Contract do
 
     actual:   #{Jason.encode!(actual, pretty: true)}
     """
+  end
+
+  # The messages in the form the case expects them, if they are in one of the
+  # orders it allows.
+  @doc false
+  def order_logs(%{"logs" => logs} = actual, expected) when is_list(expected) do
+    if one_of_the_orders?(logs, expected), do: %{actual | "logs" => expected}, else: actual
+  end
+
+  def order_logs(actual, _expected), do: actual
+
+  defp one_of_the_orders?([], []), do: true
+
+  defp one_of_the_orders?(logs, [%{"at_the_same_time" => lists} | expected]) do
+    {logs, rest} = Enum.split(logs, lists |> Enum.map(&length/1) |> Enum.sum())
+    interleaved?(logs, lists) and one_of_the_orders?(rest, expected)
+  end
+
+  defp one_of_the_orders?([message | logs], [message | expected]),
+    do: one_of_the_orders?(logs, expected)
+
+  defp one_of_the_orders?(_logs, _expected), do: false
+
+  defp interleaved?([], lists), do: Enum.all?(lists, &(&1 == []))
+
+  defp interleaved?([message | logs], lists) do
+    lists
+    |> Enum.with_index()
+    |> Enum.any?(fn
+      {[^message | rest], index} -> interleaved?(logs, List.replace_at(lists, index, rest))
+      {_list, _index} -> false
+    end)
   end
 
   @doc "Runs the case and returns its outcome, in the form of `expect`."
@@ -199,9 +245,13 @@ defmodule TeslaMate.Contract do
       highest_ids = Database.seed!(database || %{})
       before = Database.snapshot(highest_ids)
 
-      {outcome, requests} = Http.answer(responses || [], fn -> outcome(kase, driver, given) end)
+      {{outcome, requests}, logs} =
+        LogMessages.capture(fn _capture ->
+          Http.answer(responses || [], fn -> outcome(kase, driver, given) end)
+        end)
 
       outcome
+      |> put_if(if(logs != [], do: logs), "logs", fn -> Enum.map(logs, &logged(&1, driver)) end)
       |> put_if(responses, "requests", fn -> requests end)
       |> put_if(database, "database", fn ->
         Database.changes(before, Database.snapshot(highest_ids))
@@ -217,6 +267,15 @@ defmodule TeslaMate.Contract do
 
   defp outcome(%Case{}, driver, given), do: %{"result" => json(driver.run(given))}
 
+  defp logged(message, driver) do
+    message =
+      message
+      |> Database.label_ids()
+      |> String.replace(~r"/\S+/contract_[0-9a-f]{16}", "$directory")
+
+    if function_exported?(driver, :logged, 1), do: driver.logged(message), else: message
+  end
+
   @doc """
   Splits `given` into the values of `required`, which must be there, followed
   by those of `optional`, nil when absent. Any other key raises: a misspelled
@@ -227,6 +286,17 @@ defmodule TeslaMate.Contract do
       [] -> Enum.map(required, &Map.fetch!(given, &1)) ++ Enum.map(optional, &Map.get(given, &1))
       unknown -> raise ArgumentError, "unknown keys in given: #{Enum.join(unknown, ", ")}"
     end
+  end
+
+  @doc """
+  The path of a directory for the case, which it has to create. No other test run
+  has the same one, and it is removed at the end.
+  """
+  def directory do
+    name = "contract_" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
+    path = Path.join(System.tmp_dir!(), name)
+    ExUnit.Callbacks.on_exit(fn -> File.rm_rf!(path) end)
+    path
   end
 
   @doc "The errors of a changeset by field, with their values filled in."

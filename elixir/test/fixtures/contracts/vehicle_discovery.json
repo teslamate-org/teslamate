@@ -28,6 +28,12 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -112,6 +118,13 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -204,6 +217,13 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -296,6 +316,12 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -352,6 +378,12 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 7'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -419,6 +451,11 @@
         "result": {
           "logged": []
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -459,6 +496,10 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [],
         "database": {}
       }
@@ -494,6 +535,14 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[error] GET https://owner-api.teslamotors.com/api/1/products -> error: :timeout ($n ms)",
+          "[warning] Could not get vehicles: :timeout",
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -541,6 +590,15 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[info] GET https://owner-api.teslamotors.com/api/1/products -> 429 ($n ms)",
+          "[warning] TeslaApi.Error / :too_many_request 60",
+          "[warning] Could not get vehicles: rate limited, retry after 60s",
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -589,6 +647,13 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -668,10 +733,19 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"],
           "reload": {
-            "added": ["5YJ3E1EA1KF000002"]
+            "added": ["5YJ3E1EA1KF000002"],
+            "announced": true
           },
           "logged_after_reload": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -768,10 +842,19 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"],
           "reload": {
-            "error": "too_many_request"
+            "error": "too_many_request",
+            "announced": false
           },
           "logged_after_reload": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[info] GET https://owner-api.teslamotors.com/api/1/products -> 429 ($n ms)",
+          "[warning] TeslaApi.Error / :too_many_request 300"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -844,10 +927,18 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"],
           "reload": {
-            "error": "no_vehicles"
+            "error": "no_vehicles",
+            "announced": false
           },
           "logged_after_reload": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -961,6 +1052,14 @@
             "5YJ3E1EA1KF000001"
           ]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[info] Starting logger for 'car 2'",
+          "[info] Starting logger for 'car 3'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1062,6 +1161,15 @@
           "logged": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"],
           "logged_after_switch": ["5YJ3E1EA1KF000002"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[info] Starting logger for 'car 2'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1155,6 +1263,13 @@
           "logged": [],
           "logged_after_switch": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1244,10 +1359,17 @@
         "result": {
           "logged": [],
           "reload": {
-            "added": []
+            "added": [],
+            "announced": false
           },
           "logged_after_reload": []
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1319,10 +1441,19 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"],
           "reload": {
-            "error": "too_many_request"
+            "error": "too_many_request",
+            "announced": false
           },
           "logged_after_reload": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[info] GET https://owner-api.teslamotors.com/api/1/products -> 429 ($n ms)",
+          "[warning] TeslaApi.Error / :too_many_request 42"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1372,10 +1503,15 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"],
           "reload": {
-            "error": "not_signed_in"
+            "error": "not_signed_in",
+            "announced": false
           },
           "logged_after_reload": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[warning] Using fallback vehicles:\n\n[\n  $TeslaApi.Vehicle\n]",
+          "[info] Starting logger for 'car 1'"
+        ],
         "requests": [],
         "database": {}
       }
@@ -1423,6 +1559,11 @@
         "result": {
           "logged": ["5YJ3E1EA1KF000001"]
         },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
         "requests": [
           {
             "method": "GET",
@@ -1440,6 +1581,1321 @@
                 "name": null
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "two reloads at once store a new car once",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            },
+            {
+              "id": "car_settings_2"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            },
+            {
+              "id": "cars_2",
+              "eid": 1002,
+              "vid": 2002,
+              "vin": "5YJ3E1EA1KF000002",
+              "name": "car 2",
+              "settings_id": "car_settings_2",
+              "display_priority": 1
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                }
+              ],
+              "count": 2
+            }
+          }
+        ],
+        "reload": true,
+        "added_meanwhile": true
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "reload": {
+            "added": ["5YJ3E1EA1KF000002"],
+            "announced": true
+          },
+          "logged_after_reload": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "after a car that Tesla does not know, all loggers are started again",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ],
+        "kill": true
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "logged_after_kill": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[warning] Restarting Elixir.TeslaMate.Vehicles supervisor",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          },
+          {
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products",
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            }
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a car without a VIN ends a reload, the cars before it are logged",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                },
+                {
+                  "id": 1003,
+                  "vehicle_id": 2003,
+                  "vin": null,
+                  "state": "asleep",
+                  "display_name": "car 3"
+                },
+                {
+                  "id": 1004,
+                  "vehicle_id": 2004,
+                  "vin": "5YJ3E1EA1KF000004",
+                  "state": "asleep",
+                  "display_name": "car 4"
+                }
+              ],
+              "count": 4
+            }
+          }
+        ],
+        "reload": true
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "logged_after_reload": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"],
+          "reload": {
+            "error": {
+              "vin": ["can't be blank"]
+            },
+            "announced": true
+          }
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1002,
+                "id": "new_cars_1",
+                "name": "car 2",
+                "settings_id": "new_car_settings_1",
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a car whose logger does not start ends a reload, the cars before it are logged",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1002,
+                  "vehicle_id": 2002,
+                  "vin": "5YJ3E1EA1KF000002",
+                  "state": "asleep",
+                  "display_name": "car 2"
+                },
+                {
+                  "id": 1003,
+                  "vehicle_id": 2003,
+                  "vin": "5YJ3E1EA1KF000003",
+                  "state": "asleep",
+                  "display_name": "car 3"
+                }
+              ],
+              "count": 3
+            }
+          }
+        ],
+        "reload": true,
+        "cannot_start": ["5YJ3E1EA1KF000003"]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"],
+          "logged_after_reload": ["5YJ3E1EA1KF000001", "5YJ3E1EA1KF000002"],
+          "reload": {
+            "error": "no_database",
+            "announced": true
+          }
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 2'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              },
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_2",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1002,
+                "id": "new_cars_1",
+                "name": "car 2",
+                "settings_id": "new_car_settings_1",
+                "vid": 2002,
+                "vin": "5YJ3E1EA1KF000002"
+              },
+              {
+                "display_priority": 1,
+                "eid": 1003,
+                "id": "new_cars_2",
+                "name": "car 3",
+                "settings_id": "new_car_settings_2",
+                "vid": 2003,
+                "vin": "5YJ3E1EA1KF000003"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a car without a VIN in the account keeps TeslaMate from starting",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                },
+                {
+                  "id": 1003,
+                  "vehicle_id": 2003,
+                  "vin": null,
+                  "state": "asleep",
+                  "display_name": "car 3"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "crash": "MatchError",
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          }
+        ],
+        "database": {}
+      },
+      "pins": "#6168: a car without an id or a VIN in Tesla's answer keeps TeslaMate from starting"
+    },
+    {
+      "name": "a logger that crashes is started again, up to five times in a minute",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ],
+        "crashes": 5
+      },
+      "expect": {
+        "result": {
+          "all_restarted": false,
+          "logged": ["5YJ3E1EA1KF000001"],
+          "logged_after_crashes": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "after the sixth crash of a logger in a minute, all loggers are started again",
+      "given": {
+        "database": {
+          "car_settings": [
+            {
+              "id": "car_settings_1"
+            }
+          ],
+          "cars": [
+            {
+              "id": "cars_1",
+              "eid": 1001,
+              "vid": 2001,
+              "vin": "5YJ3E1EA1KF000001",
+              "name": "car 1",
+              "settings_id": "car_settings_1"
+            }
+          ]
+        },
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "asleep",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          }
+        ],
+        "crashes": 6
+      },
+      "expect": {
+        "result": {
+          "all_restarted": true,
+          "logged": ["5YJ3E1EA1KF000001"],
+          "logged_after_crashes": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          }
+        ],
+        "database": {}
+      }
+    },
+    {
+      "name": "a new Model S whose trim is not known sleeps after 12 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "models"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 12,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1001,
+                "id": "new_cars_1",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new Model X Plaid sleeps after 12 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "tamarind",
+                  "trim_badging": "p100d"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 12,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1001,
+                "id": "new_cars_1",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new Model X of 2017 keeps the 21 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "modelx",
+                  "trim_badging": "90d"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1001,
+                "id": "new_cars_1",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new Model Y sleeps after 12 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "modely",
+                  "trim_badging": "74d"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 12,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1001,
+                "id": "new_cars_1",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new Cybertruck sleeps after 12 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "cybertruck"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 12,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1001,
+                "id": "new_cars_1",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a new car of a model TeslaMate does not know keeps the 21 minutes",
+      "given": {
+        "database": {},
+        "signed_in": true,
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "response": [
+                {
+                  "id": 1001,
+                  "vehicle_id": 2001,
+                  "vin": "5YJ3E1EA1KF000001",
+                  "state": "online",
+                  "display_name": "car 1"
+                }
+              ],
+              "count": 1
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "response": {
+                "id": 1001,
+                "vehicle_id": 2001,
+                "vin": "5YJ3E1EA1KF000001",
+                "state": "online",
+                "display_name": "car 1",
+                "vehicle_config": {
+                  "car_type": "semi"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "logged": ["5YJ3E1EA1KF000001"]
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/products -> 200 ($n ms)",
+          "[debug] GET https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data -> 200 ($n ms)",
+          "[info] Starting logger for 'car 1'"
+        ],
+        "requests": [
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/products"
+          },
+          {
+            "headers": {
+              "authorization": "Bearer access-1",
+              "user-agent": "TeslaMate/$teslamate_version"
+            },
+            "method": "GET",
+            "url": "https://owner-api.teslamotors.com/api/1/vehicles/1001/vehicle_data?endpoints=charge_state%3Bclimate_state%3Bclosures_state%3Bdrive_state%3Bgui_settings%3Blocation_data%3Bvehicle_config%3Bvehicle_state%3Bvehicle_data_combo"
+          }
+        ],
+        "database": {
+          "car_settings": {
+            "inserted": [
+              {
+                "enabled": true,
+                "free_supercharging": false,
+                "id": "new_car_settings_1",
+                "lfp_battery": false,
+                "req_not_unlocked": false,
+                "suspend_after_idle_min": 15,
+                "suspend_min": 21,
+                "use_streaming_api": true
+              }
+            ]
+          },
+          "cars": {
+            "inserted": [
+              {
+                "display_priority": 1,
+                "eid": 1001,
+                "id": "new_cars_1",
+                "name": "car 1",
+                "settings_id": "new_car_settings_1",
+                "vid": 2001,
+                "vin": "5YJ3E1EA1KF000001"
+              }
+            ]
           }
         }
       }

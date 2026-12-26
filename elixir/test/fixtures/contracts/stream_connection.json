@@ -10,8 +10,14 @@
       "expect": {
         "result": {
           "url": "wss://streaming.vn.teslamotors.com/streaming/",
-          "verify": true
-        }
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
       }
     },
     {
@@ -23,8 +29,14 @@
       "expect": {
         "result": {
           "url": "wss://streaming.vn.cloud.tesla.cn/streaming/",
-          "verify": true
-        }
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
       }
     },
     {
@@ -39,8 +51,14 @@
       "expect": {
         "result": {
           "url": "wss://stream.example.com/streaming/",
-          "verify": true
-        }
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
       }
     },
     {
@@ -55,8 +73,14 @@
       "expect": {
         "result": {
           "url": "wss://streaming.vn.teslamotors.com/streaming/",
-          "verify": false
-        }
+          "verify": false,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
       }
     },
     {
@@ -71,8 +95,14 @@
       "expect": {
         "result": {
           "url": "wss://streaming.vn.teslamotors.com/streaming/",
-          "verify": true
-        }
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
       }
     },
     {
@@ -95,8 +125,14 @@
       "expect": {
         "result": {
           "url": "wss://streaming.vn.teslamotors.com/streaming/",
-          "verify": true
-        }
+          "verify": true,
+          "connects_within_s": 15.0,
+          "answers_within_s": 30.0
+        },
+        "logs": [
+          "[info] Token refresh is disabled",
+          "[info] Scheduling token refresh in 7 min"
+        ]
       }
     }
   ]

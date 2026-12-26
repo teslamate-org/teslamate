@@ -7,7 +7,10 @@ defmodule TeslaMate.Contract.Http do
   wire, after every middleware, and an answer takes the same way back.
 
   A response is `{"status": 200, "headers": {...}, "body": ...}` or, when the
-  request fails before one arrives, `{"error": "timeout"}`. A body that is a
+  request fails before one arrives, `{"error": "timeout"}`. Instead of a code,
+  the error can be `{"tls_alert": "unknown_ca"}` or `{"in_words": "..."}`, what
+  the HTTP client says about its own failure. `{"crash": true}` is a request that
+  takes its caller down instead of returning. A body that is a
   JSON object or list is sent as JSON with its content type; a string is sent
   as it is, with the headers given.
 
@@ -24,7 +27,7 @@ defmodule TeslaMate.Contract.Http do
   the other. Returns its result and the requests.
   """
   def answer(responses, fun) do
-    {:ok, server} = Agent.start_link(fn -> {responses, []} end)
+    {:ok, server} = Agent.start_link(fn -> {responses, []} end, name: __MODULE__)
 
     try do
       with_mocks [
@@ -44,6 +47,14 @@ defmodule TeslaMate.Contract.Http do
     end
   end
 
+  @doc "Runs `fun` while no request is answered: the servers take their time."
+  def while_unanswered(fun) do
+    :sys.suspend(__MODULE__)
+    fun.()
+  after
+    :sys.resume(__MODULE__)
+  end
+
   @doc "How long the clients wait for each server, by the requests made so far."
   def waits do
     for {_pid, {Tesla.Adapter.Finch, :call, [env, opts]}, _response} <-
@@ -55,20 +66,32 @@ defmodule TeslaMate.Contract.Http do
     end
   end
 
+  # The HTTP client asks the module of an error for its text.
+  @doc false
+  def format_error(words), do: words
+
   defp respond(server, %Tesla.Env{} = env) do
     request = request(env)
 
     server
-    |> Agent.get_and_update(fn
-      {[response | left], requests} -> {response, {left, [request | requests]}}
-      {[], requests} -> {nil, {[], [request | requests]}}
-    end)
+    |> Agent.get_and_update(
+      fn
+        {[response | left], requests} -> {response, {left, [request | requests]}}
+        {[], requests} -> {nil, {[], [request | requests]}}
+      end,
+      :infinity
+    )
     |> case do
       nil -> raise "no response left for the request #{inspect(request)}"
-      %{"error" => reason} -> {:error, String.to_atom(reason)}
+      %{"error" => reason} -> {:error, failure(reason)}
+      %{"crash" => true} -> raise "the request crashed"
       response -> {:ok, response(env, response)}
     end
   end
+
+  defp failure(%{"tls_alert" => alert}), do: {:tls_alert, String.to_atom(alert)}
+  defp failure(%{"in_words" => words}), do: %Mint.HTTPError{reason: words, module: __MODULE__}
+  defp failure(reason), do: String.to_atom(reason)
 
   defp response(%Tesla.Env{} = env, %{"status" => status} = response) do
     headers = response |> Map.get("headers", %{}) |> Enum.to_list()

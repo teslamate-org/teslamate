@@ -42,7 +42,25 @@
           ],
           "charging_processes": [],
           "positions": 8
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -148,7 +166,25 @@
           ],
           "charging_processes": [],
           "positions": 8
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -223,7 +259,25 @@
           ],
           "charging_processes": [],
           "positions": 8
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -271,7 +325,20 @@
           ],
           "charging_processes": [],
           "positions": 6
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start"
+        ]
       }
     },
     {
@@ -337,7 +404,36 @@
           ],
           "charging_processes": [],
           "positions": 14
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -400,7 +496,36 @@
           ],
           "charging_processes": [],
           "positions": 13
-        }
+        },
+        "logs": [
+          "[info] Importing 2 of 2 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Importing 1 of 2 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -453,7 +578,20 @@
           ],
           "charging_processes": [],
           "positions": 6
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start"
+        ]
       }
     },
     {
@@ -515,7 +653,22 @@
           ],
           "charging_processes": [],
           "positions": 6
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -561,7 +714,21 @@
           ],
           "charging_processes": [],
           "positions": 6
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[warning] Import failed: {$RuntimeError,\n $stacktrace}"
+        ]
       }
     },
     {
@@ -642,7 +809,37 @@
           ],
           "charging_processes": [],
           "positions": 14
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[warning] Import failed: {$RuntimeError,\n $stacktrace}",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -693,7 +890,21 @@
           ],
           "charging_processes": [],
           "positions": 6
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[warning] Import failed: {$RuntimeError,\n $stacktrace}"
+        ]
       }
     },
     {
@@ -749,7 +960,19 @@
           ],
           "charging_processes": [],
           "positions": 3
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[error] Could not close the open drive $id: $Postgrex.Error",
+          "[warning] Import not completed: sessions of the import could not be closed",
+          "[info] Importing 0 of 1 file(s) ...",
+          "[info] Completing the import after restoring file checkpoints",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -788,7 +1011,15 @@
           ],
           "charging_processes": [],
           "positions": 3
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -827,7 +1058,14 @@
             }
           ],
           "positions": 2
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Charging / SOC: 60%",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -865,7 +1103,16 @@
           "drives": [],
           "charging_processes": [],
           "positions": 1
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[warning] Removed the open drive $id with 3 position(s): $database_error",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -920,7 +1167,25 @@
           ],
           "charging_processes": [],
           "positions": 8
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -991,7 +1256,27 @@
           ],
           "charging_processes": [],
           "positions": 8
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -1027,7 +1312,8 @@
           "drives": [],
           "charging_processes": [],
           "positions": 0
-        }
+        },
+        "logs": ["[info] Importing 1 of 1 file(s) ..."]
       }
     },
     {
@@ -1064,7 +1350,8 @@
           "drives": [],
           "charging_processes": [],
           "positions": 0
-        }
+        },
+        "logs": ["[info] Importing 1 of 1 file(s) ..."]
       }
     },
     {
@@ -1100,7 +1387,8 @@
           "drives": [],
           "charging_processes": [],
           "positions": 0
-        }
+        },
+        "logs": ["[info] Importing 1 of 1 file(s) ..."]
       }
     },
     {
@@ -1147,7 +1435,26 @@
           ],
           "charging_processes": [],
           "positions": 8
-        }
+        },
+        "logs": [
+          "[info] Importing 2 of 2 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[warning] Processed empty chunk: {\"022018.csv\", \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -1168,31 +1475,43 @@
       },
       "expect": {
         "result": {
-          "steps": [
+          "charging_processes": [],
+          "drives": [
             {
-              "state": "complete",
-              "imported": ["012018.csv"],
-              "resume_timezone": "Etc/UTC",
-              "rejected_rows": 1,
-              "rejected": ["012018.csv:7 column_count_mismatch"]
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
             }
           ],
+          "positions": 4,
           "runs": [
             {
               "status": "complete",
               "timezone": "Etc/UTC"
             }
           ],
-          "drives": [
+          "steps": [
             {
-              "start": "2018-01-01T10:02:00",
-              "end": "2018-01-01T10:04:00",
-              "rows": 3
+              "imported": ["012018.csv"],
+              "rejected": ["012018.csv:7 column_count_mismatch columns"],
+              "rejected_rows": 1,
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
             }
-          ],
-          "charging_processes": [],
-          "positions": 4
-        }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -1233,7 +1552,15 @@
           ],
           "charging_processes": [],
           "positions": 4
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -1269,7 +1596,11 @@
           "drives": [],
           "charging_processes": [],
           "positions": 0
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[warning] '$directory/012018.csv' contains data for more than one vehicle: TwoDrives -> TwoDrives!"
+        ]
       }
     },
     {
@@ -1325,7 +1656,18 @@
             }
           ],
           "positions": 2
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Charging / SOC: 60%",
+          "[error] Could not close the open charging process $id: $Postgrex.Error",
+          "[warning] Import not completed: sessions of the import could not be closed",
+          "[info] Importing 0 of 1 file(s) ...",
+          "[info] Completing the import after restoring file checkpoints",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -1364,7 +1706,15 @@
           "drives": [],
           "charging_processes": [],
           "positions": 1
-        }
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Charging / SOC: 60%",
+          "[warning] Removed the open charging process $id with 4 charge(s): $database_error",
+          "[info] Import complete!"
+        ]
       }
     },
     {
@@ -1452,7 +1802,1044 @@
           ],
           "charging_processes": [],
           "positions": 8
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "quotes that do not close at the start of a file crash the import",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "from": "30_two_drives/012018.csv",
+            "lines": 2,
+            "append": "2018-01-01 10:01:00,\"1111111111\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 0,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "crashed": "expected escape character \" but reached the end of file",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            }
+          ]
+        },
+        "logs": ["[info] Importing 1 of 1 file(s) ..."]
+      },
+      "pins": "#6167: quotes that do not close at the start of a file crash the import instead of being reported"
+    },
+    {
+      "name": "a file that is gone when the import starts",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "remove": ["012018.csv"]
+          },
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 0,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "pending": ["012018.csv"],
+              "state": "idle"
+            },
+            {
+              "message": "enoent",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "error"
+            }
+          ]
+        },
+        "logs": ["[info] Importing 1 of 1 file(s) ..."]
+      }
+    },
+    {
+      "name": "a drive too long to be stored stays open if TeslaMate went down during it",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "from": "10_unstorable_session/012018.csv",
+            "lines": 6,
+            "append": "2018-01-31 10:03:00,1111111111,Unstorable,1YYSA1YYYFF08YYYY,42,online,51.5030,-0.1230,D,20,8,1000.5,59,59,199.5,194.5,197.5,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-31T10:03:00"
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 2,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            "down",
+            {
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            },
+            {
+              "imported": ["012018.csv"],
+              "rejected": ["012018.csv:7 unstorable_session"],
+              "rejected_rows": 1,
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[error] Could not close the open drive $id: %DBConnection.EncodeError{\n  message: \"$database_error",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[warning] Removed the open drive $id with 3 position(s): $database_error",
+          "[warning] Removed the open drive $id with 4 position(s): $database_error",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "the files of an interrupted import are gone",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T11:04:00"
+          },
+          {
+            "remove": ["012018.csv"]
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            },
+            {
+              "end": "2018-01-01T11:03:00",
+              "rows": 2,
+              "start": "2018-01-01T11:02:00"
+            }
+          ],
+          "positions": 6,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            "down",
+            "down",
+            {
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            },
+            {
+              "error": "no_files",
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start"
+        ]
+      }
+    },
+    {
+      "name": "the car of an interrupted import was deleted",
+      "given": {
+        "files": {
+          "012018.csv": "22_open_drive_at_end/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "closing_fails": true
+          },
+          "delete_car",
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 0,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "message": "sessions_left_open",
+              "resume_timezone": "Etc/UTC",
+              "state": "error"
+            },
+            {
+              "imported": ["012018.csv"],
+              "message": "sessions_left_open",
+              "resume_timezone": "Etc/UTC",
+              "state": "error"
+            },
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            },
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[error] Could not close the open drive $id: $Postgrex.Error",
+          "[warning] Import not completed: sessions of the import could not be closed",
+          "[info] Importing 0 of 1 file(s) ...",
+          "[info] Import complete after restoring file checkpoints"
+        ]
+      }
+    },
+    {
+      "name": "the row an import stopped at is known after a restart",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T10:03:00"
+          },
+          "start",
+          "discard",
+          {
+            "run": "Etc/UTC",
+            "closing_fails": true
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 2,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            "down",
+            {
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            },
+            {
+              "pending": ["012018.csv"],
+              "state": "idle"
+            },
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete",
+              "stopped_at": "012018.csv:2"
+            },
+            {
+              "pending": ["012018.csv"],
+              "state": "idle",
+              "stopped_at": "012018.csv:2"
+            },
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete",
+              "stopped_at": "012018.csv:2"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Import complete!",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "a file with another vehicle after more than 500 rows",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": "Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type\n2018-01-01 10:01:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,asleep,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n",
+            "repeat": 501,
+            "append": "2018-01-01 10:01:00,2222222222,Other,1YYSA1YYYFF08ZZZZ,42,asleep,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 0,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "message": "vehicle_changed",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "error"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[warning] '$directory/012018.csv' contains data for more than one vehicle: TwoDrives -> Other!",
+          "[info] Start / :asleep"
+        ]
+      }
+    },
+    {
+      "name": "a row that cannot be read further down in a file aborts the import, the drive is closed",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "reading_fails_at": "2018-01-01T11:04:00"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            },
+            {
+              "end": "2018-01-01T11:03:00",
+              "rows": 2,
+              "start": "2018-01-01T11:02:00"
+            }
+          ],
+          "positions": 6,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "message": "cannot read the row",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "error"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[warning] Import failed: {$RuntimeError, []}"
+        ]
+      }
+    },
+    {
+      "name": "after a restart, the report is the one of the last import of the files",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          },
+          "start",
+          {
+            "run": "Etc/UTC"
+          },
+          "start"
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            },
+            {
+              "end": "2018-01-01T11:05:00",
+              "rows": 4,
+              "start": "2018-01-01T11:02:00"
+            }
+          ],
+          "positions": 8,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            },
+            {
+              "pending": ["012018.csv"],
+              "state": "idle"
+            },
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete",
+              "stopped_at": "012018.csv:2"
+            },
+            {
+              "pending": ["012018.csv"],
+              "state": "idle",
+              "stopped_at": "012018.csv:2"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!",
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "what imports of other directories left behind is removed, unless one of them goes on",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "other_runs": ["complete", "abandoned", "running"],
+        "steps": []
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 0,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/GMT+1"
+            }
+          ],
+          "steps": []
         }
+      }
+    },
+    {
+      "name": "a rejected row names at most eight of its columns",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": "Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type\n2018-01-01 10:00:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:00:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,x,x,x,x,x,x,x,x,x,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 1,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "rejected": [
+                "012018.csv:3 invalid_fields charge_state.battery_level charge_state.battery_range charge_state.est_battery_range charge_state.ideal_battery_range charge_state.usable_battery_level climate_state.outside_temp drive_state.power drive_state.speed"
+              ],
+              "rejected_rows": 1,
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "every rejected row counts, a hundred of them are kept as examples",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": "Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type\n2018-01-01 10:00:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n"
+          },
+          "022018.csv": {
+            "text": "Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type\nyesterday,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n",
+            "repeat": 101,
+            "append": ""
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          },
+          "start"
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 1,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv", "022018.csv"],
+              "more_rejected_examples": 90,
+              "rejected": [
+                "022018.csv:2 invalid_date Date",
+                "022018.csv:3 invalid_date Date",
+                "022018.csv:4 invalid_date Date",
+                "022018.csv:5 invalid_date Date",
+                "022018.csv:6 invalid_date Date",
+                "022018.csv:7 invalid_date Date",
+                "022018.csv:8 invalid_date Date",
+                "022018.csv:9 invalid_date Date",
+                "022018.csv:10 invalid_date Date",
+                "022018.csv:11 invalid_date Date"
+              ],
+              "rejected_rows": 101,
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            },
+            {
+              "more_rejected_examples": 90,
+              "pending": ["012018.csv", "022018.csv"],
+              "rejected": [
+                "022018.csv:2 invalid_date Date",
+                "022018.csv:3 invalid_date Date",
+                "022018.csv:4 invalid_date Date",
+                "022018.csv:5 invalid_date Date",
+                "022018.csv:6 invalid_date Date",
+                "022018.csv:7 invalid_date Date",
+                "022018.csv:8 invalid_date Date",
+                "022018.csv:9 invalid_date Date",
+                "022018.csv:10 invalid_date Date",
+                "022018.csv:11 invalid_date Date"
+              ],
+              "rejected_rows": 101,
+              "state": "idle"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 2 of 2 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "the file of an interrupted import is gone when it goes on",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC",
+            "down_at": "2018-01-01T11:04:00"
+          },
+          "start",
+          {
+            "remove": ["012018.csv"]
+          },
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            },
+            {
+              "end": "2018-01-01T11:03:00",
+              "rows": 2,
+              "start": "2018-01-01T11:02:00"
+            }
+          ],
+          "positions": 6,
+          "runs": [
+            {
+              "status": "running",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            "down",
+            {
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            },
+            {
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "idle"
+            },
+            {
+              "message": "enoent",
+              "pending": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "error"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] Importing 1 of 1 file(s) ..."
+        ]
+      }
+    },
+    {
+      "name": "the import stops at the earliest state that is there",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ],
+        "states": [
+          {
+            "state": "online",
+            "start_date": "2018-02-01T00:00:00Z"
+          },
+          {
+            "state": "online",
+            "start_date": "2018-01-01T11:02:00Z",
+            "end_date": "2018-01-01T12:00:00Z"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            }
+          ],
+          "positions": 4,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete",
+              "stopped_at": "012018.csv:8"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "rows without a state or one of the coordinates are left out, also during a drive",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": "Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type\n2018-01-01 10:00:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:01:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:02:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5010,-0.1210,D,10,5,1000.1,60,60,199.9,194.9,197.9,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:02:10,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5010,,D,10,5,1000.1,60,60,199.9,194.9,197.9,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:02:20,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,,-0.1210,D,10,5,1000.1,60,60,199.9,194.9,197.9,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:02:30,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,,51.5010,-0.1210,D,10,5,1000.1,60,60,199.9,194.9,197.9,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:03:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5020,-0.1220,D,20,5,1000.3,59,59,199.7,194.7,197.7,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-01-01 10:04:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5030,-0.1230,P,0,0,1000.5,59,59,199.5,194.5,197.5,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            }
+          ],
+          "positions": 4,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "a row is rejected with its reason",
+      "given": {
+        "files": {
+          "012018.csv": {
+            "text": "Date,vehicle_id,display_name,vin,id,state,latitude,longitude,shift_state,speed,power,odometer,battery_level,usable_battery_level,ideal_battery_range,est_battery_range,battery_range,outside_temp,inside_temp,fan_status,driver_temp_setting,passenger_temp_setting,car_type,trim_badging,wheel_type\n2018-01-01 10:00:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\nyesterday,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-03-25 02:30:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-04-01 10:00:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,x,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-10-28 02:30:00,1111111111,TwoDrives,1YYSA1YYYFF08YYYY,42,online,51.5000,-0.1200,P,0,0,1000.0,60,60,200.0,195.0,198.0,8.0,20.0,1,21.0,21.0,model3,74D,AeroTurbine19\n2018-11-01 10:00:00,1111111111\n"
+          }
+        },
+        "steps": [
+          {
+            "run": "Europe/Berlin"
+          },
+          "start"
+        ]
+      },
+      "expect": {
+        "result": {
+          "charging_processes": [],
+          "drives": [],
+          "positions": 1,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Europe/Berlin"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "rejected": [
+                "012018.csv:3 invalid_date Date",
+                "012018.csv:4 nonexistent_local_time Date",
+                "012018.csv:5 invalid_fields drive_state.power",
+                "012018.csv:6 ambiguous_local_time Date",
+                "012018.csv:7 column_count_mismatch columns"
+              ],
+              "rejected_rows": 5,
+              "resume_timezone": "Europe/Berlin",
+              "state": "complete"
+            },
+            {
+              "pending": ["012018.csv"],
+              "rejected": [
+                "012018.csv:3 invalid_date Date",
+                "012018.csv:4 nonexistent_local_time Date",
+                "012018.csv:5 invalid_fields drive_state.power",
+                "012018.csv:6 ambiguous_local_time Date",
+                "012018.csv:7 column_count_mismatch columns"
+              ],
+              "rejected_rows": 5,
+              "state": "idle"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
+      }
+    },
+    {
+      "name": "a car that is already there gets another id for Tesla",
+      "pins": "#6171: the import replaces the id with which TeslaMate asks Tesla for the car by a random number",
+      "given": {
+        "files": {
+          "012018.csv": "30_two_drives/012018.csv"
+        },
+        "steps": [
+          {
+            "run": "Etc/UTC"
+          }
+        ],
+        "car_eid": 1492931365719407
+      },
+      "expect": {
+        "result": {
+          "car_eid": "another one",
+          "charging_processes": [],
+          "drives": [
+            {
+              "end": "2018-01-01T10:04:00",
+              "rows": 3,
+              "start": "2018-01-01T10:02:00"
+            },
+            {
+              "end": "2018-01-01T11:05:00",
+              "rows": 4,
+              "start": "2018-01-01T11:02:00"
+            }
+          ],
+          "positions": 8,
+          "runs": [
+            {
+              "status": "complete",
+              "timezone": "Etc/UTC"
+            }
+          ],
+          "steps": [
+            {
+              "imported": ["012018.csv"],
+              "resume_timezone": "Etc/UTC",
+              "state": "complete"
+            }
+          ]
+        },
+        "logs": [
+          "[info] Importing 1 of 1 file(s) ...",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 2 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Start",
+          "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
+          "[info] Driving / Ended / 1 km – 3 min",
+          "[info] Start / :online",
+          "[warning] Unexpected software version: $TeslaApi.Vehicle.State.VehicleState",
+          "[info] Import complete!"
+        ]
       }
     }
   ]

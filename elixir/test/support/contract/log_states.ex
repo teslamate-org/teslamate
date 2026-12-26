@@ -9,7 +9,7 @@ defmodule TeslaMate.Contract.LogStates do
     * `complete`: true, after an import: the open state ends where the next one
       starts
 
-  The result is `"ok"`.
+  The result is `"ok"` or `{"error": <messages by field>}`.
   """
   @behaviour TeslaMate.Contract
 
@@ -26,15 +26,18 @@ defmodule TeslaMate.Contract.LogStates do
     case operation do
       [%{"state" => state, "date" => date}, nil, nil] ->
         {:ok, date, 0} = DateTime.from_iso8601(date)
-        {:ok, %Log.State{}} = Log.start_state(car, Map.fetch!(@states, state), date: date)
+        Log.start_state(car, Map.fetch!(@states, state), date: date)
 
       [nil, true, nil] ->
-        :ok = Log.create_current_state(car)
+        Log.create_current_state(car)
 
       [nil, nil, true] ->
-        :ok = Log.complete_current_state(car)
+        Log.complete_current_state(car)
     end
-
-    "ok"
+    |> case do
+      :ok -> "ok"
+      {:ok, %Log.State{}} -> "ok"
+      {:error, %Ecto.Changeset{} = changeset} -> %{error: Contract.errors(changeset)}
+    end
   end
 end

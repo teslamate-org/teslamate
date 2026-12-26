@@ -65,6 +65,7 @@
         "result": {
           "next_in_s": 300
         },
+        "logs": ["[debug] Storing position ..."],
         "database": {
           "positions": {
             "inserted": [
@@ -135,6 +136,7 @@
         "result": {
           "next_in_s": 300
         },
+        "logs": ["[debug] Storing position ..."],
         "database": {
           "positions": {
             "inserted": [

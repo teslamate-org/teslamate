@@ -1,0 +1,639 @@
+{
+  "description": "The efficiency of a car, derived from its charges.",
+  "common": {
+    "database": {
+      "car_settings": [
+        {
+          "id": "car_settings_1"
+        },
+        {
+          "id": "car_settings_2"
+        }
+      ],
+      "cars": [
+        {
+          "id": "cars_1",
+          "eid": 1001,
+          "vid": 2001,
+          "vin": "5YJ3E1EA1KF000001",
+          "settings_id": "car_settings_1"
+        },
+        {
+          "id": "cars_2",
+          "eid": 1002,
+          "vid": 2002,
+          "vin": "5YJ3E1EA1KF000002",
+          "settings_id": "car_settings_2"
+        }
+      ],
+      "positions": [
+        {
+          "id": "positions_1",
+          "car_id": "cars_1",
+          "date": "2024-01-01T10:00:00",
+          "latitude": 52.5,
+          "longitude": 13.4
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "eight charges that agree to five places give five places",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 8,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.5
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.15328,
+        "logs": [
+          "[info] Derived efficiency factor: 153.28 Wh/km (8x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.15328
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "seven charges are too few for five places and give four",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 7,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.5
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.1533,
+        "logs": [
+          "[info] Derived efficiency factor: 153.29999999999998 Wh/km (7x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.1533
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "five charges give four places",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 5,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.5
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.1533,
+        "logs": [
+          "[info] Derived efficiency factor: 153.29999999999998 Wh/km (5x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.1533
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "four charges give three places",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 4,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.5
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.153,
+        "logs": [
+          "[info] Derived efficiency factor: 153.0 Wh/km (4x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.153
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "three charges give three places",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 3,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.5
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.153,
+        "logs": [
+          "[info] Derived efficiency factor: 153.0 Wh/km (3x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.153
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "two charges give two places",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.5
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.15,
+        "logs": [
+          "[info] Derived efficiency factor: 150.0 Wh/km (2x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "one charge is not enough",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 1,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "no charges give no efficiency",
+      "given": {
+        "preferred_range": "rated",
+        "charges": []
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "charges that agree to three places only count together there",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 1,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          },
+          {
+            "times": 1,
+            "charge_energy_added": 10.51,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          },
+          {
+            "times": 1,
+            "charge_energy_added": 10.52,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.153,
+        "logs": [
+          "[info] Derived efficiency factor: 153.0 Wh/km (3x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.153
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the value most charges agree on counts",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 8,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          },
+          {
+            "times": 9,
+            "charge_energy_added": 12,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.17485,
+        "logs": [
+          "[info] Derived efficiency factor: 174.85 Wh/km (9x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.17485
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a charge counts if it takes more than ten minutes",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "duration_min": 11
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.15,
+        "logs": [
+          "[info] Derived efficiency factor: 150.0 Wh/km (2x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a charge of ten minutes does not count",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "duration_min": 10
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "a charge up to 95 percent counts",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "end_battery_level": 95
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.15,
+        "logs": [
+          "[info] Derived efficiency factor: 150.0 Wh/km (2x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a charge above 95 percent does not count",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "end_battery_level": 96
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "charges without energy do not count, however many they are",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 3,
+            "charge_energy_added": 0,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          },
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.15,
+        "logs": [
+          "[info] Derived efficiency factor: 150.0 Wh/km (2x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.15
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a value that rounds to 0 is no efficiency",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 0.01,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 200
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "a range that fell during the charge gives no efficiency",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 90
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "a range that did not change gives no efficiency",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 3,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 100
+          },
+          {
+            "times": 2,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "database": {}
+      }
+    },
+    {
+      "name": "a charge without a range does not count",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 3,
+            "charge_energy_added": 10.5
+          },
+          {
+            "times": 2,
+            "charge_energy_added": 12,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.17,
+        "logs": [
+          "[info] Derived efficiency factor: 170.0 Wh/km (2x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.17
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the charges of another car do not count",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 8,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "car": "cars_2"
+          }
+        ]
+      },
+      "expect": {
+        "result": null,
+        "logs": [
+          "[info] Derived efficiency factor: 152.98999999999998 Wh/km (8x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_2": {
+                "efficiency": 0.15299
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the rated range counts if it is preferred",
+      "given": {
+        "preferred_range": "rated",
+        "charges": [
+          {
+            "times": 8,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "start_ideal_range_km": 100,
+            "end_ideal_range_km": 180
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.15299,
+        "logs": [
+          "[info] Derived efficiency factor: 152.98999999999998 Wh/km (8x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.15299
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the ideal range counts if it is preferred",
+      "given": {
+        "preferred_range": "ideal",
+        "charges": [
+          {
+            "times": 8,
+            "charge_energy_added": 10.5,
+            "start_rated_range_km": 100,
+            "end_rated_range_km": 168.63,
+            "start_ideal_range_km": 100,
+            "end_ideal_range_km": 180
+          }
+        ]
+      },
+      "expect": {
+        "result": 0.13125,
+        "logs": [
+          "[info] Derived efficiency factor: 131.25 Wh/km (8x confirmed)"
+        ],
+        "database": {
+          "cars": {
+            "updated": {
+              "cars_1": {
+                "efficiency": 0.13125
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

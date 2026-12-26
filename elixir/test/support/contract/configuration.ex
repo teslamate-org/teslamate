@@ -20,7 +20,6 @@ defmodule TeslaMate.Contract.Configuration do
   @behaviour TeslaMate.Contract
 
   import ExUnit.CaptureIO, only: [with_io: 1]
-  import ExUnit.Callbacks, only: [on_exit: 1]
 
   alias TeslaMate.Contract
 
@@ -119,11 +118,8 @@ defmodule TeslaMate.Contract.Configuration do
   defp port(port), do: port
 
   defp import_directory(files) do
-    directory =
-      Path.join(System.tmp_dir!(), "contract_import_#{System.unique_integer([:positive])}")
-
+    directory = Contract.directory()
     File.mkdir_p!(directory)
-    on_exit(fn -> File.rm_rf!(directory) end)
     for file <- files, do: File.write!(Path.join(directory, file), "")
     directory
   end
