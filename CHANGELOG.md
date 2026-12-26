@@ -2,6 +2,11 @@
 
 ## [unreleased]
 
+Under the hood, the Rust rewrite now has its safety net. 1,073 contract cases and 291 replayed scenarios pin what TeslaMate does today: what it asks Tesla and when, your drives, charges and their costs, MQTT, the import, every log message and every text on its pages.
+They are plain JSON, so the Elixir code and the Rust port are checked against the same cases, and the port only takes over once it does the same (#6163).
+
+Writing them uncovered 32 bugs, which we will fix over the coming releases ([full list](https://github.com/teslamate-org/teslamate/pull/6163)). Most need an unusual setting or an unusual answer from Tesla.
+
 ### New features
 
 - feat(nix): add the options `mqtt.user` and `mqtt.tls.enable` to the NixOS module and document `MQTT_PASSWORD` for the secrets file (#6130 - @JakobLichterfeld)
