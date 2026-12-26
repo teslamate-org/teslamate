@@ -26,6 +26,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - test(contract): pin every log message, limit and waiting time, and the start with its migrations, so that the Rust port has a test for each line it has to reproduce (#6163 - @JakobLichterfeld)
 - test(characterization): pin when a car is polled, what it is asked for and what is logged, so that the Rust port keeps no car awake that Elixir lets sleep (#6163 - @JakobLichterfeld)
 - test(contract): pin what every page says, in English and in all other languages, so that users of the Rust port find each text, unit and default where it was (#6163 - @JakobLichterfeld)
+- build(deps): update flake.lock (#6173)
 
 #### Dashboards
 
