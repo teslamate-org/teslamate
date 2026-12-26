@@ -1594,7 +1594,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Drive Stats",
   "weekStart": "",
   "version": 1,

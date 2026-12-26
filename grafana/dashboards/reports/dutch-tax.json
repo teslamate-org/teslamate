@@ -447,7 +447,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Drives - Dutch tax",
   "weekStart": "",
   "version": 1,

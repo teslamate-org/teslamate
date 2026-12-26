@@ -377,7 +377,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Charge Level",
   "weekStart": "",
   "version": 1,

@@ -2812,7 +2812,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Trip",
   "weekStart": "",
   "version": 1,

@@ -756,7 +756,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Temperatures",
   "weekStart": "",
   "version": 2,
