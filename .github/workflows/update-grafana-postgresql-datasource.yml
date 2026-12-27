@@ -1,9 +1,8 @@
 ---
 # Points the NixOS module's Grafana PostgreSQL data source plugin at the newest
 # release on grafana.com that is compatible with the Grafana of the flake's
-# nixpkgs, and opens a pull request when it changed. Neither Dependabot nor the
-# flake.lock update covers it, as its version and hashes live in
-# nix/grafana-postgresql-datasource.json.
+# nixpkgs, and opens a pull request when it changed. Dependabot does not cover
+# it, as its version and hashes live in nix/grafana-postgresql-datasource.json.
 name: Update Grafana PostgreSQL data source
 on:
   workflow_dispatch:

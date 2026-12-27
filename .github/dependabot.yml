@@ -47,6 +47,20 @@ updates:
     cooldown:
       default-days: 7
 
+  # Updates the flake inputs in flake.lock. They share this one file and are
+  # built and tested together, so they come as one pull request.
+  - package-ecosystem: "nix"
+    directory: "/"
+    groups:
+      flake-inputs:
+        patterns:
+          - "*"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: "github-actions"
     directories:
       - "/"
