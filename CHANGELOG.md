@@ -27,6 +27,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - test(characterization): pin when a car is polled, what it is asked for and what is logged, so that the Rust port keeps no car awake that Elixir lets sleep (#6163 - @JakobLichterfeld)
 - test(contract): pin what every page says, in English and in all other languages, so that users of the Rust port find each text, unit and default where it was (#6163 - @JakobLichterfeld)
 - build(deps): update flake.lock (#6173)
+- ci(deps): let Dependabot update flake.lock instead of a separate workflow, so that CI runs on these pull requests without reopening them and stale Nix hashes are committed automatically (#6176 - @JakobLichterfeld)
 
 #### Dashboards
 
