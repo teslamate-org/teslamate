@@ -37,7 +37,10 @@
         path = ../..;
         name = srcName;
       };
-      version = lib.trim (builtins.readFile "${src}/VERSION");
+      # Files needed during evaluation, here and in assetsRoot below, are read
+      # from the source tree, not from src: `nix flake check --no-build` does
+      # not write to the store, so src may not exist there.
+      version = lib.trim (builtins.readFile ../../VERSION);
       # The commit shown next to the version, as TeslaMate.Version.Revision
       # expects it: the full hash, with -dirty for uncommitted changes. A flake
       # from a path: or tarball source has neither, and the version then shows
@@ -57,7 +60,7 @@
       };
 
       nodejs = pkgs.nodejs;
-      assetsRoot = src + "/elixir/assets";
+      assetsRoot = ../../elixir/assets;
 
       # Every npm dependency is fetched from the integrity hashes in
       # assets/package-lock.json, which is why this needs no aggregate hash of
