@@ -31,6 +31,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - fix(nix): read VERSION and the npm lock files from the source tree, as `nix flake check --no-build` failed for configurations using the NixOS module when the source was not in the Nix store (#6180 - @JakobLichterfeld)
 - build(deps): bump the actions-deps group across 1 directory with 2 updates (#6179)
 - build(deps-dev): bump sass from 1.109.0 to 2.2.0 in /elixir/assets (#6177)
+- build(deps-dev): bump meck from 1.2.0 to 1.3.0 in /elixir (#6178)
 
 #### Dashboards
 
