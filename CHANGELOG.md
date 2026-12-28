@@ -28,6 +28,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - test(contract): pin what every page says, in English and in all other languages, so that users of the Rust port find each text, unit and default where it was (#6163 - @JakobLichterfeld)
 - build(deps): update flake.lock (#6173)
 - ci(deps): let Dependabot update flake.lock instead of a separate workflow, so that CI runs on these pull requests without reopening them and stale Nix hashes are committed automatically (#6176 - @JakobLichterfeld)
+- fix(nix): read VERSION and the npm lock files from the source tree, as `nix flake check --no-build` failed for configurations using the NixOS module when the source was not in the Nix store (#6180 - @JakobLichterfeld)
 
 #### Dashboards
 
