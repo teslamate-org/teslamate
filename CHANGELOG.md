@@ -33,6 +33,8 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - build(deps): bump the actions-deps group across 1 directory with 2 updates (#6179)
 - build(deps-dev): bump sass from 1.109.0 to 2.2.0 in /elixir/assets (#6177)
 - build(deps-dev): bump meck from 1.2.0 to 1.3.0 in /elixir (#6178)
+- sec(deps): bump the Docker builder to Elixir 1.20.5 with Erlang/OTP 29.2.1, so that the Docker image contains their security fixes, such as for CVE-2026-128875 (#6183 - @WinkelB)
+- build(deps): bump elixir from 1.20.4-otp-29 to 1.20.5-otp-29 in ci and docs, so that CI tests the version the Docker image ships (#6183 - @JakobLichterfeld)
 
 #### Dashboards
 
