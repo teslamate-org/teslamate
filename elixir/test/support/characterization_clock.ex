@@ -48,6 +48,12 @@ defmodule TeslaMate.Characterization.Clock do
     interval
   end
 
+  @doc "Whether the vehicle has set an interval since the last `take_interval/0`."
+  def interval_set? do
+    [{:interval, interval}] = :ets.lookup(@table, :interval)
+    interval != nil
+  end
+
   @doc "From now on, a timer the vehicle sets does not elapse."
   def hold_timers do
     :ets.insert(@table, {:timers_held?, true})

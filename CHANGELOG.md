@@ -2,7 +2,7 @@
 
 ## [unreleased]
 
-Under the hood, the Rust rewrite now has its safety net. 1,073 contract cases and 293 replayed scenarios pin what TeslaMate does today: what it asks Tesla and when, your drives, charges and their costs, MQTT, the import, every log message and every text on its pages.
+Under the hood, the Rust rewrite now has its safety net. 1,073 contract cases and 295 replayed scenarios pin what TeslaMate does today: what it asks Tesla and when, your drives, charges and their costs, MQTT, the import, every log message and every text on its pages.
 They are plain JSON, so the Elixir code and the Rust port are checked against the same cases, and the port only takes over once it does the same (#6163).
 
 Writing them uncovered 32 bugs, which we will fix over the coming releases ([full list](https://github.com/teslamate-org/teslamate/pull/6163)). Most need an unusual setting or an unusual answer from Tesla.
@@ -35,7 +35,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - build(deps-dev): bump meck from 1.2.0 to 1.3.0 in /elixir (#6178)
 - sec(deps): bump the Docker builder to Elixir 1.20.5 with Erlang/OTP 29.2.1, so that the Docker image contains their security fixes, such as for CVE-2026-128875 (#6183 - @WinkelB)
 - build(deps): bump elixir from 1.20.4-otp-29 to 1.20.5-otp-29 in ci and docs, so that CI tests the version the Docker image ships (#6183 - @JakobLichterfeld)
-- test(characterization): replay a user resuming logging between two polls, the usual case, so that the Rust port is checked against it, and let the answer to a running poll always come first, as three replays failed at random on a busy machine (#6184 - @JakobLichterfeld)
+- test(characterization): replay a user resuming logging and the first stream data between two polls, where they usually arrive, so that the Rust port is checked against it, and let the answer to a running poll always come first, as three replays failed at random on a busy machine (#6184 - @JakobLichterfeld)
 
 #### Dashboards
 

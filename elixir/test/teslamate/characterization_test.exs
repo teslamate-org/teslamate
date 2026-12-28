@@ -613,55 +613,105 @@ defmodule TeslaMate.CharacterizationTest do
     assert Clock.fetch_timeout(1, :seconds) == 1
   end
 
-  @tag :capture_log
-  test "a call between polls that leads to no poll fails with the state" do
-    :ok = Clock.reset(1_704_067_200_000)
-    vehicle = start_supervised!({Agent, fn -> {:online, %{}} end})
+  @between_polls {:between_polls, [{:call_delivery, :resume_logging}]}
+  @online {:ok, %TeslaApi.Vehicle{state: "online"}}
 
-    {api, down} =
-      start_monitored_api(vehicle, [
-        {:ok, %TeslaApi.Vehicle{state: "online"}},
-        {:call_delivery, {:between_polls, :resume_logging}}
-      ])
+  defmodule IdleVehicle do
+    @moduledoc "An online vehicle that waits for its next poll whatever happens."
+    use GenServer
 
-    poll = Task.async(fn -> ApiMock.get_vehicle(api, 42) end)
-    assert {:ok, %TeslaApi.Vehicle{state: "online"}} = Task.await(poll)
+    def start_link(name), do: GenServer.start_link(__MODULE__, nil, name: name)
 
-    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
-    assert message =~ "resume_logging between polls leads to no poll in :online"
+    @impl true
+    def init(nil), do: {:ok, {:online, %{task: nil}}}
+
+    @impl true
+    def handle_call(:resume_logging, _from, state), do: {:reply, :ok, state}
+  end
+
+  for {name, delivery} <- [
+        {"call", {:call_delivery, :resume_logging}},
+        {"frame", {:stream_delivery, {:frame, "1704067200000,,,,,,,,,,,,", :time}}}
+      ] do
+    @tag :capture_log
+    test "a #{name} between polls that leads to no poll fails with the state" do
+      :ok = Clock.reset(1_704_067_200_000)
+      start_supervised!({IdleVehicle, :idle_vehicle})
+      delivery = {:between_polls, [unquote(Macro.escape(delivery))]}
+      {api, down} = start_monitored_api(:idle_vehicle, [@online, delivery])
+      {:ok, _stub} = ApiMock.stream(api, 1000, fn _data -> :ok end)
+
+      assert @online = Task.await(Task.async(fn -> ApiMock.get_vehicle(api, 42) end))
+
+      assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _}}
+      assert message =~ "the event between polls leads to no poll in :online"
+    end
   end
 
   @tag :capture_log
-  test "a call between polls within a poll that asks twice fails" do
+  test "an event between polls within a poll that asks twice fails" do
     :ok = Clock.reset(1_704_067_200_000)
+    {api, down} = start_monitored_api(:no_vehicle, [@online, @between_polls, @online])
 
-    {api, down} =
-      start_monitored_api(:no_vehicle, [
-        {:ok, %TeslaApi.Vehicle{state: "online"}},
-        {:call_delivery, {:between_polls, :resume_logging}},
-        {:ok, %TeslaApi.Vehicle{state: "online"}}
-      ])
-
-    assert {:ok, %TeslaApi.Vehicle{state: "online"}} = ApiMock.get_vehicle(api, 42)
+    assert @online = ApiMock.get_vehicle(api, 42)
     assert {{%RuntimeError{}, _}, _call} = catch_exit(ApiMock.get_vehicle_with_state(api, 42))
 
     assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
-    assert message =~ "resume_logging between polls is declared within a poll"
+    assert message =~ "the event between polls is declared within a poll"
   end
 
-  @tag :tmp_dir
-  test "between_polls next to another call raises", %{tmp_dir: tmp} do
-    t0 = 1_704_067_200_000
+  # Without an interval, the next poll runs as soon as the vehicle has processed
+  # the answer. Either the vehicle shows it or its request arrives first.
+  @tag :capture_log
+  test "an event between polls fails if the vehicle already polls again" do
+    :ok = Clock.reset(1_704_067_200_000)
+    vehicle = start_supervised!({Agent, fn -> {{:suspended, :online}, %{task: :running}} end})
+    {api, down} = start_monitored_api(vehicle, [@online, @between_polls])
 
-    scenario =
-      base_scenario("between_polls key probe", [
-        park_event(t0),
-        %{"call" => "suspend_logging", "between_polls" => true},
-        park_event(t0 + 10_000)
-      ])
+    assert @online = Task.await(Task.async(fn -> ApiMock.get_vehicle(api, 42) end))
 
-    assert_raise ArgumentError, ~r/"between_polls" is true next to a resume_logging call/, fn ->
-      Characterization.record_pair(tmp_pair(tmp, "between_polls_key", scenario))
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "the event between polls finds no pause"
+  end
+
+  @tag :capture_log
+  test "an event between polls fails if the request of the next poll arrives before it" do
+    :ok = Clock.reset(1_704_067_200_000)
+    {api, down} = start_monitored_api(:no_vehicle, [@online, @between_polls, @online])
+
+    assert @online = ApiMock.get_vehicle(api, 42)
+    next_poll = Task.async(fn -> catch_exit(ApiMock.get_vehicle(api, 42)) end)
+    assert {{%RuntimeError{}, _}, _call} = Task.await(next_poll)
+
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "the event between polls finds no pause"
+  end
+
+  for {name, event} <- [
+        {"a suspend_logging call", %{"call" => "suspend_logging"}},
+        {"a running_poll",
+         %{"call" => "resume_logging", "running_poll" => %{"error" => "timeout"}}},
+        {"a vehicle", %{"vehicle" => %{"state" => "asleep"}}},
+        {"a snapshot", %{"snapshot" => true, "vehicle" => %{"state" => "asleep"}}},
+        {"an error", %{"error" => "timeout"}},
+        {"a stream_control", %{"stream_control" => "inactive"}},
+        {"a stream frame and a request", %{"stream" => "1704067200000", "request" => "state"}},
+        {"a clock", %{"clock" => 1_704_067_200_000}}
+      ] do
+    @tag :tmp_dir
+    test "between_polls next to #{name} raises", %{tmp_dir: tmp} do
+      t0 = 1_704_067_200_000
+
+      scenario =
+        base_scenario("between_polls key probe", [
+          park_event(t0),
+          Map.put(unquote(Macro.escape(event)), "between_polls", true),
+          park_event(t0 + 10_000)
+        ])
+
+      assert_raise ArgumentError, ~r/"between_polls" is true next to a resume_logging call/, fn ->
+        Characterization.record_pair(tmp_pair(tmp, "between_polls_key", scenario))
+      end
     end
   end
 

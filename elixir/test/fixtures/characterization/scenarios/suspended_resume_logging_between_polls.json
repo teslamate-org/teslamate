@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Suspended (streaming): the user resumes logging while no poll is running, the usual case, as minutes lie between two polls of a suspended vehicle. The vehicle returns to online at once and polls 1 s later instead of at the end of the 10 minutes. In suspended_resume_logging a poll is running at that moment.",
+  "description": "Suspended (streaming), the default settings: TeslaMate starts, a frame with a numeric power proves the car really online and the vehicle goes online. After three idle minutes it suspends logging, the poll 10 minutes later only asks for the state and finds the car still online, then the user resumes logging while no poll is running, the usual case. The vehicle is online as of the click, which is the third since, and asks for the data 1 s later instead of for the state at the end of the interval. The click counts as activity, so that poll does not suspend logging again. In suspended_resume_logging a poll is running at that moment.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067200000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -60,9 +71,7 @@
       }
     },
     {
-      "call": "suspend_logging"
-    },
-    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -70,14 +79,14 @@
           "charging_state": "Disconnected",
           "est_battery_range": 230.5,
           "ideal_battery_range": 250.0,
-          "timestamp": 1704067210000,
+          "timestamp": 1704067410000,
           "usable_battery_level": 79
         },
         "climate_state": {
           "inside_temp": 18.0,
           "is_climate_on": false,
           "outside_temp": 12.5,
-          "timestamp": 1704067210000
+          "timestamp": 1704067410000
         },
         "display_name": "blue",
         "drive_state": {
@@ -87,7 +96,7 @@
           "power": 0,
           "shift_state": null,
           "speed": null,
-          "timestamp": 1704067210000
+          "timestamp": 1704067410000
         },
         "id": 42,
         "state": "online",
@@ -95,7 +104,7 @@
           "car_type": "model3",
           "exterior_color": "DeepBlue",
           "spoiler_type": "None",
-          "timestamp": 1704067210000,
+          "timestamp": 1704067410000,
           "trim_badging": "74d",
           "wheel_type": "Pinwheel18"
         },
@@ -106,9 +115,19 @@
           "locked": true,
           "odometer": 10000.0,
           "sentry_mode": false,
-          "timestamp": 1704067210000
+          "timestamp": 1704067410000
         },
         "vin": "5YJ3E1EA1KF000001"
+      }
+    },
+    {
+      "clock": 1704068010000
+    },
+    {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
       }
     },
     {
@@ -116,6 +135,7 @@
       "call": "resume_logging"
     },
     {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -123,14 +143,14 @@
           "charging_state": "Disconnected",
           "est_battery_range": 230.5,
           "ideal_battery_range": 250.0,
-          "timestamp": 1704067230000,
+          "timestamp": 1704068011000,
           "usable_battery_level": 79
         },
         "climate_state": {
           "inside_temp": 18.0,
           "is_climate_on": false,
           "outside_temp": 12.5,
-          "timestamp": 1704067230000
+          "timestamp": 1704068011000
         },
         "display_name": "blue",
         "drive_state": {
@@ -140,7 +160,7 @@
           "power": 0,
           "shift_state": null,
           "speed": null,
-          "timestamp": 1704067230000
+          "timestamp": 1704068011000
         },
         "id": 42,
         "state": "online",
@@ -148,7 +168,7 @@
           "car_type": "model3",
           "exterior_color": "DeepBlue",
           "spoiler_type": "None",
-          "timestamp": 1704067230000,
+          "timestamp": 1704068011000,
           "trim_badging": "74d",
           "wheel_type": "Pinwheel18"
         },
@@ -159,12 +179,13 @@
           "locked": true,
           "odometer": 10000.0,
           "sentry_mode": false,
-          "timestamp": 1704067230000
+          "timestamp": 1704068011000
         },
         "vin": "5YJ3E1EA1KF000001"
       }
     },
     {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -172,14 +193,14 @@
           "charging_state": "Disconnected",
           "est_battery_range": 230.5,
           "ideal_battery_range": 250.0,
-          "timestamp": 1704067240000,
+          "timestamp": 1704068041000,
           "usable_battery_level": 79
         },
         "climate_state": {
           "inside_temp": 18.0,
           "is_climate_on": false,
           "outside_temp": 12.5,
-          "timestamp": 1704067240000
+          "timestamp": 1704068041000
         },
         "display_name": "blue",
         "drive_state": {
@@ -189,7 +210,7 @@
           "power": 0,
           "shift_state": null,
           "speed": null,
-          "timestamp": 1704067240000
+          "timestamp": 1704068041000
         },
         "id": 42,
         "state": "online",
@@ -197,7 +218,7 @@
           "car_type": "model3",
           "exterior_color": "DeepBlue",
           "spoiler_type": "None",
-          "timestamp": 1704067240000,
+          "timestamp": 1704068041000,
           "trim_badging": "74d",
           "wheel_type": "Pinwheel18"
         },
@@ -208,15 +229,15 @@
           "locked": true,
           "odometer": 10000.0,
           "sentry_mode": false,
-          "timestamp": 1704067240000
+          "timestamp": 1704068041000
         },
         "vin": "5YJ3E1EA1KF000001"
       }
     }
   ],
   "settings": {
-    "suspend_after_idle_min": 100000,
-    "suspend_min": 100000,
+    "suspend_after_idle_min": 15,
+    "suspend_min": 21,
     "use_streaming_api": true
   }
 }
