@@ -62,6 +62,29 @@ defmodule TeslaMate.CharacterizationHarnessTest do
     end
   end
 
+  describe "check_between_polls!/1" do
+    @between_polls {:call_delivery, {:between_polls, :resume_logging}}
+
+    test "a call between polls follows the answer that ends a poll" do
+      for answer <- [{:ok, :a}, {:snapshot, {:ok, :a}}, {:error, :timeout}] do
+        assert Characterization.check_between_polls!([answer, @between_polls, {:ok, :b}]) == :ok
+      end
+    end
+
+    test "it does not start a scenario, nor follow a delivery or a too_many_request" do
+      for before <- [
+            [],
+            [{:ok, :a}, {:clock_delivery, 1_704_067_500_000}],
+            [{:ok, :a}, {:call_delivery, :suspend_logging}],
+            [{:error, :too_many_request, 900}]
+          ] do
+        assert_raise RuntimeError, ~r/must follow the API event of the poll before it/, fn ->
+          Characterization.check_between_polls!(before ++ [@between_polls, {:ok, :b}])
+        end
+      end
+    end
+  end
+
   describe "two_call_cycle?/2" do
     test "only probe followed by strict fetch is one cycle" do
       assert Characterization.two_call_cycle?(:get_vehicle, :get_vehicle_with_state)

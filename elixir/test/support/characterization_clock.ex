@@ -13,6 +13,11 @@ defmodule TeslaMate.Characterization.Clock do
   asked for it is kept until the poll that follows (`take_interval/0`), so that
   a golden tells seconds from minutes. One replay runs at a time, so one ETS
   table holds it.
+
+  The collapsed intervals run on wall-clock time, and so does an answer of the
+  API mock. Which of the two comes first is up to the scenario, not to the load
+  of the machine: a timer set while the timers are held (`hold_timers/0`) does
+  not elapse. An interval of zero is no waiting time and elapses at once.
   """
 
   @behaviour TeslaMate.Vehicles.Vehicle.Clock
@@ -29,7 +34,7 @@ defmodule TeslaMate.Characterization.Clock do
       :ets.new(@table, [:named_table, :public, :set, read_concurrency: true])
     end
 
-    :ets.insert(@table, now: initial_ms, interval: nil)
+    :ets.insert(@table, now: initial_ms, interval: nil, timers_held?: false)
     :ok
   end
 
@@ -41,6 +46,26 @@ defmodule TeslaMate.Characterization.Clock do
     [{:interval, interval}] = :ets.lookup(@table, :interval)
     :ets.insert(@table, {:interval, nil})
     interval
+  end
+
+  @doc "From now on, a timer the vehicle sets does not elapse."
+  def hold_timers do
+    :ets.insert(@table, {:timers_held?, true})
+    :ok
+  end
+
+  @doc """
+  From now on, a timer the vehicle sets elapses. One set while the timers were
+  held stays as it is, until the vehicle replaces it.
+  """
+  def release_timers do
+    :ets.insert(@table, {:timers_held?, false})
+    :ok
+  end
+
+  def timers_held? do
+    [{:timers_held?, held?}] = :ets.lookup(@table, :timers_held?)
+    held?
   end
 
   @doc "Advances to a payload time; older payloads never move the clock back."
@@ -89,6 +114,6 @@ defmodule TeslaMate.Characterization.Clock do
   @impl true
   def fetch_timeout(n, unit) do
     :ets.insert(@table, {:interval, "#{n} #{Map.fetch!(%{seconds: "s", minutes: "min"}, unit)}"})
-    round(n)
+    if n > 0 and timers_held?(), do: :infinity, else: round(n)
   end
 end

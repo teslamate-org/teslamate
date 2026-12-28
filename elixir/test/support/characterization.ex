@@ -43,6 +43,7 @@ defmodule TeslaMate.Characterization do
           {"stream_control": "inactive"},
           {"call": "suspend_logging"},
           {"call": "resume_logging"},
+          {"call": "resume_logging", "between_polls": true},
           {"call": "summary"},
           {"call": {"update_car_settings": {"suspend_after_idle_min": 1, "suspend_min": 10}}},
           {"call": {"create_geofence": {"name": "Home", "latitude": 52.5, "longitude": 13.35, "radius": 100}}},
@@ -120,7 +121,13 @@ defmodule TeslaMate.Characterization do
   rate and queues an immediate fetch, which production drops while a fetch
   task is running (`Vehicle.handle_event/4` matches `task: nil`) — and at
   the serve boundary a fetch is always parked, so the declared payload is
-  served by that parked poll, not by a resume fetch. `summary` replies the
+  served by that parked poll, not by a resume fetch. With
+  `"between_polls": true` the user acts while no poll is running, as is the
+  rule when the car sleeps or is about to and minutes lie between two polls:
+  the declared payload is served by the poll that `resume_logging` leads to,
+  1 s later from suspended and at once from asleep or offline. The event
+  follows the API event of the poll before it and needs a vehicle in one of
+  these states. `summary` replies the
   `Summary` the UI would get, pinned as canonical JSON: keys sorted, `car`
   replaced by `"$car"`, `since` as the value the replay clock produced,
   `geofence` as its name — what the summary's consumers read of it —,
@@ -329,7 +336,12 @@ defmodule TeslaMate.Characterization do
   them as the vehicle set them, with what it asked for: `"15 s: vehicle_data"`
   or, 10 minutes later, first for the state and then for the data,
   `"10 min: state, vehicle_data"`. Asking for the data can keep a car awake. The
-  first poll follows no interval. The last one is the one after the last event.
+  first poll follows no interval, nor does one that `resume_logging` starts at
+  once. The last one is the one after the last event.
+
+  An answer takes less time than the shortest interval: while a poll waits for
+  it, no timer the vehicle sets elapses (`Clock.hold_timers/0`). A slower
+  answer, during which the next poll falls due and is dropped, is not replayed.
 
   A poll that runs while `suspend_logging` succeeds is not the vehicle's any
   more. It gets the payload of the strict fetch, or the error that
@@ -1308,6 +1320,13 @@ defmodule TeslaMate.Characterization do
         %{"stream_control" => control} ->
           {:stream_delivery, stream_control!(control)}
 
+        %{"call" => "resume_logging", "between_polls" => true} ->
+          {:call_delivery, {:between_polls, :resume_logging}}
+
+        %{"between_polls" => _} = event ->
+          raise ArgumentError,
+                ~s("between_polls" is true next to a resume_logging call, got #{inspect(event)})
+
         %{"call" => "suspend_logging", "running_poll" => %{"error" => reason}} ->
           {:call_delivery, {:suspend_logging, {:error, String.to_existing_atom(reason)}}}
 
@@ -1329,6 +1348,7 @@ defmodule TeslaMate.Characterization do
       end)
 
     check_clock_monotonic!(events)
+    check_between_polls!(events)
 
     case List.last(events) do
       {tag, _}
@@ -1399,6 +1419,30 @@ defmodule TeslaMate.Characterization do
 
     :ok
   end
+
+  # The poll before a call between polls is over with its answer. A delivery in
+  # between belongs to the next poll, and after a too_many_request the vehicle
+  # defers the poll the call leads to until the backoff is over.
+  @doc false
+  def check_between_polls!(events) do
+    for [before, {:call_delivery, {:between_polls, call}}] <-
+          Enum.chunk_every([nil | events], 2, 1, :discard),
+        not ends_poll?(before) do
+      raise "#{call} between polls must follow the API event of the poll before it, " <>
+              "which is no too_many_request"
+    end
+
+    :ok
+  end
+
+  defp ends_poll?(nil), do: false
+  defp ends_poll?({:error, :too_many_request, _retry_after}), do: false
+
+  defp ends_poll?({tag, _})
+       when tag in [:stream_delivery, :call_delivery, :clock_delivery, :repair_delivery],
+       do: false
+
+  defp ends_poll?(_api_event), do: true
 
   defp max_time(nil, ms), do: ms
   defp max_time(latest, ms), do: max(latest, ms)

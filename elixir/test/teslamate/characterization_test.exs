@@ -2,6 +2,7 @@ defmodule TeslaMate.CharacterizationTest do
   use TeslaMate.DataCase, async: false
 
   alias TeslaMate.Characterization
+  alias TeslaMate.Characterization.Clock
 
   test "no orphaned goldens" do
     assert Characterization.orphans() == []
@@ -581,6 +582,89 @@ defmodule TeslaMate.CharacterizationTest do
     end
   end
 
+  test "a timer set while the timers are held does not elapse" do
+    :ok = Clock.reset(1_704_067_200_000)
+    assert Clock.fetch_timeout(1, :seconds) == 1
+
+    :ok = Clock.hold_timers()
+    assert Clock.fetch_timeout(1, :seconds) == :infinity
+    assert Clock.take_interval() == "1 s"
+    assert Clock.fetch_timeout(0, :seconds) == 0
+
+    :ok = Clock.release_timers()
+    assert Clock.fetch_timeout(1, :seconds) == 1
+  end
+
+  # The order of an answer and a timer set meanwhile would otherwise depend on
+  # the load of the machine (resume_logging from suspended sets one of 1 s).
+  test "a poll holds the timers until it is answered" do
+    :ok = Clock.reset(1_704_067_200_000)
+    test_pid = self()
+
+    answer = fn ->
+      send(test_pid, {:while_polling, Clock.fetch_timeout(1, :seconds)})
+      {:ok, %TeslaApi.Vehicle{state: "asleep"}}
+    end
+
+    api = start_supervised!({ApiMock, events: [answer], pid: self(), vehicle: :no_vehicle})
+
+    assert {:ok, %TeslaApi.Vehicle{state: "asleep"}} = ApiMock.get_vehicle(api, 42)
+    assert_received {:while_polling, :infinity}
+    assert Clock.fetch_timeout(1, :seconds) == 1
+  end
+
+  @tag :capture_log
+  test "a call between polls that leads to no poll fails with the state" do
+    :ok = Clock.reset(1_704_067_200_000)
+    vehicle = start_supervised!({Agent, fn -> {:online, %{}} end})
+
+    {api, down} =
+      start_monitored_api(vehicle, [
+        {:ok, %TeslaApi.Vehicle{state: "online"}},
+        {:call_delivery, {:between_polls, :resume_logging}}
+      ])
+
+    poll = Task.async(fn -> ApiMock.get_vehicle(api, 42) end)
+    assert {:ok, %TeslaApi.Vehicle{state: "online"}} = Task.await(poll)
+
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "resume_logging between polls leads to no poll in :online"
+  end
+
+  @tag :capture_log
+  test "a call between polls within a poll that asks twice fails" do
+    :ok = Clock.reset(1_704_067_200_000)
+
+    {api, down} =
+      start_monitored_api(:no_vehicle, [
+        {:ok, %TeslaApi.Vehicle{state: "online"}},
+        {:call_delivery, {:between_polls, :resume_logging}},
+        {:ok, %TeslaApi.Vehicle{state: "online"}}
+      ])
+
+    assert {:ok, %TeslaApi.Vehicle{state: "online"}} = ApiMock.get_vehicle(api, 42)
+    assert {{%RuntimeError{}, _}, _call} = catch_exit(ApiMock.get_vehicle_with_state(api, 42))
+
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "resume_logging between polls is declared within a poll"
+  end
+
+  @tag :tmp_dir
+  test "between_polls next to another call raises", %{tmp_dir: tmp} do
+    t0 = 1_704_067_200_000
+
+    scenario =
+      base_scenario("between_polls key probe", [
+        park_event(t0),
+        %{"call" => "suspend_logging", "between_polls" => true},
+        park_event(t0 + 10_000)
+      ])
+
+    assert_raise ArgumentError, ~r/"between_polls" is true next to a resume_logging call/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "between_polls_key", scenario))
+    end
+  end
+
   @tag :tmp_dir
   test "a mismatch on a dated row names the event whose cycle created it", %{tmp_dir: tmp} do
     t0 = 1_704_067_200_000
@@ -686,6 +770,15 @@ defmodule TeslaMate.CharacterizationTest do
       golden_exists?: false,
       selftest?: false
     }
+  end
+
+  defp start_monitored_api(vehicle, events) do
+    api =
+      {ApiMock, events: events, pid: self(), vehicle: vehicle}
+      |> Supervisor.child_spec(restart: :temporary)
+      |> start_supervised!()
+
+    {api, Process.monitor(api)}
   end
 
   defp park_event(ts) do
