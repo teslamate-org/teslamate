@@ -114,7 +114,7 @@
             license = lib.licenses.agpl3Plus;
           };
         }
-        // lib.optionalAttrs (revision != null) { TESLAMATE_REVISION = revision; }
+        // lib.optionalAttrs (revision != null) { env.TESLAMATE_REVISION = revision; }
       );
     in
     {

@@ -15,6 +15,8 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 
 - sec(nix): let the Erlang node and epmd listen on loopback only, also when `teslamate-close-drive` or `teslamate-close-charge` starts epmd, as they were reachable on every address (#6137 - @JakobLichterfeld)
 - sec(docker): let the Erlang node and epmd in the Docker image listen on loopback only, as other containers in the same network could reach them (#6138 - @JakobLichterfeld)
+- fix(nix): read VERSION and the npm lock files from the source tree, as `nix flake check --no-build` failed for configurations using the NixOS module when the source was not in the Nix store (#6180 - @JakobLichterfeld)
+- fix(nix): show the commit next to the version again in builds with Nix, as it was always `unknown` (#6181 - @JakobLichterfeld)
 
 #### Build, CI, internal
 
@@ -28,7 +30,6 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - test(contract): pin what every page says, in English and in all other languages, so that users of the Rust port find each text, unit and default where it was (#6163 - @JakobLichterfeld)
 - build(deps): update flake.lock (#6173)
 - ci(deps): let Dependabot update flake.lock instead of a separate workflow, so that CI runs on these pull requests without reopening them and stale Nix hashes are committed automatically (#6176 - @JakobLichterfeld)
-- fix(nix): read VERSION and the npm lock files from the source tree, as `nix flake check --no-build` failed for configurations using the NixOS module when the source was not in the Nix store (#6180 - @JakobLichterfeld)
 - build(deps): bump the actions-deps group across 1 directory with 2 updates (#6179)
 - build(deps-dev): bump sass from 1.109.0 to 2.2.0 in /elixir/assets (#6177)
 - build(deps-dev): bump meck from 1.2.0 to 1.3.0 in /elixir (#6178)

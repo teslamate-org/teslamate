@@ -176,6 +176,14 @@
                     _, output = server.execute("teslamate-close-drive 1 2>&1")
                     assert "Ecto.NoResultsError" in output, output
 
+                # The package passes the commit to the build. If it does not
+                # arrive there, the version shows "unknown".
+                with subtest("the version shows the commit"):
+                    server.succeed(
+                        "journalctl --unit=teslamate.service"
+                        " | grep -E 'Version: .* [(][0-9a-f]{7}(-dirty)?[)]'"
+                    )
+
                 # ExecStop asks the running TeslaMate to stop. If it fails,
                 # systemd kills the process and the result is not "success".
                 with subtest("TeslaMate stops cleanly"):
