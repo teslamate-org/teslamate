@@ -37,6 +37,9 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - build(deps): bump elixir from 1.20.4-otp-29 to 1.20.5-otp-29 in ci and docs, so that CI tests the version the Docker image ships (#6183 - @JakobLichterfeld)
 - test(characterization): replay a user resuming logging and the first stream data between two polls, where they usually arrive, so that the Rust port is checked against it, and let the answer to a running poll always come first, as three replays failed at random on a busy machine (#6184 - @JakobLichterfeld)
 - test(characterization): replay streaming as in production, with the check for a real online at the start and stream data between two polls, so that the Rust port is checked against what TeslaMate really does (#6185 - @JakobLichterfeld)
+- ci: delete the images and caches of closed pull requests when a branch is deleted and every hour, so that they are also gone after a merge conflict or a build that finishes after the merge, and pull requests from forks no longer leave failed runs; those of a deleted branch are deleted together with it (#6186 - @JakobLichterfeld)
+- ci: let only main save the Nix and Grafana caches, so that they stay available to pull requests and speed up their checks (#6186 - @JakobLichterfeld)
+- ci: end the purpose in the Nix cache keys with an underscore, so that the Rust checks no longer restore the cache of the Rust database test (#6186 - @JakobLichterfeld)
 
 #### Dashboards
 
