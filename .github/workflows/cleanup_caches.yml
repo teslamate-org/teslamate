@@ -1,55 +1,87 @@
 name: Cleanup caches by a branch
 
+# Deletes the caches of every pull request that is not open and of a deleted
+# branch.
+#
+# No path filter for .github is needed: delete and schedule always run this file
+# as it is on main, never a version changed in a pull request. Starting it by
+# hand from another branch requires write access to the repository.
 on:
-  pull_request:
-    types:
-      - closed
-    paths:
-      - "**/*"
-      - "!.github/**" # Important: Exclude PRs related to .github from auto-run
-      - "!.github/workflows/**" # Important: Exclude PRs related to .github/workflows from auto-run
-      - "!.github/actions/**" # Important: Exclude PRs related to .github/actions from auto-run
+  delete: # merging a pull request deletes its branch
+  schedule:
+    - cron: "47 * * * *" # every hour, for pull requests from forks and those closed without deleting the branch
+  workflow_dispatch:
 
-# Only the newest cleanup run per pull request is kept. The group uses the
-# pull request number, not github.ref: for a merged pull request github.ref
-# is the base branch, so cleanups of different pull requests would cancel
-# each other.
+permissions: {}
+
+# Every run deletes the caches of closed pull requests, so only one runs at a
+# time. Runs queue, since each also deletes the caches of its own branch.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
-permissions:
-  contents: read
+  group: cleanup-caches
+  cancel-in-progress: false
+  queue: max
 
 jobs:
-  check_paths:
-    uses: $/.github/workflows/check_paths.yml
-
-  cleanup:
-    name: Delete caches when PR is closed
-    needs: check_paths
-    if: needs.check_paths.outputs.githubfolder == 'false'
+  # Only reads, so that its scripts run without write access.
+  find_closed_prs:
+    name: Find closed pull requests with caches
     runs-on: ubuntu-24.04
-    # Only this job deletes caches, so only it gets `actions: write`.
     permissions:
-      contents: read
-      actions: write # required to delete caches
-
+      actions: read # required to list the caches
+      pull-requests: read # required to list the open pull requests
+    outputs:
+      refs: ${{ steps.closed.outputs.refs }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Cleanup
+      # Runs before the open pull requests are listed, so that a pull request
+      # opened in between counts as open.
+      - name: List the pull requests with caches
+        id: cached
+        shell: bash
         run: |
-          echo "Fetching list of cache key"
-          cacheKeysForPR=$(gh cache list --repo "$REPO" --ref "$BRANCH" --limit 100 | cut -f 1 )
+          refs="$(gh cache list --limit 1000 --json ref --jq '[.[].ref | select(startswith("refs/pull/"))] | unique')"
+          echo "refs=${refs}" >> "$GITHUB_OUTPUT"
 
-          ## Setting this to not fail the workflow while deleting cache keys.
-          set +e
-          echo "Deleting caches..."
-          while IFS= read -r cacheKey; do
-              [ -n "$cacheKey" ] || continue
-              gh cache delete "$cacheKey" --repo "$REPO"
-          done <<<"$cacheKeysForPR"
-          echo "Done"
+      - name: Leave out the open pull requests
+        id: closed
+        shell: bash
+        env:
+          CACHED: ${{ steps.cached.outputs.refs }}
+        run: |
+          refs="$(gh pr list --state open --limit 1000 --json number --jq '(env.CACHED | fromjson) - [.[] | "refs/pull/\(.number)/merge"]')"
+          echo "refs=${refs}" >> "$GITHUB_OUTPUT"
+
+  closed_prs:
+    name: Delete caches of closed pull requests
+    needs: find_closed_prs
+    if: needs.find_closed_prs.outputs.refs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(needs.find_closed_prs.outputs.refs) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write # required to delete caches
+    steps:
+      - name: Delete the caches of the pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          BRANCH: refs/pull/${{ github.event.pull_request.number }}/merge
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ matrix.ref }}
+        run: gh cache delete --all --ref "$REF" --succeed-on-no-caches
+
+  deleted_branch:
+    name: Delete caches of the deleted branch
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write # required to delete caches
+    steps:
+      - name: Delete the caches of the branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REF: refs/heads/${{ github.event.ref }}
+        run: gh cache delete --all --ref "$REF" --succeed-on-no-caches

@@ -5,8 +5,8 @@ inputs:
     # Each job caches a different Nix closure (lint: treefmt + Elixir; rust:
     # rustc, cargo, clippy; rust-database: the TeslaMate package, the Rust
     # toolchain and sqlx-cli; reuse: reuse; nixos-test: the TeslaMate package and
-    # the NixOS test VM; nix-hashes: the mix deps fetch;
-    # grafana-postgresql-datasource: its update script;
+    # the NixOS test VM; nix-hashes: the mix deps fetch, never saved, see
+    # update-nix-hashes.yml; grafana-postgresql-datasource: its update script;
     # github-actions-security: zizmor; typos: typos). One shared key would
     # make the jobs overwrite each other's cache on every save, so every job
     # restores a closure the other job built and then rebuilds its own. The
@@ -15,7 +15,7 @@ inputs:
     # this repository goes through this action: a cache-nix-action configured
     # elsewhere with the prefix nix-<os>- matches every namespaced key and
     # restores other jobs' caches.
-    description: "Cache namespace, part of every cache key (e.g. lint, rust)"
+    description: "Cache namespace, part of every cache key (e.g. lint, rust), without underscores"
     required: true
 runs:
   using: "composite"
@@ -26,10 +26,15 @@ runs:
     - name: Nix binary cache
       uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
       with:
-        # restore and save a cache using this key
-        primary-key: nix-${{ runner.os }}-${{ inputs.purpose }}-${{ hashFiles('**/*.nix', '**/flake.lock', 'elixir/mix.lock', 'rust/Cargo.lock') }}
+        # restore and save a cache using this key. The underscore ends the
+        # purpose: with a dash, the restore prefix of rust would also match the
+        # keys of rust-database.
+        primary-key: nix-${{ runner.os }}-${{ inputs.purpose }}_${{ hashFiles('**/*.nix', '**/flake.lock', 'elixir/mix.lock', 'rust/Cargo.lock') }}
+        # Only main saves its caches and pull requests restore them, to stay
+        # within the repository's cache quota.
+        save: ${{ github.ref == 'refs/heads/main' }}
         # if there's no cache hit, restore a cache by this prefix
-        restore-prefixes-first-match: nix-${{ runner.os }}-${{ inputs.purpose }}-
+        restore-prefixes-first-match: nix-${{ runner.os }}-${{ inputs.purpose }}_
         # collect garbage until Nix store size (in bytes) is at most this number
         # before trying to save a new cache. Sized for the largest consumer, the
         # NixOS module test: built from an empty cache, its store holds 4.2 GB

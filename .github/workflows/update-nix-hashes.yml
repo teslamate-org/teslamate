@@ -64,6 +64,12 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
+      # There is no store cache to restore here: setup-nix saves caches only on
+      # main, and this workflow runs for pull requests. Running it on main just
+      # to fill the cache is not worth it. The helper below fetches the mix deps
+      # again on every run by design, and Nix downloads the rest prebuilt from
+      # cache.nixos.org about as fast as it restores a cache, which would take
+      # up 780 MB of the repository's cache quota.
       - name: Set up Nix and the store cache
         uses: $/.github/actions/setup-nix
         with:

@@ -1,68 +1,98 @@
 name: Purge PR images
 
+# Deletes the images of every pull request that is not open, the build caches of
+# every branch that does not exist, and the images of a deleted branch.
+#
+# No path filter for .github is needed: delete and schedule always run this file
+# as it is on main, never a version changed in a pull request. Starting it by
+# hand from another branch requires write access to the repository.
 on:
-  pull_request:
-    types:
-      - closed
-    paths:
-      - "**/*"
-      - "!.github/**" # Important: Exclude PRs related to .github from auto-run
-      - "!.github/workflows/**" # Important: Exclude PRs related to .github/workflows from auto-run
-      - "!.github/actions/**" # Important: Exclude PRs related to .github/actions from auto-run
+  delete: # merging a pull request deletes its branch
+  schedule:
+    # every hour, for pull requests closed without deleting the branch and for
+    # builds that finish after their branch is deleted
+    - cron: "17 * * * *"
+  workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
+
+# The cleanup action is not safe to run in parallel against the same package
+# (see its README), so every workflow that runs it shares this group. Runs
+# queue, since each has its own effect.
+concurrency:
+  group: ghcr-cleanup
+  cancel-in-progress: false
+  queue: max
 
 jobs:
-  check_paths:
-    uses: $/.github/workflows/check_paths.yml
-
-  check_if_pr_from_outside_repo:
-    needs: check_paths
-    if: needs.check_paths.outputs.githubfolder == 'false'
-    uses: $/.github/workflows/check_if_pr_from_outside_repo.yml
-
-  purge-pr-package:
-    name: Delete images from ghcr.io when PR is closed
-    needs:
-      - check_paths
-      - check_if_pr_from_outside_repo
-    if: needs.check_paths.outputs.githubfolder == 'false' && needs.check_if_pr_from_outside_repo.outputs.is_pr_from_outside_repo == 'false'
+  # Only reads, so that no script runs with write access to the packages.
+  tags:
+    name: Determine the image tags to keep and to delete
     runs-on: ubuntu-24.04
-    # Only this job deletes images, so only it gets `packages: write`.
     permissions:
-      contents: read
-      packages: write # required to delete images and build caches from ghcr.io
-    # The cleanup action is not safe to run in parallel against the same
-    # package (see its README), so every job that runs it shares this group.
-    # Each run has its own effect, so runs queue instead of being cancelled
-    # or dropped.
-    concurrency:
-      group: ghcr-cleanup
-      cancel-in-progress: false
-      queue: max
-
+      contents: read # required to list the existing branches and releases
+      pull-requests: read # required to list the open pull requests
+    outputs:
+      open_prs: ${{ steps.open_prs.outputs.tags }}
+      existing_refs: ${{ steps.existing_refs.outputs.tags }}
+      deleted_branch: ${{ steps.deleted_branch.outputs.tag }}
+      run_attempt: ${{ github.run_attempt }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: normalize version name to a valid string
-        # convert backslashes to dashes, so for example dependabot/x/y/z-1.2.3 works
-        id: normalize_version
+      # Every pull request image and build cache whose tag is missing from the
+      # next two lists is deleted, so a failed request has to fail the step.
+      - name: List the image tags of open pull requests
+        id: open_prs
+        shell: bash
+        run: |
+          tags="$(gh pr list --state open --limit 1000 --json number --jq '[.[] | "pr-\(.number)"] | join(",")')"
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+
+      - name: List the image and build cache tags of existing branches and releases
+        # A release build saves a build cache as well, named after the release.
+        # The wildcard stands for the platform.
+        id: existing_refs
         shell: bash
         env:
-          VERSION: ${{ github.head_ref }}
+          # Converts names like docker/metadata-action does, so for example
+          # dependabot/x/y/z-1.2.3 becomes dependabot-x-y-z-1.2.3.
+          TO_IMAGE_TAGS: '.[].ref | sub("^refs/(heads|tags)/"; "") | gsub("[^a-zA-Z0-9._-]+"; "-") | ., "buildcache-*-\(.)"'
         run: |
-          NORMALIZED_VERSION="${VERSION//\//-}"
-          echo "normalized_version=${NORMALIZED_VERSION}" >> "$GITHUB_OUTPUT"
+          branches="$(gh api "repos/${GH_REPO}/git/matching-refs/heads/" --paginate --jq "$TO_IMAGE_TAGS")"
+          releases="$(gh api "repos/${GH_REPO}/git/matching-refs/tags/" --paginate --jq "$TO_IMAGE_TAGS")"
+          tags="${branches}"$'\n'"${releases}"
+          echo "tags=${tags//$'\n'/,}" >> "$GITHUB_OUTPUT"
 
+      - name: Convert the name of the deleted branch to its image tag
+        # Same conversion as above.
+        id: deleted_branch
+        if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+        shell: bash
+        env:
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          tag="$(sed -E 's/[^a-zA-Z0-9._-]+/-/g' <<< "$BRANCH")"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+  purge:
+    name: Delete images and build caches from ghcr.io
+    needs: tags
+    # "Re-run failed jobs" reuses the lists of an earlier attempt, which would
+    # delete the images of pull requests opened since then. The job is skipped
+    # in that case; "Re-run all jobs" creates the lists again.
+    if: needs.tags.outputs.run_attempt == github.run_attempt
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write # required to delete images and build caches from ghcr.io
+    steps:
+      # A build started by hand tags its image with the branch name. No pattern
+      # matches these images, so they are deleted only when the branch is.
       - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
-        name: Delete images for teslamate and teslamate/grafana from ghcr.io
+        name: Delete images and build caches no longer needed from ghcr.io
         with:
           packages: "teslamate,teslamate/grafana"
           token: ${{ secrets.GITHUB_TOKEN }}
-          delete-tags: "pr-${{ github.event.pull_request.number }}"
-
-      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
-        name: Delete build cache images for teslamate from ghcr.io
-        with:
-          packages: "teslamate"
-          token: ${{ secrets.GITHUB_TOKEN }}
-          delete-tags: "buildcache-arm64-${{ steps.normalize_version.outputs.normalized_version }},buildcache-amd64-${{ steps.normalize_version.outputs.normalized_version }}"
+          delete-tags: "pr-*,buildcache-*,${{ needs.tags.outputs.deleted_branch }}"
+          exclude-tags: "${{ needs.tags.outputs.open_prs }},${{ needs.tags.outputs.existing_refs }}"

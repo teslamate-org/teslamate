@@ -47,7 +47,9 @@ runs:
         provenance: false
         sbom: false
         cache-from: type=gha
-        cache-to: type=gha,mode=max
+        # Only main saves its layers and pull requests restore them, to stay
+        # within the repository's cache quota.
+        cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
     - name: Attest grafana provenance
       # grafana is a single multi-arch build, so steps.build.outputs.digest is
       # the manifest-list digest that `gh attestation verify oci://...:tag`
