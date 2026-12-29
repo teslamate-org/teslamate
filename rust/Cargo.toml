@@ -55,8 +55,10 @@ tokio-rustls = { version = "0.26", default-features = false, features = [
     "tls12",
     "logging",
 ] }
-gethostname = "1.1.0"
-rustls-native-certs = "0.8.1"
+# The root certificates of Mozilla, which the OpenTelemetry exporter uses, too.
+webpki-roots = "1"
+# The random part of the client id. The version and the feature sqlx uses.
+rand = { version = "0.10", default-features = false, features = ["thread_rng"] }
 
 clap = { version = "4.6.7", features = ["derive", "env"] }
 thiserror = "2"
@@ -84,6 +86,8 @@ opentelemetry-appender-tracing = "0.33"
 # packets from.
 bytes = "1"
 tokio = { version = "1", features = ["io-util", "net"] }
+# Creates the key of that broker for TLS.
+ring = "0.17"
 # Reads the Grafana dashboard JSON in src/db/tests/vampire_drain.rs and
 # src/db/tests/drives.rs, and the characterization goldens in
 # src/db/tests/close_drive.rs.

@@ -120,9 +120,12 @@ fn report(error: &ConnectionError) {
         ConnectionError::ConnectionRefused(reason) => {
             error!(?reason, "MQTT broker refuses the connection");
         }
-        // A broker without MQTT 5 ends up here, too: it answers in a format
-        // that rumqttc does not read.
-        error => warn!(%error, "MQTT connection failed; the broker has to support MQTT 5"),
+        // The broker was reached. One without MQTT 5 answers in a format that
+        // rumqttc does not read.
+        ConnectionError::MqttState(error) => {
+            warn!(%error, "MQTT connection failed; the broker has to support MQTT 5");
+        }
+        error => warn!(%error, "MQTT connection failed"),
     }
 }
 

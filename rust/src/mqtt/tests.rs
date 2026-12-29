@@ -13,17 +13,34 @@ use std::{
 };
 
 use bytes::BytesMut;
-use rumqttc::v5::{
-    MqttOptions,
-    mqttbytes::{
-        Error as DecodeError, QoS,
-        v5::{
-            ConnAck, ConnAckProperties, ConnectReturnCode, Packet, PubAck, PubAckReason, Publish,
+use ring::{
+    rand::SystemRandom,
+    signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair},
+};
+use rumqttc::{
+    tokio_rustls::{
+        TlsAcceptor,
+        rustls::{
+            ServerConfig, SupportedProtocolVersion,
+            crypto::ring::{default_provider, sign::any_supported_type},
+            pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer},
+            sign::{CertifiedKey, SingleCertAndKey},
+            version::{TLS12, TLS13},
+        },
+    },
+    v5::{
+        MqttOptions,
+        mqttbytes::{
+            Error as DecodeError, QoS,
+            v5::{
+                ConnAck, ConnAckProperties, Connect, ConnectReturnCode, Login, Packet, PubAck,
+                PubAckReason, Publish,
+            },
         },
     },
 };
 use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
+    io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt},
     net::{TcpListener, TcpStream},
     time::{sleep, timeout},
 };
@@ -31,9 +48,10 @@ use tracing::subscriber::DefaultGuard;
 use tracing_subscriber::fmt::MakeWriter;
 
 use super::{
-    Publisher, Retain,
+    Config, Publisher, Retain,
     connection::{self, Backoff},
     outbox::Outbox,
+    start,
 };
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -64,17 +82,27 @@ impl Broker {
         Ok(Publisher { outbox })
     }
 
+    /// The settings of the app with this broker as the only one that is set.
+    fn config(&self) -> Result<Config> {
+        Ok(Config {
+            username: None,
+            password: None,
+            tls: false,
+            tls_accept_invalid_certs: false,
+            host: "127.0.0.1".to_owned(),
+            port: Some(self.0.local_addr()?.port()),
+        })
+    }
+
+    async fn stream(&self) -> Result<TcpStream> {
+        Ok(timeout(LIMIT, self.0.accept()).await??.0)
+    }
+
     /// The next client, whose request to connect is not answered yet.
     async fn client(&self) -> Result<Client> {
-        let (stream, _) = timeout(LIMIT, self.0.accept()).await??;
-        let mut client = Client {
-            stream,
-            received: BytesMut::new(),
-        };
-        match client.packet().await? {
-            Packet::Connect(..) => Ok(client),
-            packet => Err(format!("not a request to connect: {packet:?}").into()),
-        }
+        let stream = self.stream().await?;
+        let (client, ..) = Client::new(stream).await?;
+        Ok(client)
     }
 
     /// The next client, connected.
@@ -89,12 +117,24 @@ const fn backoff() -> Backoff {
     Backoff::new(Duration::from_millis(10), Duration::from_millis(10))
 }
 
-struct Client {
-    stream: TcpStream,
+struct Client<S = TcpStream> {
+    stream: S,
     received: BytesMut,
 }
 
-impl Client {
+impl<S: AsyncRead + AsyncWrite + Unpin> Client<S> {
+    /// The client at the other end of `stream` and its request to connect.
+    async fn new(stream: S) -> Result<(Self, Connect, Option<Login>)> {
+        let mut client = Self {
+            stream,
+            received: BytesMut::new(),
+        };
+        match client.packet().await? {
+            Packet::Connect(request, None, login) => Ok((client, request, login)),
+            packet => Err(format!("not a request to connect: {packet:?}").into()),
+        }
+    }
+
     async fn packet(&mut self) -> Result<Packet> {
         timeout(LIMIT, async {
             loop {
@@ -470,7 +510,7 @@ async fn says_that_the_broker_has_to_support_mqtt_5() -> Result<()> {
 
     let mut client = broker.connected().await?;
     assert_eq!(client.acknowledged().await?, "state=online");
-    let warning = "WARN MQTT connection failed; the broker has to support MQTT 5";
+    let warning = "WARN MQTT connection failed; the broker has to support MQTT 5 error=";
     assert!(
         logs.lines()
             .first()
@@ -534,5 +574,120 @@ async fn a_crash_ends_neither_the_program_nor_the_delivery() -> Result<()> {
             .first()
             .is_some_and(|line| line.starts_with("ERROR MQTT client crashed error="))
     );
+    Ok(())
+}
+
+/// As in `elixir/test/fixtures/contracts/mqtt_connection.json`, apart from the
+/// version of the protocol.
+#[tokio::test]
+async fn asks_for_a_connection_like_the_elixir_app() -> Result<()> {
+    let broker = Broker::start().await?;
+    let _publisher = start(broker.config()?)?;
+
+    let (mut client, request, login) = Client::new(broker.stream().await?).await?;
+    assert!(request.client_id.starts_with("TESLAMATE_"));
+    assert_eq!(request.keep_alive, 60);
+    assert!(request.clean_start);
+    assert_eq!(login, None);
+    client.answer(ConnectReturnCode::Success, None).await?;
+    let id = request.client_id;
+    drop(client);
+
+    // The same client, so that the broker drops what is left of the last
+    // connection.
+    let (_, request, _) = Client::new(broker.stream().await?).await?;
+    assert_eq!(request.client_id, id);
+    Ok(())
+}
+
+#[tokio::test]
+async fn logs_in_with_what_is_configured() -> Result<()> {
+    for (username, password) in [
+        (Some("user"), Some("pässword")),
+        (Some("user"), None),
+        (None, Some("pässword")),
+    ] {
+        let broker = Broker::start().await?;
+        let _publisher = start(Config {
+            username: username.map(str::to_owned),
+            password: password.map(|password| password.to_owned().into()),
+            ..broker.config()?
+        })?;
+
+        let (_, _, login) = Client::new(broker.stream().await?).await?;
+        assert_eq!(
+            login,
+            Some(Login::new(
+                username.unwrap_or_default(),
+                password.unwrap_or_default()
+            ))
+        );
+    }
+    Ok(())
+}
+
+/// Encrypts like a broker whose certificate no client can even read.
+fn tls(version: &'static SupportedProtocolVersion) -> Result<TlsAcceptor> {
+    let key = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &SystemRandom::new())
+        .map_err(|error| error.to_string())?;
+    let key = PrivateKeyDer::from(PrivatePkcs8KeyDer::from(key.as_ref()));
+    let certificate = CertificateDer::from_slice(b"not a certificate");
+    let certificate = CertifiedKey::new(vec![certificate], any_supported_type(&key)?);
+
+    let config = ServerConfig::builder_with_provider(Arc::new(default_provider()))
+        .with_protocol_versions(&[version])?
+        .with_no_client_auth()
+        .with_cert_resolver(Arc::new(SingleCertAndKey::from(certificate)));
+    Ok(TlsAcceptor::from(Arc::new(config)))
+}
+
+#[tokio::test]
+async fn accepts_an_invalid_certificate_if_told_to() -> Result<()> {
+    for version in [&TLS12, &TLS13] {
+        let broker = Broker::start().await?;
+        let publisher = start(Config {
+            tls: true,
+            tls_accept_invalid_certs: true,
+            ..broker.config()?
+        })?;
+        publisher.publish("state", "online", Retain::Retain);
+
+        let stream = tls(version)?.accept(broker.stream().await?).await?;
+        let (mut client, ..) = Client::new(stream).await?;
+        client.answer(ConnectReturnCode::Success, None).await?;
+        assert_eq!(client.acknowledged().await?, "state=online");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn refuses_an_invalid_certificate_by_default() -> Result<()> {
+    for version in [&TLS12, &TLS13] {
+        let (logs, _guard) = Logs::capture();
+        let broker = Broker::start().await?;
+        let _publisher = start(Config {
+            tls: true,
+            username: Some("user".to_owned()),
+            password: Some("secret".to_owned().into()),
+            ..broker.config()?
+        })?;
+
+        // With TLS 1.3 the broker may learn of it only after the handshake.
+        let accepted = tls(version)?.accept(broker.stream().await?).await;
+        if let Ok(stream) = accepted {
+            assert!(Client::new(stream).await.is_err());
+        }
+
+        timeout(LIMIT, async {
+            while logs.lines().is_empty() {
+                sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await?;
+        let lines = logs.lines();
+        let warning = "WARN MQTT connection failed error=TLS: ";
+        assert!(lines[0].starts_with(warning), "{lines:?}");
+        assert!(lines[0].contains("invalid peer certificate"), "{lines:?}");
+    }
     Ok(())
 }
