@@ -2,7 +2,7 @@ defmodule TeslaMate.Vehicles.Vehicle.Clock do
   @moduledoc """
   The vehicle's view of time: the current instant, the distance between two
   instants as the state machine measures it, and the length of a fetch
-  interval as a timer duration.
+  interval as a timer duration, `:infinity` for one that does not elapse.
 
   Production runs on real time. The test suite runs on a scaled clock in
   which seconds pass as milliseconds — a property of the clock, not of the
@@ -12,7 +12,7 @@ defmodule TeslaMate.Vehicles.Vehicle.Clock do
 
   @callback utc_now() :: DateTime.t()
   @callback diff_seconds(DateTime.t(), DateTime.t()) :: integer()
-  @callback fetch_timeout(number(), :seconds | :minutes) :: non_neg_integer()
+  @callback fetch_timeout(number(), :seconds | :minutes) :: timeout()
 
   case Mix.env() do
     :test -> @default __MODULE__.Scaled

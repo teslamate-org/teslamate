@@ -44,6 +44,7 @@ defmodule TeslaMate.CharacterizationHarnessTest do
         {:call_delivery, :suspend_logging},
         {:clock_delivery, 1_704_067_500_000},
         {:repair_delivery, :elevation},
+        {:between_polls, {:call_delivery, :resume_logging}},
         {:snapshot, {:ok, :b}},
         {:ok, :c}
       ]
@@ -56,9 +57,48 @@ defmodule TeslaMate.CharacterizationHarnessTest do
                {:call_delivery, :suspend_logging},
                {:clock_delivery, 1_704_067_500_000},
                {:repair_delivery, :elevation},
+               {:between_polls, {:call_delivery, :resume_logging}},
                {:api, 2, {:snapshot, {:ok, :b}}},
                {:api, 3, {:ok, :c}}
              ]
+    end
+  end
+
+  describe "check_between_polls!/1" do
+    @between_polls {:between_polls, {:call_delivery, :resume_logging}}
+
+    test "an event between polls follows the answer that ends a poll" do
+      for answer <- [{:ok, :a}, {:snapshot, {:ok, :a}}, {:error, :timeout}] do
+        assert Characterization.check_between_polls!([answer, @between_polls, {:ok, :b}]) == :ok
+      end
+    end
+
+    test "it does not start a scenario, nor follow a delivery or a too_many_request" do
+      for before <- [
+            [],
+            [{:ok, :a}, {:clock_delivery, 1_704_067_500_000}],
+            [{:ok, :a}, {:call_delivery, :suspend_logging}],
+            [{:ok, :a}, @between_polls],
+            [{:error, :too_many_request, 900}]
+          ] do
+        assert_raise RuntimeError, ~r/must follow the API event of the poll before it/, fn ->
+          Characterization.check_between_polls!(before ++ [@between_polls, {:ok, :b}])
+        end
+      end
+    end
+
+    test "it follows a suspend_logging only after a further poll" do
+      for call <- [:suspend_logging, {:suspend_logging, {:error, :timeout}}] do
+        suspended = [{:ok, :a}, {:call_delivery, call}, {:ok, :b}]
+
+        assert_raise RuntimeError, ~r/must not follow the answer to a suspend_logging/, fn ->
+          Characterization.check_between_polls!(suspended ++ [@between_polls, {:ok, :c}])
+        end
+
+        assert Characterization.check_between_polls!(
+                 suspended ++ [{:ok, :c}, @between_polls, {:ok, :d}]
+               ) == :ok
+      end
     end
   end
 
