@@ -40,6 +40,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - ci: delete the images and caches of closed pull requests when a branch is deleted and every hour, so that they are also gone after a merge conflict or a build that finishes after the merge, and pull requests from forks no longer leave failed runs; those of a deleted branch are deleted together with it (#6186 - @JakobLichterfeld)
 - ci: let only main save the Nix and Grafana caches, so that they stay available to pull requests and speed up their checks (#6186 - @JakobLichterfeld)
 - ci: end the purpose in the Nix cache keys with an underscore, so that the Rust checks no longer restore the cache of the Rust database test (#6186 - @JakobLichterfeld)
+- test(vault): keep the other `System` functions available while two Vault tests replace some of them, as the test suite aborted at random in CI when the database pool called one of the missing functions (#6188 - @JakobLichterfeld)
 
 #### Dashboards
 

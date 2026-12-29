@@ -42,20 +42,24 @@ defmodule TeslaMate.VaultTest do
   @tag encryption_key: %{tmp_dir: "key_from_tmp_dir"},
        tmp_dir: "0"
   test "falls back to reading the encryption key from the tmp dir", %{tmp_dir: tmp_dir} do
-    with_mock System, [], tmp_dir: fn -> tmp_dir end do
+    with_mock System, [:passthrough], tmp_dir: fn -> tmp_dir end do
       start_supervised!(Vault)
 
       assert key_equals?("key_from_tmp_dir")
       assert called(System.tmp_dir())
+      refute called(System.get_env("IMPORT_DIR", :_))
     end
   end
 
   @tag encryption_key: %{import_dir: "key_from_import_dir"},
        tmp_dir: "0"
   test "falls back to reading the encryption key from the import dir", %{tmp_dir: tmp_dir} do
-    with_mock System, [],
+    with_mock System, [:passthrough],
       tmp_dir: fn -> nil end,
-      get_env: fn "IMPORT_DIR", "import" -> tmp_dir end do
+      get_env: fn
+        "IMPORT_DIR", "import" -> tmp_dir
+        name, default -> passthrough([name, default])
+      end do
       start_supervised!(Vault)
 
       assert key_equals?("key_from_import_dir")
