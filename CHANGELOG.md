@@ -44,6 +44,8 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 
 #### Dashboards
 
+- fix(grafana): let all dashboards use the time zone set in the Grafana profile instead of always the browser's (#6132 - @zalishchuk)
+
 #### Translations
 
 #### Documentation
