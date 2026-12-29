@@ -1,6 +1,6 @@
 use clap::Parser;
 
-use teslamate_rust::config::{Config, Mqtt};
+use teslamate_rust::config::Config;
 
 use crate::version::VERSION;
 
@@ -11,9 +11,6 @@ use crate::version::VERSION;
 pub struct Args {
     #[command(flatten)]
     pub config: Config,
-
-    #[command(flatten)]
-    pub mqtt: Mqtt,
 }
 
 #[cfg(test)]

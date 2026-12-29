@@ -106,6 +106,12 @@ impl clap::Args for Password {
     }
 }
 
+/// Connection to the MQTT broker.
+///
+/// Not part of [`Config`] yet: the binary does not publish anything, so it
+/// must not require `MQTT_HOST`.
+///
+/// No `Debug`: the struct holds the password.
 #[derive(clap::Args)]
 pub struct Mqtt {
     #[arg(long = "mqtt-username", env = "MQTT_USERNAME")]
