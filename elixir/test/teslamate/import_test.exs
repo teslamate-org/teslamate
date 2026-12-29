@@ -1524,8 +1524,7 @@ defmodule TeslaMate.ImportTest do
         test = self()
 
         with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
-          with_blocked_drive_position_at(~U[2018-01-01 10:05:00Z], fn veh ->
-            vehicle_ref = Process.monitor(veh)
+          with_blocked_drive_position_at(~U[2018-01-01 10:05:00Z], fn veh, vehicle_ref ->
             unquote(abort).(import)
 
             assert_receive {:DOWN, ^vehicle_ref, :process, ^veh, :killed}, 1000
@@ -1546,8 +1545,7 @@ defmodule TeslaMate.ImportTest do
       test = self()
 
       with_mock Repair, trigger_run: fn -> ok_fn(:trigger_run, test) end do
-        with_blocked_drive_position_at(~U[2018-01-01 10:05:00Z], fn veh ->
-          vehicle_ref = Process.monitor(veh)
+        with_blocked_drive_position_at(~U[2018-01-01 10:05:00Z], fn veh, vehicle_ref ->
           Process.exit(import, :kill)
           assert_receive {:DOWN, ^vehicle_ref, :process, ^veh, :killed}, 1000
 
@@ -1728,8 +1726,7 @@ defmodule TeslaMate.ImportTest do
         {:ok, import} = start_supervised({Import, directory: directory})
 
         with_mock Repair, trigger_run: fn -> :ok end do
-          with_blocked_drive_position_at(~U[2018-01-31 10:03:00Z], fn veh ->
-            vehicle_ref = Process.monitor(veh)
+          with_blocked_drive_position_at(~U[2018-01-31 10:03:00Z], fn veh, vehicle_ref ->
             unquote(abort).(import)
             assert_receive {:DOWN, ^vehicle_ref, :process, ^veh, :killed}, 1000
 
@@ -1965,7 +1962,12 @@ defmodule TeslaMate.ImportTest do
   end
 
   # Runs the import until its vehicle process blocks storing the drive
-  # position at date and hands that process to fun.
+  # position at date and hands that process and its monitor to fun.
+  #
+  # The vehicle process first confirms a message that followed the monitor.
+  # Signals only keep their order between the same two processes: without the
+  # confirmation, the import can kill the vehicle process before the monitor
+  # reaches it, and the monitor reports :noproc instead of the reason.
   defp with_blocked_drive_position_at(date, fun) do
     test = self()
 
@@ -1973,6 +1975,11 @@ defmodule TeslaMate.ImportTest do
       insert_position: fn drive_or_car, attrs ->
         if drive_position_at?(drive_or_car, attrs, date) do
           send(test, {:blocked, self()})
+
+          receive do
+            {:monitored, ref} -> send(test, {:monitored, ref})
+          end
+
           Process.sleep(:infinity)
         else
           passthrough([drive_or_car, attrs])
@@ -1980,7 +1987,10 @@ defmodule TeslaMate.ImportTest do
       end do
       assert :ok = Import.run("Etc/UTC")
       assert_receive {:blocked, veh}, 5000
-      fun.(veh)
+      vehicle_ref = Process.monitor(veh)
+      send(veh, {:monitored, vehicle_ref})
+      assert_receive {:monitored, ^vehicle_ref}, 1000
+      fun.(veh, vehicle_ref)
     end
   end
 
