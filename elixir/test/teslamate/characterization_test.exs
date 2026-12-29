@@ -32,7 +32,7 @@ defmodule TeslaMate.CharacterizationTest do
         "suspend_min" => 100_000
       },
       "await" => %{"state" => "online"},
-      "events" => [park_event(t0), park_event(t0 + 10_000)]
+      "events" => [state_event("online"), park_event(t0 + 10_000)]
     }
 
     scenario_path = Path.join(tmp, "vacuous.json")
@@ -73,7 +73,7 @@ defmodule TeslaMate.CharacterizationTest do
       "await" => %{"state" => "asleep"},
       "expect_restart" => true,
       "events" => [
-        park_event(t0),
+        state_event("online"),
         park_event(t0 + 10_000),
         %{"vehicle" => %{"state" => "asleep"}}
       ]
@@ -136,13 +136,11 @@ defmodule TeslaMate.CharacterizationTest do
 
   @tag :tmp_dir
   test "a terminal reached through a two-call cycle raises", %{tmp_dir: tmp} do
-    t0 = 1_704_067_200_000
-
     scenario =
       base_scenario("two-call terminal probe", [
-        park_event(t0),
+        state_event("online"),
         %{"error" => "vehicle_unavailable"},
-        park_event(t0 + 10_000)
+        Map.delete(state_event("online"), "request")
       ])
       |> put_in(["settings", "use_streaming_api"], false)
 
@@ -161,12 +159,15 @@ defmodule TeslaMate.CharacterizationTest do
       end)
 
     scenario =
-      base_scenario("rejected call probe", [
-        Map.put(park_event(t0), "snapshot", true),
-        %{"call" => "suspend_logging"},
-        strict,
-        %{"vehicle" => %{"state" => "asleep"}}
-      ])
+      base_scenario(
+        "rejected call probe",
+        start_events(t0) ++
+          [
+            %{"call" => "suspend_logging"},
+            strict,
+            %{"vehicle" => %{"state" => "asleep"}}
+          ]
+      )
       |> Map.put("await", %{"state" => "asleep"})
 
     pair = tmp_pair(tmp, "rejected_call", scenario)
@@ -218,11 +219,14 @@ defmodule TeslaMate.CharacterizationTest do
   @tag :tmp_dir
   test "a close_drive repair without an open drive raises", %{tmp_dir: tmp} do
     scenario =
-      base_scenario("close_drive without an open drive probe", [
-        park_event(1_704_067_200_000),
-        %{"repair" => "close_drive"},
-        park_event(1_704_067_210_000)
-      ])
+      base_scenario(
+        "close_drive without an open drive probe",
+        start_events(1_704_067_200_000) ++
+          [
+            %{"repair" => "close_drive"},
+            park_event(1_704_067_210_000)
+          ]
+      )
 
     # The repair runs in the API mock's proxy task, whose crash ends the
     # replay; the named error is in the log.
@@ -254,11 +258,14 @@ defmodule TeslaMate.CharacterizationTest do
     t0 = 1_704_067_200_000
 
     scenario =
-      base_scenario("suspended terminal probe", [
-        Map.put(park_event(t0), "snapshot", true),
-        %{"call" => "suspend_logging"},
-        park_event(t0 + 10_000)
-      ])
+      base_scenario(
+        "suspended terminal probe",
+        start_events(t0) ++
+          [
+            %{"call" => "suspend_logging"},
+            park_event(t0 + 10_000)
+          ]
+      )
 
     assert_raise RuntimeError, ~r/ends in :suspended/, fn ->
       Characterization.record_pair(tmp_pair(tmp, "suspended_terminal", scenario))
@@ -286,7 +293,7 @@ defmodule TeslaMate.CharacterizationTest do
        %{tmp_dir: tmp} do
     scenario =
       base_scenario("clock tick probe", [
-        park_event(1_704_067_200_000),
+        state_event("online"),
         park_event(1_704_067_210_000),
         %{"vehicle" => %{"state" => "asleep"}}
       ])
@@ -364,11 +371,14 @@ defmodule TeslaMate.CharacterizationTest do
     t0 = 1_704_067_200_000
 
     scenario =
-      base_scenario("summary call probe", [
-        Map.put(park_event(t0), "snapshot", true),
-        %{"call" => "summary"},
-        park_event(t0 + 10_000)
-      ])
+      base_scenario(
+        "summary call probe",
+        start_events(t0) ++
+          [
+            %{"call" => "summary"},
+            park_event(t0 + 10_000)
+          ]
+      )
 
     pair = tmp_pair(tmp, "summary_call", scenario)
     Characterization.record_pair(pair)
@@ -388,11 +398,14 @@ defmodule TeslaMate.CharacterizationTest do
     t0 = 1_704_067_200_000
 
     scenario =
-      base_scenario("halt polling probe", [
-        Map.put(park_event(t0), "snapshot", true),
-        park_event(t0 + 10_000),
-        %{"error" => "vehicle_unavailable"}
-      ])
+      base_scenario(
+        "halt polling probe",
+        start_events(t0) ++
+          [
+            park_event(t0 + 10_000),
+            %{"error" => "vehicle_unavailable"}
+          ]
+      )
       |> Map.put("expect_halt", true)
 
     assert_raise ExUnit.AssertionError,
@@ -514,10 +527,13 @@ defmodule TeslaMate.CharacterizationTest do
     t0 = 1_704_067_200_000
 
     scenario =
-      base_scenario("interactions probe", [
-        Map.put(park_event(t0), "snapshot", true),
-        park_event(t0 + 10_000)
-      ])
+      base_scenario(
+        "interactions probe",
+        start_events(t0) ++
+          [
+            park_event(t0 + 10_000)
+          ]
+      )
 
     pair = tmp_pair(tmp, "interactions", scenario)
     Characterization.record_pair(pair)
@@ -613,20 +629,60 @@ defmodule TeslaMate.CharacterizationTest do
     assert Clock.fetch_timeout(1, :seconds) == 1
   end
 
+  @online_with_data {:ok, %TeslaApi.Vehicle{state: "online", drive_state: %{power: 0}}}
+
+  test "the answer to a request for the state carries no data" do
+    :ok = Clock.reset(1_704_067_200_000)
+
+    api =
+      start_supervised!(
+        {ApiMock, events: [snapshot: @online_with_data], pid: self(), vehicle: :no_vehicle}
+      )
+
+    assert {:ok, %TeslaApi.Vehicle{state: "online", drive_state: nil}} =
+             ApiMock.get_vehicle(api, 42)
+
+    assert ApiMock.get_vehicle_with_state(api, 42) == @online_with_data
+  end
+
+  @tag :capture_log
+  test "data in the answer to a request for the state fails" do
+    :ok = Clock.reset(1_704_067_200_000)
+    {api, down} = start_monitored_api(:no_vehicle, [@online_with_data])
+
+    assert {{%RuntimeError{}, _}, _call} = catch_exit(ApiMock.get_vehicle(api, 42))
+
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "the vehicle asks only for the state, but the answer carries data"
+  end
+
+  @tag :capture_log
+  test "a snapshot whose data the poll does not ask for fails" do
+    :ok = Clock.reset(1_704_067_200_000)
+    {api, down} = start_monitored_api(:no_vehicle, snapshot: @online_with_data)
+
+    assert {:ok, _state} = Task.await(Task.async(fn -> ApiMock.get_vehicle(api, 42) end))
+    assert {{%RuntimeError{}, _}, _call} = catch_exit(ApiMock.get_vehicle(api, 42))
+
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "the poll before asked only for the state, but its snapshot carries data"
+  end
+
   @between_polls {:between_polls, [{:call_delivery, :resume_logging}]}
   @online {:ok, %TeslaApi.Vehicle{state: "online"}}
 
-  defmodule IdleVehicle do
-    @moduledoc "An online vehicle that waits for its next poll whatever happens."
+  defmodule OnlineVehicle do
+    @moduledoc "An online vehicle with the fetch task a resume_logging leaves it with."
     use GenServer
 
-    def start_link(name), do: GenServer.start_link(__MODULE__, nil, name: name)
+    def start_link({name, task}), do: GenServer.start_link(__MODULE__, task, name: name)
 
     @impl true
-    def init(nil), do: {:ok, {:online, %{task: nil}}}
+    def init(task), do: {:ok, {:online, %{task: nil, after_resume: task}}}
 
     @impl true
-    def handle_call(:resume_logging, _from, state), do: {:reply, :ok, state}
+    def handle_call(:resume_logging, _from, {state, %{after_resume: task} = data}),
+      do: {:reply, :ok, {state, %{data | task: task}}}
   end
 
   for {name, delivery} <- [
@@ -636,7 +692,7 @@ defmodule TeslaMate.CharacterizationTest do
     @tag :capture_log
     test "a #{name} between polls that leads to no poll fails with the state" do
       :ok = Clock.reset(1_704_067_200_000)
-      start_supervised!({IdleVehicle, :idle_vehicle})
+      start_supervised!({OnlineVehicle, {:idle_vehicle, nil}})
       delivery = {:between_polls, [unquote(Macro.escape(delivery))]}
       {api, down} = start_monitored_api(:idle_vehicle, [@online, delivery])
       {:ok, _stub} = ApiMock.stream(api, 1000, fn _data -> :ok end)
@@ -646,6 +702,21 @@ defmodule TeslaMate.CharacterizationTest do
       assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _}}
       assert message =~ "the event between polls leads to no poll in :online"
     end
+  end
+
+  @tag :capture_log
+  test "an event between polls after one that leads to a poll fails" do
+    :ok = Clock.reset(1_704_067_200_000)
+    start_supervised!({OnlineVehicle, {:polling_vehicle, :running}})
+    resume = {:call_delivery, :resume_logging}
+
+    {api, down} =
+      start_monitored_api(:polling_vehicle, [@online, {:between_polls, [resume, resume]}])
+
+    assert @online = Task.await(Task.async(fn -> ApiMock.get_vehicle(api, 42) end))
+
+    assert_receive {:DOWN, ^down, :process, ^api, {%RuntimeError{message: message}, _stacktrace}}
+    assert message =~ "leads to a poll before the last one of them is delivered"
   end
 
   @tag :capture_log
@@ -694,7 +765,7 @@ defmodule TeslaMate.CharacterizationTest do
         {"a vehicle", %{"vehicle" => %{"state" => "asleep"}}},
         {"a snapshot", %{"snapshot" => true, "vehicle" => %{"state" => "asleep"}}},
         {"an error", %{"error" => "timeout"}},
-        {"a stream_control", %{"stream_control" => "inactive"}},
+        {"a repair", %{"repair" => "elevation"}},
         {"a stream frame and a request", %{"stream" => "1704067200000", "request" => "state"}},
         {"a clock", %{"clock" => 1_704_067_200_000}}
       ] do
@@ -709,9 +780,11 @@ defmodule TeslaMate.CharacterizationTest do
           park_event(t0 + 10_000)
         ])
 
-      assert_raise ArgumentError, ~r/"between_polls" is true next to a resume_logging call/, fn ->
-        Characterization.record_pair(tmp_pair(tmp, "between_polls_key", scenario))
-      end
+      assert_raise ArgumentError,
+                   ~r/"between_polls" is true next to a stream event, a resume/,
+                   fn ->
+                     Characterization.record_pair(tmp_pair(tmp, "between_polls_key", scenario))
+                   end
     end
   end
 
@@ -720,14 +793,17 @@ defmodule TeslaMate.CharacterizationTest do
     t0 = 1_704_067_200_000
 
     scenario =
-      base_scenario("attribution probe", [
-        Map.put(park_event(t0), "snapshot", true),
-        drive_event(t0 + 10_000, 52.516, 10_000.2),
-        drive_event(t0 + 20_000, 52.52, 10_001.5),
-        put_in(park_event(t0 + 30_000), ["vehicle", "vehicle_state", "odometer"], 10_001.6),
-        %{"clock" => t0 + 60_000},
-        %{"vehicle" => %{"state" => "asleep"}}
-      ])
+      base_scenario(
+        "attribution probe",
+        start_events(t0) ++
+          [
+            drive_event(t0 + 10_000, 52.516, 10_000.2),
+            drive_event(t0 + 20_000, 52.52, 10_001.5),
+            put_in(park_event(t0 + 30_000), ["vehicle", "vehicle_state", "odometer"], 10_001.6),
+            %{"clock" => t0 + 60_000},
+            %{"vehicle" => %{"state" => "asleep"}}
+          ]
+      )
       |> Map.put("await", %{"state" => "asleep"})
 
     pair = tmp_pair(tmp, "attribution", scenario)
@@ -742,7 +818,7 @@ defmodule TeslaMate.CharacterizationTest do
     assert message =~ "first divergence at database.positions.[1].speed"
 
     assert message =~
-             "created in the cycle of event 2 (vehicle, serve 2, timestamp 1704067210000)"
+             "created in the cycle of event 4 (vehicle, serve 3, timestamp 1704067210000)"
 
     # An end_date divergence names the closing event as well as the creating one.
     tampered =
@@ -753,7 +829,7 @@ defmodule TeslaMate.CharacterizationTest do
       )
 
     message = Characterization.mismatch_message("attribution", tampered, golden, scenario)
-    assert message =~ "row dated 2024-01-01T00:00:10.000000 — created in the cycle of event 2"
+    assert message =~ "row dated 2024-01-01T00:00:10.000000 — created in the cycle of event 4"
 
     assert message =~
              "row closed 1999-01-01T00:00:00.000000 — closed before the first event (seed or clock-dated)"
@@ -762,13 +838,13 @@ defmodule TeslaMate.CharacterizationTest do
     tampered = put_in(golden, ["database", "drives", Access.at(0), "end_date"], "<volatile>")
     tampered = put_in(tampered, ["database", "drives", Access.at(0), "distance"], 0)
     message = Characterization.mismatch_message("attribution", tampered, golden, scenario)
-    assert message =~ "row dated 2024-01-01T00:00:10.000000 — created in the cycle of event 2"
+    assert message =~ "row dated 2024-01-01T00:00:10.000000 — created in the cycle of event 4"
 
     # The asleep row is clock-dated after the clock event: the distance, not a tick count.
     [_online, asleep] = golden["database"]["states"]
 
     assert Characterization.attribute_date(asleep["start_date"], scenario) ==
-             "2 ms after event 5 (clock, value 1704067260000)"
+             "2 ms after event 7 (clock, value 1704067260000)"
 
     assert Characterization.attribute_date("2000-01-01T00:00:00.000000", scenario) ==
              "before the first event (seed or clock-dated)"
@@ -829,6 +905,21 @@ defmodule TeslaMate.CharacterizationTest do
       |> start_supervised!()
 
     {api, Process.monitor(api)}
+  end
+
+  defp state_event(state),
+    do: %{"request" => "state", "vehicle" => %{"state" => state, "display_name" => "blue"}}
+
+  # What TeslaMate gets with streaming when it starts while the car is online.
+  defp start_events(ts) do
+    [
+      state_event("online"),
+      %{
+        "between_polls" => true,
+        "stream" => "#{ts},,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+      },
+      Map.put(park_event(ts), "request", "vehicle_data")
+    ]
   end
 
   defp park_event(ts) do

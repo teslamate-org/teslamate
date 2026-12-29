@@ -10,10 +10,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'resumes logging when starting to charge' (streaming, suspended): a frame with negative power and no shift state wakes the suspended machine into online, the immediate poll reports Charging and one charging process is logged until Stopped. Ends asleep so the replay stays repeat-neutral.",
+  "description": "Conversion of 'resumes logging when starting to charge' (streaming, suspended): a frame with negative power and no shift state wakes the suspended machine into online, the immediate poll reports Charging and one charging process is logged until Stopped. In streaming_suspend_resume_charge_during_poll the frame arrives during a poll. Ends asleep so the replay stays repeat-neutral.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,
@@ -115,6 +126,14 @@
       }
     },
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
       "stream": "1704067220000,,1.0e4,60,10,120,52.514521,13.350144,-5,,180,200,300"
     },
     {

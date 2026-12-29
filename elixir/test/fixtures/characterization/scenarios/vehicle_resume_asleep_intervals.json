@@ -1,5 +1,5 @@
 {
-  "description": "The user resumes the logging of a sleeping car, which is expected to wake up soon: it is polled at once and then after 1 s, twice as late each time, until the interval of a sleeping car is reached. Pin: the polls.",
+  "description": "The user resumes the logging of a sleeping car, which is expected to wake up soon: it is polled at once and then after 1 s, twice as late each time, until the interval of a sleeping car is reached. Pin: the polls. The call arrives during a poll, the exception (see vehicle_resume_asleep_between_polls for the usual case).",
   "car": {
     "efficiency": 0.153,
     "eid": 42,

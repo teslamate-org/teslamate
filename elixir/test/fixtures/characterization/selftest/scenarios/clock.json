@@ -10,7 +10,18 @@
   "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the replay clock: a clock event moves scenario time 190 seconds past the last payload and the next parked poll, dated at that time, makes the streaming vehicle's hardcoded three-minute idle window elapse purely in payload time — it suspends, then the asleep terminal resumes the machine. The dates in this golden are values, not masks.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

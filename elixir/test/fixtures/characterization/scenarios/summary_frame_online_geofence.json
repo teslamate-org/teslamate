@@ -13,7 +13,18 @@
   "description": "Summary while parked online (streaming): the car is parked about 22 m from the centre of 'Home' (radius 20), just outside every geofence; a P frame reports the position about 4 m further north (GPS jitter), inside 'Home'. The frame is shown at once — position and the geofence of the shown position — although the state machine ignores a P frame while parked. The asleep terminal sleeps the car through :start. Pin: geofence topic empty, then Home; latitude 52.5 then 52.50004.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.5,13.4,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

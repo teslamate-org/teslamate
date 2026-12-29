@@ -10,6 +10,18 @@
   "description": "Variant of driving_offline_soc_gain_charge_newest_position with the frame arriving after the last poll: a D poll starts the drive (00:00:10), a D poll dated 00:00:15 is stored, then a D frame at 00:00:20 with SoC 19% is stored last and merged into the last response. The car goes offline and comes back online after more than 5 minutes with 80%: the drive is closed by timeout at the frame (00:00:20), and the inferred charging process starts at the frame's position at 00:00:20, not at the charge_state timestamp of the last poll (00:00:15) that the merged response still carries. Pin: charging_processes.start_date and the first charge's date are 00:00:20, and the first charge's battery_level is the frame's 19%.",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,20,10,42,52.514521,13.350144,0,,190,180,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 20,

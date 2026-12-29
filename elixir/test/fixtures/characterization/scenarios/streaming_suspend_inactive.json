@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'does not fetch again if the stream becomes inactive while a fetch is in progress' (streaming, suspended): logging is suspended via the declared suspend_logging call (strict-fetch response follows the call), then the inactive stream control arrives while the suspend poll is in flight and starts no second fetch; the suspend poll reports asleep — the machine follows and the replay ends asleep.",
+  "description": "Conversion of 'does not fetch again if the stream becomes inactive while a fetch is in progress' (streaming, suspended): logging is suspended via the declared suspend_logging call (strict-fetch response follows the call), then the inactive stream control arrives while the suspend poll is in flight and starts no second fetch; the suspend poll reports asleep — the machine follows and the replay ends asleep. suspended_inactive_online has the usual case, an inactive stream between two polls.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

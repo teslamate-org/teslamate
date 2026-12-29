@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'discards stale stream data when suspended' (streaming): a D frame older than the strict-fetch response is discarded while suspended ('Suspended / Received stale stream data'). The original used a fresh-vs-stale D frame distinction implicitly; here the golden pins the discard by the absence of a drive. The summary takes only the frame fields newer than the shown ones: the elevation, which no earlier source reported (topic 10).",
+  "description": "Conversion of 'discards stale stream data when suspended' (streaming): a D frame older than the strict-fetch response is discarded while suspended ('Suspended / Received stale stream data'). The original used a fresh-vs-stale D frame distinction implicitly; here the golden pins the discard by the absence of a drive. The summary takes only the frame fields newer than the shown ones: the elevation, which the poll does not report and which so far came from the first, older frame (topic 30, then 10).",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067198000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

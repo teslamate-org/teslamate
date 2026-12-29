@@ -11,10 +11,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'discards fetch result' (streaming): while frames drive the vehicle, a poll result whose drive_state is older than the last frame is discarded ('Discarded stale fetch result') instead of ending the drive; the following fresh poll closes it. The golden pins that the drive survives the stale poll: it ends at the fresh poll's timestamp with all frame positions intact.",
+  "description": "Conversion of 'discards fetch result' (streaming): while frames drive the vehicle, a poll result whose drive_state is older than the last response is discarded ('Discarded stale fetch result') instead of ending the drive; the following fresh poll closes it. It happens twice: the poll the first D frame leads to gets an answer older than that frame, a later one an answer older than the poll before. The golden pins that the drive survives both stale polls: it ends at the fresh poll's timestamp with all frame positions intact.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,
@@ -64,12 +75,115 @@
       }
     },
     {
+      "between_polls": true,
       "stream": "1704067210000,10,10000.1,60,10,120,52.52,13.36,5,D,180,200,300"
     },
     {
+      "request": "vehicle_data",
+      "vehicle": {
+        "charge_state": {
+          "battery_level": 60,
+          "battery_range": 240.0,
+          "charging_state": "Disconnected",
+          "est_battery_range": 230.5,
+          "ideal_battery_range": 250.0,
+          "timestamp": 1704067200000,
+          "usable_battery_level": 59
+        },
+        "climate_state": {
+          "inside_temp": 18.0,
+          "is_climate_on": false,
+          "outside_temp": 12.5,
+          "timestamp": 1704067200000
+        },
+        "display_name": "blue",
+        "drive_state": {
+          "heading": 120,
+          "latitude": 52.514521,
+          "longitude": 13.350144,
+          "power": 0,
+          "shift_state": "P",
+          "speed": 0,
+          "timestamp": 1704067200000
+        },
+        "id": 42,
+        "state": "online",
+        "vehicle_config": {
+          "car_type": "model3",
+          "exterior_color": "DeepBlue",
+          "spoiler_type": "None",
+          "timestamp": 1704067200000,
+          "trim_badging": "74d",
+          "wheel_type": "Pinwheel18"
+        },
+        "vehicle_id": 1000,
+        "vehicle_state": {
+          "car_version": "2026.20.1 abc123",
+          "is_user_present": false,
+          "locked": true,
+          "odometer": 10000.0,
+          "sentry_mode": false,
+          "timestamp": 1704067200000
+        },
+        "vin": "5YJ3E1EA1KF000001"
+      }
+    },
+    {
+      "request": "vehicle_data",
+      "vehicle": {
+        "charge_state": {
+          "battery_level": 60,
+          "battery_range": 240.0,
+          "charging_state": "Disconnected",
+          "est_battery_range": 230.5,
+          "ideal_battery_range": 250.0,
+          "timestamp": 1704067211000,
+          "usable_battery_level": 59
+        },
+        "climate_state": {
+          "inside_temp": 18.0,
+          "is_climate_on": false,
+          "outside_temp": 12.5,
+          "timestamp": 1704067211000
+        },
+        "display_name": "blue",
+        "drive_state": {
+          "heading": 120,
+          "latitude": 52.52,
+          "longitude": 13.36,
+          "power": 5,
+          "shift_state": "D",
+          "speed": 10,
+          "timestamp": 1704067211000
+        },
+        "id": 42,
+        "state": "online",
+        "vehicle_config": {
+          "car_type": "model3",
+          "exterior_color": "DeepBlue",
+          "spoiler_type": "None",
+          "timestamp": 1704067211000,
+          "trim_badging": "74d",
+          "wheel_type": "Pinwheel18"
+        },
+        "vehicle_id": 1000,
+        "vehicle_state": {
+          "car_version": "2026.20.1 abc123",
+          "is_user_present": false,
+          "locked": true,
+          "odometer": 10000.1,
+          "sentry_mode": false,
+          "timestamp": 1704067211000
+        },
+        "vin": "5YJ3E1EA1KF000001"
+      }
+    },
+    {
+      "between_polls": true,
       "stream": "1704067220000,12,10000.3,60,10,120,52.53,13.37,6,D,180,200,300"
     },
     {
+      "between_polls": true,
       "stream": "1704067230000,,10000.3,60,10,120,52.53,13.37,,P,180,200,300"
     },
     {

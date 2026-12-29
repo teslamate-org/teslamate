@@ -13,6 +13,18 @@
   "description": "Conversion of the charging_sync_test scenario 'handles invalid charge data' (streaming enabled): charge samples without a battery range are rejected ('Invalid charge data'); only the sample with a range is persisted. Complete/Unplugged frames and an asleep tail are added so the replay ends repeat-neutral.",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,42,52.514521,13.350144,0,,195,190,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

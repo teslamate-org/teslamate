@@ -14,7 +14,18 @@
   "description": "A P poll dated before an already processed D frame does not end the drive (#5865), streaming — D → P → D within one poll interval, as at a barrier: a D poll starts the drive (15 mph, 00:00:10), D frames brake towards the barrier (10 mph, 00:00:20) and drive on through it (6 mph, 00:00:30); the P poll dated 00:00:25, taken while the car stood at the barrier, arrives after that frame. The drive holds a position dated after the poll, so the car moved again since: the poll is stored as a position of the drive and the drive goes on. A D frame accelerates on (20 mph, 00:00:40), and the P poll dated 00:00:50, newer than every position of the drive, ends it. Pin: one drive from 00:00:10 to 00:00:50, its positions including the stale poll's at 00:00:25; the asleep terminal sleeps the car through :start.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

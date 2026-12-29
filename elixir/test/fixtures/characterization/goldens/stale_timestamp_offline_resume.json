@@ -75,16 +75,16 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2024-01-01T00:00:00.002000",
+        "end_date": "2024-01-01T00:00:00.003000",
         "id": "state_1",
-        "start_date": "2024-01-01T00:00:00.001000",
+        "start_date": "2024-01-01T00:00:00.002000",
         "state": "offline"
       },
       {
         "car_id": "$car",
         "end_date": "2024-01-01T00:00:20.002000",
         "id": "state_2",
-        "start_date": "2024-01-01T00:00:00.002000",
+        "start_date": "2024-01-01T00:00:00.003000",
         "state": "online"
       },
       {
@@ -108,7 +108,7 @@
   "logs": [
     "[info] Start / :offline",
     "[info] Start / :online",
-    "[warning] Stale payload timestamp 2023-12-31 23:55:00.000Z lies before the open state's start 2024-01-01 00:00:00.001000Z — dating the state change now",
+    "[warning] Stale payload timestamp 2023-12-31 23:55:00.000Z lies before the open state's start 2024-01-01 00:00:00.002000Z — dating the state change now",
     "[info] Start / :asleep"
   ],
   "mqtt": {
@@ -256,8 +256,8 @@
     "teslamate/cars/$car/service_mode": [""],
     "teslamate/cars/$car/shift_state": [""],
     "teslamate/cars/$car/since": [
-      "2024-01-01T00:00:00.001000Z",
-      "2024-01-01T00:00:00.002Z",
+      "2024-01-01T00:00:00.002000Z",
+      "2024-01-01T00:00:00.003Z",
       "2024-01-01T00:00:20.002000Z"
     ],
     "teslamate/cars/$car/speed": [""],

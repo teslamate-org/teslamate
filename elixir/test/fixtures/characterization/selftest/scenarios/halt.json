@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Harness self-test \u2014 machinery evidence, not a behaviour contract. Exercises expect_halt: after two online polls a not_signed_in error is served once, the vehicle disables its api_error fuse, returns to :start and schedules nothing \u2014 the harness reads zero pending timeouts from the state machine instead of waiting for a barrier. The state topic ends in start and healthy in false.",
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises expect_halt: after two online polls a not_signed_in error is served once, the vehicle disables its api_error fuse, returns to :start and schedules nothing — the harness reads zero pending timeouts from the state machine instead of waiting for a barrier. The state topic ends in start and healthy in false.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

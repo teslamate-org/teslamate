@@ -102,76 +102,12 @@
         "tpms_pressure_rl": null,
         "tpms_pressure_rr": null,
         "usable_battery_level": 79
-      },
-      {
-        "battery_heater": null,
-        "battery_heater_no_power": null,
-        "battery_heater_on": null,
-        "battery_level": 80,
-        "car_id": "$car",
-        "date": "2024-01-01T00:03:30.000000",
-        "drive_id": null,
-        "driver_temp_setting": null,
-        "elevation": null,
-        "est_battery_range_km": "370.95",
-        "fan_status": null,
-        "id": "position_3",
-        "ideal_battery_range_km": "402.34",
-        "inside_temp": "18.0",
-        "is_climate_on": false,
-        "is_front_defroster_on": null,
-        "is_rear_defroster_on": null,
-        "latitude": "52.514521",
-        "longitude": "13.350144",
-        "odometer": 16093.44,
-        "outside_temp": "12.5",
-        "passenger_temp_setting": null,
-        "power": 0,
-        "rated_battery_range_km": "386.24",
-        "speed": null,
-        "tpms_pressure_fl": null,
-        "tpms_pressure_fr": null,
-        "tpms_pressure_rl": null,
-        "tpms_pressure_rr": null,
-        "usable_battery_level": 79
-      },
-      {
-        "battery_heater": null,
-        "battery_heater_no_power": null,
-        "battery_heater_on": null,
-        "battery_level": 80,
-        "car_id": "$car",
-        "date": "2024-01-01T00:03:40.000000",
-        "drive_id": null,
-        "driver_temp_setting": null,
-        "elevation": null,
-        "est_battery_range_km": "370.95",
-        "fan_status": null,
-        "id": "position_4",
-        "ideal_battery_range_km": "402.34",
-        "inside_temp": "18.0",
-        "is_climate_on": false,
-        "is_front_defroster_on": null,
-        "is_rear_defroster_on": null,
-        "latitude": "52.514521",
-        "longitude": "13.350144",
-        "odometer": 16093.44,
-        "outside_temp": "12.5",
-        "passenger_temp_setting": null,
-        "power": 0,
-        "rated_battery_range_km": "386.24",
-        "speed": null,
-        "tpms_pressure_fl": null,
-        "tpms_pressure_fr": null,
-        "tpms_pressure_rl": null,
-        "tpms_pressure_rr": null,
-        "usable_battery_level": 79
       }
     ],
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2024-01-01T00:03:40.001000",
+        "end_date": "2024-01-01T00:03:20.004000",
         "id": "state_1",
         "start_date": "2024-01-01T00:00:00.000000",
         "state": "online"
@@ -180,7 +116,7 @@
         "car_id": "$car",
         "end_date": null,
         "id": "state_2",
-        "start_date": "2024-01-01T00:03:40.001000",
+        "start_date": "2024-01-01T00:03:20.004000",
         "state": "asleep"
       }
     ],
@@ -200,19 +136,18 @@
       "stream": "connect"
     },
     {
-      "after_serve": 6,
+      "after_serve": 7,
       "stream": "disconnect"
     }
   ],
   "logs": [
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[debug] Unlocked ...",
     "[info] Suspending logging",
-    "[info] Vehicle is still online. Falling asleep for: 3 min",
-    "[debug] Unlocked ...",
-    "[info] Vehicle is still online. Falling asleep for: 3 min",
-    "[debug] Unlocked ...",
     "[info] Stream disconnecting ...",
     "[info] Start / :asleep"
   ],
@@ -324,6 +259,7 @@
     "teslamate/cars/$car/driver_front_window_open": [""],
     "teslamate/cars/$car/driver_rear_door_open": [""],
     "teslamate/cars/$car/driver_rear_window_open": [""],
+    "teslamate/cars/$car/elevation": ["30"],
     "teslamate/cars/$car/est_battery_range_km": ["370.95"],
     "teslamate/cars/$car/exterior_color": ["DeepBlue"],
     "teslamate/cars/$car/frunk_open": [""],
@@ -362,11 +298,11 @@
     "teslamate/cars/$car/since": [
       "2024-01-01T00:00:00.000000Z",
       "2024-01-01T00:03:20.000Z",
-      "2024-01-01T00:03:40.001000Z"
+      "2024-01-01T00:03:20.004000Z"
     ],
     "teslamate/cars/$car/speed": [""],
     "teslamate/cars/$car/spoiler_type": ["None"],
-    "teslamate/cars/$car/state": ["online", "suspended", "asleep"],
+    "teslamate/cars/$car/state": ["offline", "online", "suspended", "asleep"],
     "teslamate/cars/$car/sun_roof_installed": [""],
     "teslamate/cars/$car/sun_roof_percent_open": [""],
     "teslamate/cars/$car/sun_roof_state": [""],
@@ -379,7 +315,7 @@
     "teslamate/cars/$car/tpms_soft_warning_fr": [""],
     "teslamate/cars/$car/tpms_soft_warning_rl": [""],
     "teslamate/cars/$car/tpms_soft_warning_rr": [""],
-    "teslamate/cars/$car/trim_badging": ["74D"],
+    "teslamate/cars/$car/trim_badging": ["", "74D"],
     "teslamate/cars/$car/trunk_open": [""],
     "teslamate/cars/$car/update_available": [""],
     "teslamate/cars/$car/update_version": [""],
@@ -391,12 +327,12 @@
   },
   "polls": [
     "state",
-    "30 s: vehicle_data",
+    "0 s: vehicle_data",
     "30 s: vehicle_data",
     "30 s: vehicle_data",
     "10 min: state",
-    "10 min: state",
-    "10 min: state",
+    "30 s: state",
+    "30 s: state",
     "10 s: state"
   ]
 }

@@ -10,7 +10,18 @@
   "description": "Conversion of 'suspends if charging is complete' (streaming): a Charging poll starts a charging process, Complete ends it and returns the machine to online through :start, which resets last_used to that payload's time. A further Complete poll ten seconds later stays online; a clock event moves scenario time 200 seconds past the charge end and the next Complete poll suspends logging. The asleep terminal resumes the machine, so the replay does not end suspended.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'starting: handles online state' (streaming): the first fetch finds the vehicle online \u2014 one open online states row, one position, the state topic online. The terminal is a further online poll that stays online and writes nothing.",
+  "description": "Conversion of 'starting: handles online state' (streaming): the first poll finds the vehicle online, and the first frame, with a numeric power, proves it really online, so the vehicle asks for the data at once — one open online states row, one position, the state topic offline until then and online from then on. The terminal is a further online poll that stays online and writes nothing.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

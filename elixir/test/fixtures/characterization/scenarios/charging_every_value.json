@@ -13,6 +13,18 @@
   "description": "Every value a charge can have, each different from the others: all of them are stored with it (see charging_full_cycle).",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,42,52.514521,13.350144,0,,195,190,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

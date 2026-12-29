@@ -14,7 +14,18 @@
   "description": "Summary after a P poll dated before an already processed D frame (streaming) — D → P → D within one poll interval, as at a barrier: a D poll starts the drive (15 mph, 00:00:10), a D frame brakes towards the barrier (10 mph, 00:00:20), the car stops and is shifted into P (00:00:25), then drives on through the open barrier (D frame at 6 mph, about 4 m further, 00:00:30). The P poll dated 00:00:25 arrives after that frame and is stored as a position of the drive without ending it, since the drive holds a position dated after it (#5865, see driving_stale_p_poll_continues); the asleep terminal closes the drive by timeout with end_date and end_km of the last frame (00:00:30). The summary shows the newer frame: gear D, speed and position of the last frame, while the state is driving; the asleep terminal sleeps the car through :start without resetting them. Pin: shift_state ends D, speed ends 10, latitude ends 52.515426.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

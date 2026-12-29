@@ -14,7 +14,18 @@
   "description": "Positions with the same date, streaming: the drive starts with two D polls dated 00:00:10, the second with less range, two frames dated 00:00:20 differ in elevation (20 m, then 10 m, between 10 m at 00:00:15 and 20 m at 00:00:25), and the drive ends with a D poll and a P poll dated 00:00:30, the second with less range. Every poll and frame is stored, and close_drive orders positions with the same date as they were stored. Pin: the drive starts at the first poll of 00:00:10 with its range and ends at the P poll with its range, and its ascent (20 m) and descent (10 m) follow the frames in the order they arrived.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

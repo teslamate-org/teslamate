@@ -13,7 +13,18 @@
   "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises a frame the production frame handler drops: parked online with the stream connected, a frame in another column layout than the one subscribed with (a latitude in shift_state, the heading 120 in est_lat) is delivered at the serve boundary through TeslaApi.Stream.handle_frame/2, which never passes it to the receiver — nothing of it shows on MQTT. Its time column still advances the replay clock: the asleep terminal carries no timestamp, so its row is dated by the clock and starts just after 00:01:00, the frame's time, not right after the parked snapshot at 00:00:00.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

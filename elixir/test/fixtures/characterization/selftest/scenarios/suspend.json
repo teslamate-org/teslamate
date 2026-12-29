@@ -10,7 +10,18 @@
   "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises call events: the declared suspend_logging call is delivered through the proxy at the serve boundary, its synchronous strict fetch is answered by the API event declared directly after the call, and the MQTT state sequence pins online → suspended → asleep. The asleep terminal resumes the machine, so the replay does not end suspended.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

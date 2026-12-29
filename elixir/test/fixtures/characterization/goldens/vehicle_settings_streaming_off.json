@@ -102,13 +102,16 @@
       "stream": "connect"
     },
     {
-      "after_serve": 1,
+      "after_serve": 2,
       "stream": "disconnect"
     }
   ],
   "logs": [
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[debug] Received settings: $TeslaMate.Settings.CarSettings",
     "[info] Stream disconnecting ..."
   ],
@@ -220,7 +223,7 @@
     "teslamate/cars/$car/driver_front_window_open": [""],
     "teslamate/cars/$car/driver_rear_door_open": [""],
     "teslamate/cars/$car/driver_rear_window_open": [""],
-    "teslamate/cars/$car/elevation": [""],
+    "teslamate/cars/$car/elevation": ["30", ""],
     "teslamate/cars/$car/est_battery_range_km": ["370.95"],
     "teslamate/cars/$car/exterior_color": ["DeepBlue"],
     "teslamate/cars/$car/frunk_open": [""],
@@ -259,7 +262,7 @@
     "teslamate/cars/$car/since": ["2024-01-01T00:00:00.000000Z"],
     "teslamate/cars/$car/speed": [""],
     "teslamate/cars/$car/spoiler_type": ["None"],
-    "teslamate/cars/$car/state": ["online"],
+    "teslamate/cars/$car/state": ["offline", "online"],
     "teslamate/cars/$car/sun_roof_installed": [""],
     "teslamate/cars/$car/sun_roof_percent_open": [""],
     "teslamate/cars/$car/sun_roof_state": [""],
@@ -272,7 +275,7 @@
     "teslamate/cars/$car/tpms_soft_warning_fr": [""],
     "teslamate/cars/$car/tpms_soft_warning_rl": [""],
     "teslamate/cars/$car/tpms_soft_warning_rr": [""],
-    "teslamate/cars/$car/trim_badging": ["74D"],
+    "teslamate/cars/$car/trim_badging": ["", "74D"],
     "teslamate/cars/$car/trunk_open": [""],
     "teslamate/cars/$car/update_available": [""],
     "teslamate/cars/$car/update_version": [""],
@@ -284,7 +287,7 @@
   },
   "polls": [
     "state",
-    "30 s: vehicle_data",
+    "0 s: vehicle_data",
     "30 s: vehicle_data",
     "15 s: vehicle_data"
   ]

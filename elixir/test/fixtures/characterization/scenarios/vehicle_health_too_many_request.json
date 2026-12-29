@@ -10,7 +10,18 @@
   "description": "Rate limiting keeps the vehicle healthy: twin of vehicle_health_api_errors with its four generic errors replaced by four too_many_request responses (retry after 900 s). The fetch-result handler's too_many_request clause backs off by the retry-after seconds without melting the api_error fuse, so healthy stays true where the generic errors publish false; the state stays online. The backoff itself is timing and not visible. Outside the healthy topic the golden is expected to equal vehicle_health_api_errors. The online terminal stays online and writes nothing.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

@@ -13,7 +13,18 @@
   "description": "Conversion of 'fetch state when stream get :vehicle_offline' (streaming): the vehicle_offline stream control triggers an immediate state fetch ('Stream reports vehicle as offline, fetching vehicle state ...'); the fetch reports offline and the state machine follows. The offline terminal is reached from :online and is therefore awaited.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,
@@ -63,6 +74,7 @@
       }
     },
     {
+      "between_polls": true,
       "stream_control": "vehicle_offline"
     },
     {

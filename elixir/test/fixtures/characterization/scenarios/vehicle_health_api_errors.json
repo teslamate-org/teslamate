@@ -10,7 +10,18 @@
   "description": "Conversion of 'error handling: reports the health status' (streaming): after two online polls, four generic API errors (error: unknown) melt the api_error fuse past its tolerance of three and healthy is published false; the state stays online. Four errors are needed because ApiMock serves each queued event once and the fuse is fresh for this car. The online terminal stays online and writes nothing.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

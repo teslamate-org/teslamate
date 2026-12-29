@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Suspended (streaming): logging is suspended through the declared suspend_logging call, whose strict fetch is the second serve. A stream frame with a positive power while suspended hits the branch 'Usage detected': the machine returns to the previous state (online) with the frame merged into its last response and fetches at once; the parked suspend poll serves an online payload that stays online. Pin: state topic online, suspended, online without any resume call; only the suspend call in calls; two positions. The online payload is served twice at the end: the parked suspend poll is a probe and already carries it, so the settling serve makes the barrier two strict fetches.",
+  "description": "Suspended (streaming): a frame with a positive power between two polls hits the branch 'Usage detected': the vehicle returns to the previous state (online) with the frame merged into its last response and asks for the data at once instead of for the state at the end of the interval. Pin: state topic offline, online, suspended, online without any resume call; only the suspend call in calls; two positions. In suspended_stream_usage_during_poll the frame arrives during a poll.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -112,6 +123,14 @@
       }
     },
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
       "stream": "1704067220000,,10000,60,10,120,52.514521,13.350144,10,,180,200,300"
     },
     {

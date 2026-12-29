@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Summary while suspended (streaming): the car is parked about 22 m from the centre of 'Home' (radius 20), just outside. Logging is suspended; a P frame with zero power — a no-op for the state machine while suspended — reports the position about 4 m further north (GPS jitter), inside 'Home'. The frame is shown at once — position and the geofence of the shown position. The asleep poll ends the suspension through :start. Pin: state topic online, suspended, asleep; geofence topic empty, then Home; latitude 52.5 then 52.50004.",
+  "description": "Summary while suspended (streaming): the car is parked about 22 m from the centre of 'Home' (radius 20), just outside. Logging is suspended; a P frame with zero power — a no-op for the state machine while suspended — reports the position about 4 m further north (GPS jitter), inside 'Home'. The frame is shown at once — position and the geofence of the shown position. The asleep poll ends the suspension through :start. Pin: state topic offline, online, suspended, asleep; geofence topic empty, then Home; latitude 52.5 then 52.50004.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.5,13.4,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

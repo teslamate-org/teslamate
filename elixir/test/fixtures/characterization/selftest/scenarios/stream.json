@@ -13,7 +13,18 @@
   "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises stream events: two wire-format frames, delivered at the serve boundary through the production frame handler to the vehicle's registered receiver, start and continue a drive whose positions carry the frames' coordinates (latitude 52.6 / 52.61). The following poll closes the drive; the replay ends asleep. Stream deliveries carry no serve index — the causal barrier stays anchored to the terminal API event.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

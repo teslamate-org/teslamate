@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Harness self-test \u2014 machinery evidence, not a behaviour contract. Exercises the stream seam for the reconnecting controls: too_many_disconnects and tokens_expired make the vehicle disconnect the stream, wait for its DOWN and connect a new one inside the handler; the delivery's proxy loop answers the synchronous connect, the connection stub reports the disconnect and exits so the DOWN arrives at once, and both interactions carry the serve before the delivery \u2014 disconnect and connect after serve 1, then after serve 2. The online terminal stays online.",
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the stream seam for the reconnecting controls: too_many_disconnects and tokens_expired make the vehicle disconnect the stream, wait for its DOWN and connect a new one inside the handler; the delivery's proxy loop answers the synchronous connect, the connection stub reports the disconnect and exits so the DOWN arrives at once, and both interactions carry the serve before the delivery — disconnect and connect after serve 2, then after serve 3. The online terminal stays online.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

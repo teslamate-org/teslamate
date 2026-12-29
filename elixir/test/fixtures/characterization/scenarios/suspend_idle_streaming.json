@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'suspends when idling' (streaming): with an active stream the idle window is the hardcoded three minutes. A poll ten seconds after parking stays online, a clock event moves scenario time 190 seconds further and the next poll, dated at that time, suspends logging: one suspend position, state topic online then suspended. The asleep terminal resumes the machine through :start and disconnects the stream.",
+  "description": "Conversion of 'suspends when idling' (streaming): with an active stream the idle window is the hardcoded three minutes. A poll ten seconds after parking stays online, a clock event moves scenario time 190 seconds further and the next poll, dated at that time, suspends logging: one suspend position, state topic offline, online, then suspended. The asleep terminal resumes the machine through :start and disconnects the stream.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

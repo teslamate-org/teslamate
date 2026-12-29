@@ -11,10 +11,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Summary while driving (streaming), offline and back online: driving north, a frame drives (20 mph), the next poll finds the car offline — the drive becomes unavailable and the stream is disconnected. A D frame still in flight (25 mph) arrives after the disconnect, passing through 'Work' (radius 50; the positions before and after it lie 101 m and 121 m away): it is shown at once (position, speed and the geofence of the shown position) and the state machine fetches. The car is back online with a newer D poll (30 mph), the stream reconnects, a P poll ends the drive about 48 m further and the asleep terminal sleeps the car through :start. Nothing is reset on the way. Pin: latitude 52.514521, 52.514839, 52.515751, 52.516837, 52.517271; speed 32, 40, 48, 0; geofence topic empty, Work, empty — only the frame lies in 'Work'; one drive.",
+  "description": "Summary while driving (streaming), offline and back online: driving north, a frame drives (20 mph), the poll it leads to finds the car offline — the drive becomes unavailable and the stream is disconnected. A D frame still in flight (25 mph) arrives after the disconnect, passing through 'Work' (radius 50; the positions before and after it lie 101 m and 121 m away): it is shown at once (position, speed and the geofence of the shown position) and the vehicle asks for the data at once. The car is back online with a newer D poll (30 mph), the stream reconnects, a P poll ends the drive about 48 m further and the asleep terminal sleeps the car through :start. Nothing is reset on the way. Pin: latitude 52.514521, 52.514839, 52.515751, 52.516837, 52.517271; speed 32, 40, 48, 0; geofence topic empty, Work, empty — only the frame lies in 'Work'; one drive.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,
@@ -64,6 +75,7 @@
       }
     },
     {
+      "between_polls": true,
       "stream": "1704067210000,20,10000.0,60,10,0,52.514839,13.350144,10,D,180,200,0"
     },
     {
@@ -73,6 +85,7 @@
       }
     },
     {
+      "between_polls": true,
       "stream": "1704067220000,25,10000.1,60,10,0,52.515751,13.350144,12,D,180,200,0"
     },
     {

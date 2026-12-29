@@ -28,7 +28,7 @@ defmodule TeslaMate.Characterization.Clock do
 
   def epoch, do: @epoch
 
-  @doc "Starts a replay's clock at the scenario's smallest payload time."
+  @doc "Starts a replay's clock."
   def reset(initial_ms) when is_integer(initial_ms) do
     if :ets.whereis(@table) == :undefined do
       :ets.new(@table, [:named_table, :public, :set, read_concurrency: true])

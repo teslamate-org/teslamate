@@ -10,7 +10,18 @@
   "description": "A suspended car whose stream is silent for a second less than suspend_min, 10 minutes here: the stream still counts, so only the state is asked for (twin of suspended_stream_silent_exactly).",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067200000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

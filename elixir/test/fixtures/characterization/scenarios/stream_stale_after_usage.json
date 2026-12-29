@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Suspended (streaming): logging is suspended through the declared suspend_logging call; a usage frame with positive power at t0+20 s returns the machine to online with the frame merged into its last response, whose drive_state timestamp is now the frame's time (merge/3 writes it as unix milliseconds, so the DateTime clause of stale?/2 is never the one taken). A D frame dated t0+15 s follows: stale?/2 compares against that time, finds the frame older and ignores it (branch 'received stale stream data' in the online handler) \u2014 no drive starts, unlike streaming_suspend_resume_drive where the D frame is newer. The parked suspend poll then serves an online payload that stays online; served twice as the barrier's two strict fetches. Pin: drives 0 despite a D frame, two positions, state topic online, suspended, online.",
+  "description": "Suspended (streaming): logging is suspended through the declared suspend_logging call; a usage frame with positive power at t0+20 s returns the machine to online, which asks for the data at once, with the frame merged into its last response, whose drive_state timestamp is now the frame's time (merge/3 writes it as unix milliseconds, so the DateTime clause of stale?/2 is never the one taken). A D frame dated t0+15 s follows during that poll: stale?/2 compares against that time, finds the frame older and ignores it (branch 'received stale stream data' in the online handler) — no drive starts, unlike streaming_suspend_resume_drive where the D frame is newer. The poll then serves an online payload that stays online. Pin: drives 0 despite a D frame, two positions, state topic offline, online, suspended, online.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -112,6 +123,14 @@
       }
     },
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
       "stream": "1704067220000,,10000,60,10,120,52.514521,13.350144,10,,180,200,300"
     },
     {

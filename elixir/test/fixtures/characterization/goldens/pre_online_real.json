@@ -75,16 +75,16 @@
     "states": [
       {
         "car_id": "$car",
-        "end_date": "2024-01-01T00:00:40.003000",
+        "end_date": "2024-01-01T00:00:40.000000",
         "id": "state_1",
-        "start_date": "2024-01-01T00:00:40.001000",
+        "start_date": "2024-01-01T00:00:10.001000",
         "state": "asleep"
       },
       {
         "car_id": "$car",
         "end_date": null,
         "id": "state_2",
-        "start_date": "2024-01-01T00:00:40.003000",
+        "start_date": "2024-01-01T00:00:40.000000",
         "state": "online"
       }
     ],
@@ -110,9 +110,7 @@
     "[info] Stream connecting ...",
     "[debug] $TeslaApi.Stream.Data",
     "[info] Real online detected: power is a number",
-    "[info] Fetch already in progress ...",
-    "[info] Start / :online",
-    "[warning] Stale payload timestamp 2024-01-01 00:00:40.000Z lies before the open state's start 2024-01-01 00:00:40.001000Z — dating the state change now"
+    "[info] Start / :online"
   ],
   "mqtt": {
     "homeassistant/binary_sensor/teslamate_$car/charge_port_door_open/config": [
@@ -259,8 +257,8 @@
     "teslamate/cars/$car/service_mode": [""],
     "teslamate/cars/$car/shift_state": [""],
     "teslamate/cars/$car/since": [
-      "2024-01-01T00:00:40.001000Z",
-      "2024-01-01T00:00:40.003Z"
+      "2024-01-01T00:00:10.001000Z",
+      "2024-01-01T00:00:40.000Z"
     ],
     "teslamate/cars/$car/speed": ["16", ""],
     "teslamate/cars/$car/spoiler_type": ["None"],
@@ -290,7 +288,7 @@
   "polls": [
     "state",
     "10 s: state",
-    "30 s: state",
+    "0 s: vehicle_data",
     "30 s: vehicle_data",
     "30 s: vehicle_data"
   ]

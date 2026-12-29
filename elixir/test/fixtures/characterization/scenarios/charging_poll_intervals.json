@@ -10,6 +10,18 @@
   "description": "The more power a car charges with, the sooner it is polled again: between every 20 s, from 13 kW down, and every 5 s, from 45 kW up or as long as the power is 0 or not known. Pin: the polls.",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,42,52.514521,13.350144,0,,195,190,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,
