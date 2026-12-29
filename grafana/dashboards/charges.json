@@ -1500,7 +1500,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Charges",
   "weekStart": "",
   "version": 1,

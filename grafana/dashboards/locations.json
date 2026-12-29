@@ -1174,7 +1174,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Locations",
   "weekStart": "",
   "version": 1,

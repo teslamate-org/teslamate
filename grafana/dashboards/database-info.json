@@ -1807,7 +1807,7 @@
     "hidden": true,
     "refresh_intervals": []
   },
-  "timezone": "browser",
+  "timezone": "",
   "title": "Database Information",
   "weekStart": "",
   "version": 1,

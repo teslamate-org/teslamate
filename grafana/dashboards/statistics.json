@@ -1249,7 +1249,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Statistics",
   "weekStart": "",
   "version": 1,

@@ -1894,7 +1894,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Charge Details",
   "weekStart": "",
   "version": 1,

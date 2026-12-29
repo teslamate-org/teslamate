@@ -2443,7 +2443,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Charging Stats",
   "weekStart": "",
   "version": 1,

@@ -2075,7 +2075,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Overview",
   "weekStart": "",
   "version": 1,

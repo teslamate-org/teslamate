@@ -1750,7 +1750,7 @@
   "timepicker": {
     "hidden": true
   },
-  "timezone": "browser",
+  "timezone": "",
   "title": "Battery Health",
   "weekStart": "",
   "version": 1,

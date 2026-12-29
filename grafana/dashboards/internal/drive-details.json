@@ -2585,7 +2585,7 @@
   "timepicker": {
     "refresh_intervals": []
   },
-  "timezone": "browser",
+  "timezone": "",
   "title": "Drive Details",
   "weekStart": "",
   "version": 1,

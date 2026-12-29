@@ -286,7 +286,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "browser",
+  "timezone": "",
   "title": "Mileage",
   "weekStart": "",
   "version": 1,

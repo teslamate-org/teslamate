@@ -242,6 +242,12 @@ Open [http://localhost:3000](http://localhost:3000) (`admin` / `admin`), edit an
 
 Before you commit the file, remove the top-level `id` and set `version` back to the value in the repository, as both only reflect your local Grafana instance and would clutter the diff. End the file with a newline.
 
+Set `timezone` to `""`, whatever Grafana exports (`"browser"` or a fixed zone such as `"Europe/Berlin"`), so that the dashboard respects the time zone set in Grafana. Keep the key, as Grafana can fall back to `"browser"` without it. If no time zone is set in Grafana, it uses browser time. This command must print nothing:
+
+```bash
+jq -r 'select(.timezone != "") | "\(input_filename): \(.timezone)"' grafana/dashboards/*.json grafana/dashboards/*/*.json
+```
+
 When making larger changes to Grafana Dashboards please include updated screenshots (1920x1080 @ x2, Grafana running in Kiosk mode) in `./website/static/screenshots`. Ensure to blur sensitive information.
 
 ### Updating the Grafana version
