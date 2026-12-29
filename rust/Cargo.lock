@@ -1964,6 +1964,7 @@ dependencies = [
 name = "teslamate-rust"
 version = "0.0.0"
 dependencies = [
+ "bytes",
  "clap",
  "gethostname",
  "jiff",
@@ -1975,7 +1976,6 @@ dependencies = [
  "opentelemetry_sdk",
  "rumqttc",
  "rustls-native-certs",
- "serde",
  "serde_json",
  "sqlx",
  "thiserror",
