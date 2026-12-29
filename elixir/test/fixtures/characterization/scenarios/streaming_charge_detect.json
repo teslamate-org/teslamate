@@ -13,7 +13,18 @@
   "description": "Conversion of 'starts charging' (streaming): a frame with negative power and no shift state while parked online is detected as charging and triggers an immediate poll; the poll sequence Charging/Charging/Stopped logs one completed charging process with two samples. Ends asleep so the replay stays repeat-neutral.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,
@@ -63,6 +74,7 @@
       }
     },
     {
+      "between_polls": true,
       "stream": "1704067210000,,1.0e4,60,10,120,52.514521,13.350144,-3,,180,200,300"
     },
     {

@@ -14,7 +14,18 @@
   "description": "Summary while driving (streaming): a D poll starts the drive and a D frame moves the car on; the next poll is newer than every frame, so its position, speed, power, gear, battery level and its exact odometer (10000.13 mi, above the frame's rounded 10000.1 of the exact 10000.093) are shown — the battery level crosses 59.5 % between the frame and the poll. A P poll ends the drive and the asleep terminal sleeps the car through :start. Pin: latitude 52.515867 then 52.516403, speed 48 then 40, battery level 60 then 59, odometer 16093.6 then 16093.65.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,12,120,52.514521,13.350144,0,,238,229,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

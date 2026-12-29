@@ -350,22 +350,27 @@
       "stream": "connect"
     },
     {
-      "after_serve": 3,
+      "after_serve": 4,
       "stream": "connect"
     },
     {
-      "after_serve": 5,
+      "after_serve": 7,
       "stream": "disconnect"
     }
   ],
   "logs": [
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[info] Online / Start of drive initiated by: $TeslaApi.Stream.Data",
     "[info] Driving / Start",
-    "[info] Fetch already in progress ...",
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
     "[info] Driving / Start",
     "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
@@ -500,6 +505,7 @@
       "52.516",
       "52.517",
       "52.52",
+      "52.517000",
       "52.53",
       "52.54"
     ],
@@ -521,6 +527,10 @@
         "longitude": 13.350144
       },
       {
+        "latitude": 52.517,
+        "longitude": 13.350144
+      },
+      {
         "latitude": 52.53,
         "longitude": 13.350144
       },
@@ -537,6 +547,7 @@
       "16093.76",
       "16093.92",
       "16094.24",
+      "16093.92",
       "16095.05",
       "16095.85"
     ],
@@ -563,8 +574,10 @@
     "teslamate/cars/$car/speed": ["", "97", ""],
     "teslamate/cars/$car/spoiler_type": ["None"],
     "teslamate/cars/$car/state": [
+      "offline",
       "online",
       "driving",
+      "offline",
       "online",
       "driving",
       "online",
@@ -582,7 +595,7 @@
     "teslamate/cars/$car/tpms_soft_warning_fr": [""],
     "teslamate/cars/$car/tpms_soft_warning_rl": [""],
     "teslamate/cars/$car/tpms_soft_warning_rr": [""],
-    "teslamate/cars/$car/trim_badging": ["74D"],
+    "teslamate/cars/$car/trim_badging": ["", "74D", "", "74D"],
     "teslamate/cars/$car/trunk_open": [""],
     "teslamate/cars/$car/update_available": [""],
     "teslamate/cars/$car/update_version": [""],
@@ -594,10 +607,10 @@
   },
   "polls": [
     "state",
-    "30 s: vehicle_data",
-    "30 s: vehicle_data",
-    "15 s: vehicle_data",
+    "0 s: vehicle_data",
+    "0 s: vehicle_data",
     "state",
+    "0 s: vehicle_data",
     "15 s: vehicle_data",
     "30 s: vehicle_data",
     "10 s: state"

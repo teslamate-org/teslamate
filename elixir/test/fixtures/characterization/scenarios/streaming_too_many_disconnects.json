@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Stream control too_many_disconnects while parked online (streaming): the handler monitors the stream process, disconnects it, waits for its DOWN and connects a new stream \u2014 pinned in the interactions section as a disconnect and a connect after the first serve, the serve before the delivery. The state stays online and nothing is written: the online terminal repeats without writing, no await. Twin of streaming_vehicle_offline in form; there the control triggers a state fetch that ends offline, here the connection is only renewed. The handler's one-second DOWN timeout is timing and never runs in the replay.",
+  "description": "Stream control too_many_disconnects while parked online (streaming): the handler monitors the stream process, disconnects it, waits for its DOWN and connects a new stream — pinned in the interactions section as a disconnect and a connect after the second serve, the serve before the delivery. The state stays online and nothing is written: the online terminal repeats without writing, no await. Twin of streaming_vehicle_offline in form; there the control triggers a state fetch that ends offline, here the connection is only renewed. The handler's one-second DOWN timeout is timing and never runs in the replay.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

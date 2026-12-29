@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Pins #6169: in the first minute the log says \"Falling asleep for:\" without a duration; the golden changes when that is fixed. Suspended (streaming): logging is suspended through the declared suspend_logging call, whose strict fetch is the second serve. An inactive stream control while suspended hits the branch 'stream inactive in suspended, fetching vehicle state', whose fetch finds the parked suspend poll in flight and starts none ('Fetch already in progress'). Every later serve goes to a suspend poll: the two online payloads keep the machine suspended without writing a position, the asleep payload sends it to sleep through :start. Pin: exactly two positions, state topic online, suspended, asleep, states online then asleep.",
+  "description": "Suspended (streaming): the stream becomes inactive between two polls, which can mean that the car falls asleep, so the vehicle asks for the state at once (branch 'stream inactive in suspended, fetching vehicle state') instead of at the end of the 10 minutes. The car is still online, and as the vehicle relies on the stream, this and the later polls ask only for the state: the vehicle stays suspended without a further position until the asleep payload sends it to sleep through :start. Pin: exactly two positions, state topic offline, online, suspended, asleep, states online then asleep.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -112,104 +123,28 @@
       }
     },
     {
-      "stream_control": "inactive"
-    },
-    {
+      "request": "state",
       "vehicle": {
-        "charge_state": {
-          "battery_level": 80,
-          "battery_range": 240.0,
-          "charging_state": "Disconnected",
-          "est_battery_range": 230.5,
-          "ideal_battery_range": 250.0,
-          "timestamp": 1704067220000,
-          "usable_battery_level": 79
-        },
-        "climate_state": {
-          "inside_temp": 18.0,
-          "is_climate_on": false,
-          "outside_temp": 12.5,
-          "timestamp": 1704067220000
-        },
         "display_name": "blue",
-        "drive_state": {
-          "heading": 120,
-          "latitude": 52.514521,
-          "longitude": 13.350144,
-          "power": 0,
-          "shift_state": null,
-          "speed": null,
-          "timestamp": 1704067220000
-        },
-        "id": 42,
-        "state": "online",
-        "vehicle_config": {
-          "car_type": "model3",
-          "exterior_color": "DeepBlue",
-          "spoiler_type": "None",
-          "timestamp": 1704067220000,
-          "trim_badging": "74d",
-          "wheel_type": "Pinwheel18"
-        },
-        "vehicle_id": 1000,
-        "vehicle_state": {
-          "car_version": "2026.20.1 abc123",
-          "is_user_present": false,
-          "locked": true,
-          "odometer": 10000.0,
-          "sentry_mode": false,
-          "timestamp": 1704067220000
-        },
-        "vin": "5YJ3E1EA1KF000001"
+        "state": "online"
       }
     },
     {
+      "between_polls": true,
+      "stream_control": "inactive"
+    },
+    {
+      "request": "state",
       "vehicle": {
-        "charge_state": {
-          "battery_level": 80,
-          "battery_range": 240.0,
-          "charging_state": "Disconnected",
-          "est_battery_range": 230.5,
-          "ideal_battery_range": 250.0,
-          "timestamp": 1704067230000,
-          "usable_battery_level": 79
-        },
-        "climate_state": {
-          "inside_temp": 18.0,
-          "is_climate_on": false,
-          "outside_temp": 12.5,
-          "timestamp": 1704067230000
-        },
         "display_name": "blue",
-        "drive_state": {
-          "heading": 120,
-          "latitude": 52.514521,
-          "longitude": 13.350144,
-          "power": 0,
-          "shift_state": null,
-          "speed": null,
-          "timestamp": 1704067230000
-        },
-        "id": 42,
-        "state": "online",
-        "vehicle_config": {
-          "car_type": "model3",
-          "exterior_color": "DeepBlue",
-          "spoiler_type": "None",
-          "timestamp": 1704067230000,
-          "trim_badging": "74d",
-          "wheel_type": "Pinwheel18"
-        },
-        "vehicle_id": 1000,
-        "vehicle_state": {
-          "car_version": "2026.20.1 abc123",
-          "is_user_present": false,
-          "locked": true,
-          "odometer": 10000.0,
-          "sentry_mode": false,
-          "timestamp": 1704067230000
-        },
-        "vin": "5YJ3E1EA1KF000001"
+        "state": "online"
+      }
+    },
+    {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
       }
     },
     {

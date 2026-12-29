@@ -10,7 +10,18 @@
   "description": "Conversion of 'updates: logs the current software version at first startup' (streaming): a car without any updates row gets one closed updates row with the reported version 42.42.42.0 b2ab650 dated at the payload time, and the version topic 42.42.42.0. The online terminal stays online and writes nothing.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

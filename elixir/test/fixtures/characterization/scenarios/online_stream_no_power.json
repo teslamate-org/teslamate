@@ -10,7 +10,18 @@
   "description": "Frames of a parked car that uses no power, or whose power is not known: neither starts a charge or a drive, and the next poll comes at its usual time (see streaming_charge_detect). Pin: the polls.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

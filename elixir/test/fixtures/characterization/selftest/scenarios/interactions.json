@@ -14,6 +14,18 @@
   "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the interactions section: the vehicle connects the stream when it goes online, an offline period mid-drive ends in an offline row that disconnects it, the drive resumes online and the stream is reconnected, and the asleep terminal disconnects it again. Each interaction carries the index of the API event served last; the events are those of driving_stream_reconnect_offline.",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,20,30,42,52.514521,13.350144,0,,190,180,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 20,

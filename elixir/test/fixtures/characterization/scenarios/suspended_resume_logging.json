@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Suspended (streaming): logging is suspended through the declared suspend_logging call, whose strict fetch is the second serve. A resume_logging call while suspended hits the branch 'Resuming logging': the machine returns to the previous state (online), broadcasts the summary and schedules a fetch; the parked suspend poll then serves an online payload that stays online because the idle window is closed. Pin: state topic online, suspended, online; calls suspend_logging ok and resume_logging ok; two positions (start and suspend); the resumed since is the clock value, as a user command carries no payload. The online payload is served twice at the end: the parked suspend poll is a probe and already carries it, so the settling serve makes the barrier two strict fetches.",
+  "description": "Suspended (streaming): logging is suspended through the declared suspend_logging call, then the user resumes logging while a poll is running, the exception (see suspended_resume_logging_between_polls). A resume_logging call while suspended hits the branch 'Resuming logging': the machine returns to the previous state (online), broadcasts the summary and schedules a poll 1 s later. The answer to the running poll, which only asked for the state, arrives first and replaces that second with the 30 s after which the vehicle asks for the data. Pin: state topic offline, online, suspended, online; calls suspend_logging ok and resume_logging ok; two positions (start and suspend); the resumed since is the clock value, as a user command carries no payload.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -113,6 +124,13 @@
     },
     {
       "call": "resume_logging"
+    },
+    {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
     },
     {
       "vehicle": {

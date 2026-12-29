@@ -323,16 +323,18 @@
       "stream": "connect"
     },
     {
-      "after_serve": 5,
+      "after_serve": 6,
       "stream": "disconnect"
     }
   ],
   "logs": [
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
     "[info] Driving / Start",
-    "[info] Fetch already in progress ...",
     "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
     "[info] Driving / Ended / 0 km – 1 min",
     "[info] Start / :online",
@@ -533,7 +535,13 @@
     ],
     "teslamate/cars/$car/speed": ["", "32", "48", "50", "", "0"],
     "teslamate/cars/$car/spoiler_type": ["None"],
-    "teslamate/cars/$car/state": ["online", "driving", "online", "asleep"],
+    "teslamate/cars/$car/state": [
+      "offline",
+      "online",
+      "driving",
+      "online",
+      "asleep"
+    ],
     "teslamate/cars/$car/sun_roof_installed": [""],
     "teslamate/cars/$car/sun_roof_percent_open": [""],
     "teslamate/cars/$car/sun_roof_state": [""],
@@ -546,7 +554,7 @@
     "teslamate/cars/$car/tpms_soft_warning_fr": [""],
     "teslamate/cars/$car/tpms_soft_warning_rl": [""],
     "teslamate/cars/$car/tpms_soft_warning_rr": [""],
-    "teslamate/cars/$car/trim_badging": ["74D"],
+    "teslamate/cars/$car/trim_badging": ["", "74D"],
     "teslamate/cars/$car/trunk_open": [""],
     "teslamate/cars/$car/update_available": [""],
     "teslamate/cars/$car/update_version": [""],
@@ -558,10 +566,10 @@
   },
   "polls": [
     "state",
-    "30 s: vehicle_data",
+    "0 s: vehicle_data",
     "30 s: vehicle_data",
     "15 s: vehicle_data",
-    "15 s: vehicle_data",
+    "0 s: vehicle_data",
     "30 s: vehicle_data",
     "10 s: state"
   ]

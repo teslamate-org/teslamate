@@ -10,7 +10,18 @@
   "description": "Idle online (streaming) with a stream that delivers data that cannot be read: logging is not suspended after the 3 idle minutes that apply while the stream can be relied on, but after the 15 of the settings. The poll after 4 minutes leaves the car online, the one after 16 suspends logging. The twin of suspend_idle_streaming. The asleep terminal ends the suspended state.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

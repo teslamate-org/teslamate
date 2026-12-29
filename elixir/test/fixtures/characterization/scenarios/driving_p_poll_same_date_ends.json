@@ -14,7 +14,18 @@
   "description": "A P poll dated like the drive's newest position ends the drive (#5865), streaming: a D poll starts the drive (00:00:10), D frames follow at 00:00:20 and 00:00:30, and a P poll dated 00:00:30 — the newest position's date, at its place and odometer — arrives after them. Only a poll dated before the newest position is a past observation; this one is not, so it ends the drive as every current P poll does. Pin: the drive ends at the P poll (00:00:30) and the car goes online before the asleep terminal, not asleep straight from driving.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

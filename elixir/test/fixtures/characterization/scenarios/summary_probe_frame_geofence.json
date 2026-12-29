@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Summary at the pre-online check (streaming): the car starts asleep and restores its last logged position, about 22 m from the centre of 'Home' (radius 20), just outside. A bare online answer connects the stream to check whether the online is real; the probe frame with a numeric power reports the position about 4 m further north (GPS jitter), inside 'Home'. It is shown at once — a summary call while the state is still asleep returns the frame's position and its geofence — and the state machine fetches; the full payload at that position takes the machine through :start to online. Pin: the summary after the frame — state asleep, geofence Home, latitude 52.50004; geofence topic empty, then Home; latitude 52.500000 (restored) then 52.50004; one stream connect. The full payload is served twice at the end: the parked probe from the pre-online check already carries it, so the settling serve makes the barrier two strict fetches.",
+  "description": "Summary at the pre-online check (streaming): the car starts asleep and restores its last logged position, about 22 m from the centre of 'Home' (radius 20), just outside. A bare online answer connects the stream to check whether the online is real; the probe frame with a numeric power reports the position about 4 m further north (GPS jitter), inside 'Home'. It is shown at once — a summary call while the state is still asleep returns the frame's position and its geofence — and the vehicle asks for the data at once; the full payload at that position takes the machine through :start to online. Pin: the summary after the frame — state asleep, geofence Home, latitude 52.50004; geofence topic empty, then Home; latitude 52.500000 (restored) then 52.50004; one stream connect.",
   "events": [
     {
       "vehicle": {
@@ -22,6 +22,7 @@
       }
     },
     {
+      "between_polls": true,
       "stream": "1704067230000,,10000.0,80,10,120,52.50004,13.4,0,,180,200,300"
     },
     {

@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'error handling: stops polling if signed out' (streaming): after two online polls a not_signed_in error disables the api_error fuse, publishes the summary (state start, healthy false) and schedules no fetch \u2014 the declared halt (expect_halt) is read from the state machine: no fetch timeout pending (the position-storing timeout of the online phase remains and is not a poll), the terminal served once. One online states row, one position.",
+  "description": "Conversion of 'error handling: stops polling if signed out' (streaming): after two online polls a not_signed_in error disables the api_error fuse, publishes the summary (state start, healthy false) and schedules no fetch — the declared halt (expect_halt) is read from the state machine: no fetch timeout pending (the position-storing timeout of the online phase remains and is not a poll), the terminal served once. One online states row, one position.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

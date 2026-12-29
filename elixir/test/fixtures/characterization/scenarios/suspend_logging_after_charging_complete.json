@@ -10,7 +10,18 @@
   "description": "Conversion of 'suspends when charging is complete' (streaming): a Charging poll starts a charging process, Complete ends it and returns the machine to online through :start, then the declared suspend_logging call suspends logging through its strict fetch (:ok pinned in the calls section). The asleep terminal resumes the machine, so the replay does not end suspended.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

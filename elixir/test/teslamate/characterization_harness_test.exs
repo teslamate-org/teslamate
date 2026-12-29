@@ -44,7 +44,7 @@ defmodule TeslaMate.CharacterizationHarnessTest do
         {:call_delivery, :suspend_logging},
         {:clock_delivery, 1_704_067_500_000},
         {:repair_delivery, :elevation},
-        {:between_polls, {:call_delivery, :resume_logging}},
+        {:between_polls, [{:call_delivery, :resume_logging}]},
         {:snapshot, {:ok, :b}},
         {:ok, :c}
       ]
@@ -57,15 +57,34 @@ defmodule TeslaMate.CharacterizationHarnessTest do
                {:call_delivery, :suspend_logging},
                {:clock_delivery, 1_704_067_500_000},
                {:repair_delivery, :elevation},
-               {:between_polls, {:call_delivery, :resume_logging}},
+               {:between_polls, [{:call_delivery, :resume_logging}]},
                {:api, 2, {:snapshot, {:ok, :b}}},
                {:api, 3, {:ok, :c}}
              ]
     end
   end
 
+  test "group_pauses/1 puts events between polls that follow each other into one pause" do
+    assert Characterization.group_pauses([
+             {:ok, :a},
+             {:between_polls, :frame1},
+             {:between_polls, :frame2},
+             {:ok, :b},
+             {:stream_delivery, :frame3},
+             {:between_polls, :call},
+             {:ok, :c}
+           ]) == [
+             {:ok, :a},
+             {:between_polls, [:frame1, :frame2]},
+             {:ok, :b},
+             {:stream_delivery, :frame3},
+             {:between_polls, [:call]},
+             {:ok, :c}
+           ]
+  end
+
   describe "check_between_polls!/1" do
-    @between_polls {:between_polls, {:call_delivery, :resume_logging}}
+    @between_polls {:between_polls, [{:call_delivery, :resume_logging}]}
 
     test "an event between polls follows the answer that ends a poll" do
       for answer <- [{:ok, :a}, {:snapshot, {:ok, :a}}, {:error, :timeout}] do
@@ -78,7 +97,6 @@ defmodule TeslaMate.CharacterizationHarnessTest do
             [],
             [{:ok, :a}, {:clock_delivery, 1_704_067_500_000}],
             [{:ok, :a}, {:call_delivery, :suspend_logging}],
-            [{:ok, :a}, @between_polls],
             [{:error, :too_many_request, 900}]
           ] do
         assert_raise RuntimeError, ~r/must follow the API event of the poll before it/, fn ->

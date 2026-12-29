@@ -10,6 +10,18 @@
   "description": "An update that is canceled, with streaming (twin of updating_cancel): the car is polled for all its data during the update, as without streaming, so the end of the update is noticed.",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,42,52.514521,13.350144,0,,195,190,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

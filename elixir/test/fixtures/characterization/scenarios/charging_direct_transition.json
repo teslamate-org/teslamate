@@ -13,6 +13,18 @@
   "description": "Conversion of 'Transitions directly into charging state' (streaming enabled): the second payload is already Charging. Complete/Unplugged frames and an asleep tail are added so the replay ends repeat-neutral (the original parked the API mock instead).",
   "events": [
     {
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,42,52.514521,13.350144,0,,195,190,42"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

@@ -13,7 +13,18 @@
   "description": "Conversion of 'cannot be suspended if user is present' (streaming): the declared suspend_logging call is rejected because the strict-fetch payload after the call carries the guard condition; the reply is pinned in the calls section and the vehicle stays online until the asleep terminal, reached from :online and therefore awaited.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

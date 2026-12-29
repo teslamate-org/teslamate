@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the resume_logging and summary calls: the vehicle starts asleep, resume_logging replies ok (its immediate fetch is dropped by production because the parked poll is in flight), a summary call while the next fetch is parked returns the asleep summary pinned canonically (car masked, since volatile), and the parked poll then serves the online snapshot. The calls section holds both replies in delivery order.",
+  "description": "Harness self-test — machinery evidence, not a behaviour contract. Exercises the resume_logging and summary calls: the vehicle starts asleep, resume_logging replies ok (its immediate fetch is dropped by production because the parked poll is in flight), a summary call while the next fetch is parked returns the asleep summary pinned canonically (car masked, since volatile), and the parked poll then serves the online state; the vehicle goes online after the first frame. The calls section holds both replies in delivery order.",
   "events": [
     {
       "vehicle": {
@@ -22,7 +22,18 @@
       "call": "summary"
     },
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

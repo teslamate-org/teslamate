@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'continues charging if suspending wasn't successful' (streaming): identical to suspend_after_charging_complete up to the suspend, then a Charging poll arrives while suspended \u2014 the online handler covers :suspended and starts a second charging process from it; a further Charging poll adds a charge to it, and the Complete terminal closes it (a Charging terminal would write a charges row on every serve and is not repeat-neutral). Pin: two charging_processes rows with distinct ids, both closed, the second with its own charges.",
+  "description": "Conversion of 'continues charging if suspending wasn't successful' (streaming): identical to suspend_after_charging_complete up to the suspend, then a frame with a negative power reports that the car charges again. While suspended the vehicle would only ask for the state, but the frame returns it to online and makes it ask for the data at once: a second charging process starts, a further Charging poll adds a charge to it, and the Complete terminal closes it (a Charging terminal would write a charges row on every serve and is not repeat-neutral). Pin: two charging_processes rows with distinct ids, both closed, the second with its own charges.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,
@@ -285,6 +296,10 @@
         },
         "vin": "5YJ3E1EA1KF000001"
       }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067425000,,10000,60,30,120,52.514521,13.350144,-3,,196,190,120"
     },
     {
       "vehicle": {

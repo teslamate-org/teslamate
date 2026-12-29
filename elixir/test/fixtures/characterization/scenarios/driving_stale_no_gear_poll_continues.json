@@ -14,7 +14,18 @@
   "description": "A poll without gear dated before an already processed D frame does not end the drive (#5865), streaming — variant of driving_stale_p_poll_continues whose stale poll (00:00:25) reports no gear instead of P: a D poll starts the drive (00:00:10), D frames follow at 00:00:20 and 00:00:30, and the poll dated 00:00:25 arrives after them. The drive holds a position dated after the poll, so the poll is stored as a position of the drive and the drive goes on; a D frame at 00:00:40 drives on and the P poll dated 00:00:50 ends it. Pin: one drive from 00:00:10 to 00:00:50, its positions including the stale poll's at 00:00:25.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

@@ -10,7 +10,18 @@
   "description": "Suspended (streaming): the stream sends nothing for suspend_min, 10 minutes here, so it cannot be relied on; a clock event lets them pass. The vehicle polls as without streaming until a frame arrives; so does the poll under way when it does. The asleep terminal ends the suspended state.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

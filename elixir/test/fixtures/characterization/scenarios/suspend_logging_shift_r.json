@@ -14,7 +14,18 @@
   "description": "Conversion of 'cannot be suspended if shift_state is R' (streaming): the R poll starts a drive, the declared suspend_logging call is rejected from :driving without a strict fetch (vehicle_not_parked, pinned in the calls section), the following P poll closes the drive. Ends asleep so the replay stays repeat-neutral.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

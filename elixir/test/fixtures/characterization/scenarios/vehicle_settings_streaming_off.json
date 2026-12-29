@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Streaming turned off while the stream is connected: the vehicle starts online with streaming enabled (stream connected after the first serve), then an update_car_settings call sets use_streaming_api to false; the settings handler disconnects the stream \u2014 pinned as a disconnect after the same serve in the interactions section \u2014 and clears the pid. The parked poll, started under streaming, serves a plain online payload; later fetches take the polling branch and the vehicle stays online under the disabled idle window. No await: nothing is written after the call. Derived from suspend_idle_streaming's first serve and the call form of vehicle_settings_change.",
+  "description": "Streaming turned off while the stream is connected: the vehicle starts online with streaming enabled (stream connected after the first serve), then an update_car_settings call sets use_streaming_api to false; the settings handler disconnects the stream — pinned as a disconnect after the second serve in the interactions section — and clears the pid. The parked poll, started under streaming, serves a plain online payload; later fetches take the polling branch and the vehicle stays online under the disabled idle window. No await: nothing is written after the call. Derived from suspend_idle_streaming's first serve and the call form of vehicle_settings_change.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

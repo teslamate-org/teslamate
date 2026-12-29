@@ -13,7 +13,18 @@
   "description": "Summary while parked online (streaming): when timestamps cannot decide, the later arrival wins. The car stands still; only its GPS position jitters by one to three metres, odometer and battery level stay. A P frame reports a new position; the poll after it carries no timestamps at all and is shown — position, and no gear. Another P frame reports the next position, and the poll after it is dated exactly like that frame: the poll arrived later and is shown. The asleep terminal sleeps the car through :start. Pin: latitude 52.5, 52.500012, 52.499991, 52.500007, 52.499996; shift_state topic empty, P, empty, P, empty.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,60,10,120,52.5,13.4,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 60,

@@ -63,6 +63,15 @@ defmodule TeslaMate.Characterization do
   fails if the vehicle asks the other one. It shows which polls rely on the
   stream and only check that the car is online.
 
+  An answer contains what the vehicle asks for, as in production: the one to a
+  request for the state carries no data, so the replay refuses a `vehicle` with
+  data there, unless it is a `snapshot` whose data the same poll asks for. With
+  streaming, the vehicle asks only for the state when it starts and while the
+  car is asleep, offline or suspended. A scenario with streaming that starts
+  online therefore declares three events: the state, the first frame, whose
+  numeric power proves the car really online, and the data the vehicle then
+  asks for at once.
+
   A `stream` event is a `data:update` frame in its wire form — the
   comma-separated value string — delivered through the production frame
   handler (`TeslaApi.Stream.handle_frame/2`), tagged with the id the vehicle
@@ -114,17 +123,33 @@ defmodule TeslaMate.Characterization do
   strict fetch of a single cycle: both serves would come from one fetch and
   prove nothing.
 
-  `"between_polls": true` next to a `resume_logging` call or a frame delivers
-  it while no poll is running, as is the rule in production: seconds to
-  minutes lie between two polls. It is for the events that make the vehicle
-  poll before its interval is over, and the declared payload is served by that
-  poll: `resume_logging` leads to one 1 s later from suspended and at once from
-  asleep or offline, a frame that proves the car really online to one at once.
-  For any other event, which the vehicle handles alike during a poll, the
-  replay refuses it. The event follows the API event of the poll before it,
-  after which the vehicle waits for the next. A call shares its instant with
-  that API event: after the one that suspends the vehicle, `since` would not
-  tell the two apart, so a further poll of the suspended vehicle comes first.
+  `"between_polls": true` next to a stream event, a `resume_logging` or a
+  `summary` call delivers it while no poll is running, as is the rule in
+  production: an answer takes a moment, and seconds to minutes lie between two
+  polls. It is for the events that make the vehicle poll before its interval is
+  over, and the declared payload is served by that poll: `resume_logging` leads
+  to one 1 s later from suspended and at once from asleep or offline, a frame
+  to one at once if it proves the car really online, starts or ends a drive,
+  reports charging or usage, or comes from a car that was out of reach. So does
+  a stream that becomes inactive while suspended or reports the car as offline,
+  and one that takes the vehicle down with it: the vehicle starts again.
+
+  Several of these events in a row arrive in the same pause. The last one leads
+  to the poll; what comes after it arrives during that poll and is declared
+  without the key. So is an event that leads to no poll, unless one that does
+  follows in the same pause: the replay refuses the key if no event of the pause
+  leads to a poll. A poll that is running has already decided what it asks for,
+  so a stream that fails or falls silent while suspended changes only what the
+  next poll asks for, as if it had failed in the pause before that one. The
+  pause follows the API event of the poll before it. A call shares its instant
+  with that API event: after the one that suspends the vehicle, `since` would
+  not tell the two apart, so a further poll of the suspended vehicle comes
+  first.
+
+  The exception, an event that would lead to a poll but arrives during one, is
+  declared without the key: production logs "Fetch already in progress ..." and
+  sends no second request. The scenarios that pin it end in `_during_poll` or
+  name it in their description.
 
   A `call` event performs a user action on the vehicle; allowed are
   `"suspend_logging"`, `"resume_logging"`, `"summary"` and
@@ -337,7 +362,9 @@ defmodule TeslaMate.Characterization do
   row starting and ending at the same instant would swallow a `since`
   transition. Stream frames advance the clock to their `time` by `max`, so
   older payloads and backdated stale frames never move it back. The replay
-  starts at the scenario's smallest payload time.
+  starts at the scenario's smallest payload time, and 30 s earlier if it starts
+  with an answer without a time: the car was asleep, offline or online before
+  its data arrives.
   Distance is real (`diff_seconds/2` in seconds: three idle minutes are
   three minutes of payload time), intervals stay collapsed to milliseconds
   like the test clock, so polls stay fast. The golden's `polls` section holds
@@ -643,9 +670,9 @@ defmodule TeslaMate.Characterization do
       clock that window is payload time, not a wall-clock race: a parked
       streaming vehicle suspends exactly when its payloads are three minutes
       apart, and stays online otherwise.
-    * A delivery is only observable with a poll in flight; a handler that
-      runs only without one (the fetch a stream control starts) is outside
-      the replay.
+    * An event that leads to no poll is only replayed with a poll in flight,
+      unless an event that leads to one follows in the same pause (see
+      `"between_polls"` above).
     * An import mismatch names no event: the scenario has no event list, the
       message gives the path and both values.
     * The vehicle's position-storing timer runs on wall-clock time (five
@@ -1010,8 +1037,8 @@ defmodule TeslaMate.Characterization do
     # Deliveries carry no serve index.
     wrapped =
       Enum.flat_map(indexed, fn
-        {:between_polls, delivery} ->
-          [{:between_polls, wrap_delivery(delivery)}]
+        {:between_polls, deliveries} ->
+          [{:between_polls, Enum.flat_map(deliveries, &wrap_delivery/1)}]
 
         {tag, _} = delivery when tag in @deliveries ->
           wrap_delivery(delivery)
@@ -1168,7 +1195,7 @@ defmodule TeslaMate.Characterization do
     # the diff unions the keys of both sides, so an always-present section
     # would break every golden recorded without one.
     capture =
-      if Enum.any?(events, &match?({:call_delivery, _}, during_poll(&1))) do
+      if events |> single_events() |> Enum.any?(&match?({:call_delivery, _}, &1)) do
         Map.put(capture, "calls", Enum.map(ApiMock.calls(api), &canonical_call/1))
       else
         capture
@@ -1349,6 +1376,7 @@ defmodule TeslaMate.Characterization do
           raise ArgumentError, ~s("clock" takes an epoch in milliseconds, got #{inspect(other)})
       end)
 
+    events = group_pauses(events)
     check_clock_monotonic!(events)
     check_between_polls!(events)
 
@@ -1397,7 +1425,7 @@ defmodule TeslaMate.Characterization do
   # vehicle's fetch task and surface as an opaque barrier timeout.
   defp check_clock_monotonic!(events) do
     events
-    |> Enum.map(&during_poll/1)
+    |> single_events()
     |> Enum.reduce(nil, fn
       {:clock_delivery, ms}, latest when is_integer(latest) and ms < latest ->
         raise "clock event #{ms} lies before the replay's time #{latest} at that point of " <>
@@ -1423,8 +1451,26 @@ defmodule TeslaMate.Characterization do
     :ok
   end
 
-  defp during_poll({:between_polls, delivery}), do: delivery
-  defp during_poll(event), do: event
+  # Events between polls that follow each other arrive in the same pause.
+  @doc false
+  def group_pauses(events) do
+    events
+    |> Enum.chunk_by(&match?({:between_polls, _delivery}, &1))
+    |> Enum.flat_map(fn
+      [{:between_polls, _delivery} | _] = pause ->
+        [{:between_polls, Enum.map(pause, fn {:between_polls, delivery} -> delivery end)}]
+
+      events ->
+        events
+    end)
+  end
+
+  defp single_events(events) do
+    Enum.flat_map(events, fn
+      {:between_polls, deliveries} -> deliveries
+      event -> [event]
+    end)
+  end
 
   # The poll before an event between polls is over with its answer. A delivery
   # in between belongs to the next poll, and after a too_many_request the vehicle
@@ -1433,7 +1479,7 @@ defmodule TeslaMate.Characterization do
   # is not over with it.
   @doc false
   def check_between_polls!(events) do
-    for [before, answer, {:between_polls, _delivery}] <-
+    for [before, answer, {:between_polls, _deliveries}] <-
           Enum.chunk_every([nil, nil | events], 3, 1, :discard) do
       if not ends_poll?(answer) do
         raise "an event between polls must follow the API event of the poll before it, " <>
@@ -1598,17 +1644,21 @@ defmodule TeslaMate.Characterization do
   end
 
   # The whitelist grows with the scenarios that first need an event.
-  defp between_polls!(true, %{"call" => "resume_logging"} = event) when map_size(event) == 1,
-    do: {:call_delivery, :resume_logging}
+  defp between_polls!(true, %{"call" => call} = event)
+       when call in ["resume_logging", "summary"] and map_size(event) == 1,
+       do: {:call_delivery, call_event!(call)}
 
   defp between_polls!(true, %{"stream" => value} = event)
        when is_binary(value) and map_size(event) == 1,
        do: stream_frame!(value)
 
+  defp between_polls!(true, %{"stream_control" => control} = event) when map_size(event) == 1,
+    do: {:stream_delivery, stream_control!(control)}
+
   defp between_polls!(between_polls, event) do
     raise ArgumentError,
-          ~s("between_polls" is true next to a resume_logging call or a stream frame and ) <>
-            "nothing else, got #{inspect(between_polls)} next to #{inspect(event)}"
+          ~s("between_polls" is true next to a stream event, a resume_logging or a summary ) <>
+            "call and nothing else, got #{inspect(between_polls)} next to #{inspect(event)}"
   end
 
   # What ApiMock executes for a delivery.
@@ -1889,12 +1939,19 @@ defmodule TeslaMate.Characterization do
     end
   end
 
-  # The replay starts at the scenario's smallest payload time; a scenario
-  # without any payload timestamp (asleep/offline only) starts at the epoch.
-  defp initial_clock(input) do
-    case collect_timestamps(input["events"]) do
-      [] -> Clock.epoch()
-      timestamps -> Enum.min(timestamps)
+  # The replay starts at the scenario's smallest payload time, and an interval
+  # earlier if an answer without a time comes first; otherwise the data would lie
+  # before the state that it ends. A scenario without any payload timestamp
+  # (asleep/offline only) starts at the epoch.
+  @before_first_payload_ms 30_000
+
+  defp initial_clock(%{"events" => events}) do
+    first_answer = Enum.find(events, &(is_map_key(&1, "vehicle") or is_map_key(&1, "error")))
+
+    case {collect_timestamps(events), collect_timestamps(first_answer)} do
+      {[], _none} -> Clock.epoch()
+      {timestamps, []} -> Enum.min(timestamps) - @before_first_payload_ms
+      {timestamps, _first} -> Enum.min(timestamps)
     end
   end
 

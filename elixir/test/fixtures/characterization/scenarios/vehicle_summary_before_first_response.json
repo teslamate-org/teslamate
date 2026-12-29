@@ -7,13 +7,24 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Conversion of 'summary: returns the summary if no api request was completed yet': a summary call delivered while the very first fetch is parked at the mock \u2014 no API response has completed \u2014 returns the unavailable summary with healthy true and every vehicle field nil or unknown, pinned canonically in calls (car masked, since volatile). The parked fetch then serves the online snapshot; the online terminal stays online and writes nothing.",
+  "description": "Conversion of 'summary: returns the summary if no api request was completed yet': a summary call delivered while the very first fetch is parked at the mock — no API response has completed — returns the unavailable summary with healthy true and every vehicle field nil or unknown, pinned canonically in calls (car masked, since volatile). The parked fetch then serves the online state, and the vehicle goes online after the first frame; the online terminal stays online and writes nothing.",
   "events": [
     {
       "call": "summary"
     },
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

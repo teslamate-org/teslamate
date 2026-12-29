@@ -7,10 +7,21 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Settings change without a streaming toggle while the stream is connected: derived from suspend_idle_unlocked_streaming (unlocked throughout, streaming enabled), but an update_car_settings call sets req_not_unlocked to true before the clock moves past the three-minute window. The settings handler keeps the stream pid \u2014 the interactions section shows the initial connect and nothing else, where a reconnecting implementation would show a disconnect and connect \u2014 and the next poll refuses to suspend because the vehicle is unlocked: the state topic stays online, no suspend position, one open online row, the car_settings row shows req_not_unlocked true. The online terminal repeats the refusal without writing; no await.",
+  "description": "Settings change without a streaming toggle while the stream is connected: derived from suspend_idle_unlocked_streaming (unlocked throughout, streaming enabled), but an update_car_settings call sets req_not_unlocked to true before the clock moves past the three-minute window. The settings handler keeps the stream pid — the interactions section shows the initial connect and nothing else, where a reconnecting implementation would show a disconnect and connect — and the next poll refuses to suspend because the vehicle is unlocked: the state topic stays online, no suspend position, one open online row, the car_settings row shows req_not_unlocked true. The online terminal repeats the refusal without writing; no await.",
   "events": [
     {
-      "snapshot": true,
+      "request": "state",
+      "vehicle": {
+        "display_name": "blue",
+        "state": "online"
+      }
+    },
+    {
+      "between_polls": true,
+      "stream": "1704067199000,,10000,80,30,120,52.514521,13.350144,0,,240,230,120"
+    },
+    {
+      "request": "vehicle_data",
       "vehicle": {
         "charge_state": {
           "battery_level": 80,

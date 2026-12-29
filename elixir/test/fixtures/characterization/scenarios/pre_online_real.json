@@ -7,7 +7,7 @@
     "vid": 1000,
     "vin": "5YJ3E1EA1KF000001"
   },
-  "description": "Pre-online check (streaming): from asleep the vehicle only probes, and a bare online answer without vehicle data connects the stream to check whether the online is real before any vehicle data is requested. Branch 'stream connected to check for real online', then a frame with a numeric power ('real online detected'): the next fetch may load vehicle data, the full payload takes the machine from asleep through :start to online. Pin: states asleep then online, one position, one stream connect after the bare probe and no second connect when going online. The full payload is served twice at the end: the parked probe from the pre-online check already carries it, so the settling serve makes the barrier two strict fetches.",
+  "description": "Pre-online check (streaming): from asleep the vehicle only probes, and a bare online answer without vehicle data connects the stream to check whether the online is real before any vehicle data is requested. Branch 'stream connected to check for real online', then a frame with a numeric power ('real online detected'): the vehicle asks for the data at once, and the full payload takes the machine from asleep through :start to online. Pin: states asleep then online, one position, one stream connect after the bare probe and no second connect when going online. The frame arrives between two polls, as is the rule; in pre_online_real_during_poll it arrives during one.",
   "events": [
     {
       "vehicle": {
@@ -22,6 +22,7 @@
       }
     },
     {
+      "between_polls": true,
       "stream": "1704067230000,10,10000,60,10,120,52.514521,13.350144,0,,180,200,300"
     },
     {

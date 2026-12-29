@@ -286,21 +286,27 @@
       "stream": "connect"
     },
     {
-      "after_serve": 4,
+      "after_serve": 5,
       "stream": "connect"
     },
     {
-      "after_serve": 6,
+      "after_serve": 8,
       "stream": "disconnect"
     }
   ],
   "logs": [
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
     "[info] Driving / Start",
-    "[info] Start / :online",
+    "[info] Vehicle online at startup, connect stream to check for real online",
     "[info] Stream connecting ...",
+    "[debug] $TeslaApi.Stream.Data",
+    "[info] Real online detected: power is a number",
+    "[info] Start / :online",
     "[info] Start of drive initiated by: $TeslaApi.Vehicle.State.Drive",
     "[info] Driving / Start",
     "[info] End of drive initiated by: $TeslaApi.Vehicle.State.Drive",
@@ -417,6 +423,7 @@
     "teslamate/cars/$car/driver_front_window_open": [""],
     "teslamate/cars/$car/driver_rear_door_open": [""],
     "teslamate/cars/$car/driver_rear_window_open": [""],
+    "teslamate/cars/$car/elevation": ["30"],
     "teslamate/cars/$car/est_battery_range_km": ["370.95"],
     "teslamate/cars/$car/exterior_color": ["DeepBlue"],
     "teslamate/cars/$car/frunk_open": [""],
@@ -429,7 +436,13 @@
     "teslamate/cars/$car/is_climate_on": ["false"],
     "teslamate/cars/$car/is_preconditioning": [""],
     "teslamate/cars/$car/is_user_present": ["false"],
-    "teslamate/cars/$car/latitude": ["52.514521", "52.516", "52.53", "52.54"],
+    "teslamate/cars/$car/latitude": [
+      "52.514521",
+      "52.516",
+      "52.516000",
+      "52.53",
+      "52.54"
+    ],
     "teslamate/cars/$car/location": [
       {
         "latitude": 52.514521,
@@ -480,8 +493,10 @@
     "teslamate/cars/$car/speed": ["", "97", ""],
     "teslamate/cars/$car/spoiler_type": ["None"],
     "teslamate/cars/$car/state": [
+      "offline",
       "online",
       "driving",
+      "offline",
       "online",
       "driving",
       "online",
@@ -499,7 +514,7 @@
     "teslamate/cars/$car/tpms_soft_warning_fr": [""],
     "teslamate/cars/$car/tpms_soft_warning_rl": [""],
     "teslamate/cars/$car/tpms_soft_warning_rr": [""],
-    "teslamate/cars/$car/trim_badging": ["74D"],
+    "teslamate/cars/$car/trim_badging": ["", "74D", "", "74D"],
     "teslamate/cars/$car/trunk_open": [""],
     "teslamate/cars/$car/update_available": [""],
     "teslamate/cars/$car/update_version": [""],
@@ -511,10 +526,11 @@
   },
   "polls": [
     "state",
-    "30 s: vehicle_data",
+    "0 s: vehicle_data",
     "30 s: vehicle_data",
     "15 s: vehicle_data",
     "state",
+    "0 s: vehicle_data",
     "15 s: vehicle_data",
     "30 s: vehicle_data",
     "10 s: state"
