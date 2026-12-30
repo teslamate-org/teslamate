@@ -17,11 +17,15 @@
 //! - At most one value of a topic is on its way. A newer one waits until the
 //!   broker answers or the connection ends.
 //! - A value is delivered once the broker acknowledges it. What it did not
-//!   acknowledge is sent again over the next connection, the topic that has
-//!   waited longest for an answer last: it may be why the connection ended.
-//! - A value the broker refuses is dropped and logged, also if it refuses it by
-//!   closing the connection and says so.
+//!   acknowledge is sent again over the next connection.
+//! - The topic that waited longest for an answer may be why the connection
+//!   ended. Until the broker answers to it, it is sent only if there is nothing
+//!   else to send.
+//! - A value the broker refuses is dropped and logged. If it refuses it by
+//!   closing the connection and the reason can also mean something else, that
+//!   has to happen twice in a row.
 //! - A broker that cannot acknowledge or retain values is not used, only logged.
+//! - Messages from the broker are ignored. It can subscribe a client itself.
 
 mod answer;
 mod connection;
@@ -106,6 +110,14 @@ pub fn start(config: Config) -> Result<Publisher, Error> {
 
 /// A topic that is published to: neither empty nor too long for its length
 /// field, and without wildcards, which only a subscription may have.
+///
+/// A broker may close the connection for control characters and for those that
+/// Unicode never assigns (MQTT 5, section 1.5.4), and mosquitto does.
 fn is_valid(topic: &str) -> bool {
-    !topic.is_empty() && u16::try_from(topic.len()).is_ok() && !topic.contains(['+', '#', '\0'])
+    let is_forbidden = |character: char| {
+        matches!(character, '+' | '#' | '\u{FDD0}'..='\u{FDEF}')
+            || character.is_control()
+            || u32::from(character) & 0xFFFE == 0xFFFE
+    };
+    !topic.is_empty() && u16::try_from(topic.len()).is_ok() && !topic.contains(is_forbidden)
 }

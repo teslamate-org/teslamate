@@ -31,6 +31,19 @@ impl Message {
     }
 }
 
+/// What the end of a connection says about the value that waited longest for an
+/// answer. Brokers usually answer in turn, so it may have ended for this value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Nothing: a connection can end for any reason.
+    Unknown,
+    /// The broker refuses something, which may be the value or all that the
+    /// client does, as when its login has expired.
+    Possible,
+    /// The broker refuses the value.
+    Certain,
+}
+
 /// Shared by the publishers, which put values in, and the connection, which
 /// takes them out. It outlives every connection.
 #[derive(Default)]
@@ -67,9 +80,9 @@ impl Outbox {
     }
 
     /// Nothing is in flight any more: what the broker did not answer to has to
-    /// be sent again.
-    pub fn connection_lost(&self) {
-        self.values().connection_lost();
+    /// be sent again. Returns the topic whose value was refused and is done.
+    pub fn connection_lost(&self, refusal: Refusal) -> Option<String> {
+        self.values().connection_lost(refusal)
     }
 
     /// A panic elsewhere cannot leave the values half changed, as no call is
@@ -89,6 +102,15 @@ struct Values {
     /// At most one value for each topic: MQTT does not say that a broker
     /// retains two values of a topic in the order it received them.
     in_flight: Vec<(String, Message)>,
+    /// The topics for which a connection may have ended, the latest last, until
+    /// the broker answers to a value of theirs.
+    suspects: Vec<Suspect>,
+}
+
+struct Suspect {
+    topic: String,
+    /// Whether the broker refused something when a connection ended for it.
+    refused: bool,
 }
 
 impl Values {
@@ -103,22 +125,41 @@ impl Values {
     }
 
     fn take(&mut self) -> Option<(String, Message)> {
-        let position = self
-            .waiting
-            .iter()
-            .position(|(topic, _)| !self.is_in_flight(topic))?;
-        let next = self.waiting.remove(position)?;
+        let next = self.waiting.remove(self.next()?)?;
         self.in_flight.push(next.clone());
         Some(next)
     }
 
-    fn settle(&mut self, topic: &str) {
-        self.in_flight.retain(|(other, _)| other != topic);
+    /// The position of the oldest value that can be sent. One that may end the
+    /// connection has to wait until there is no other, also for newer ones:
+    /// otherwise it would hold them up for as long as the broker does so.
+    fn next(&self) -> Option<usize> {
+        self.position(|topic| self.suspects.iter().all(|suspect| suspect.topic != topic))
+            .or_else(|| {
+                self.suspects
+                    .iter()
+                    .find_map(|suspect| self.position(|topic| suspect.topic == topic))
+            })
     }
 
-    fn connection_lost(&mut self) {
-        let unanswered = std::mem::take(&mut self.in_flight);
+    fn position(&self, is_wanted: impl Fn(&str) -> bool) -> Option<usize> {
+        self.waiting
+            .iter()
+            .position(|(topic, _)| is_wanted(topic) && !self.is_in_flight(topic))
+    }
+
+    fn settle(&mut self, topic: &str) {
+        self.in_flight.retain(|(other, _)| other != topic);
+        self.suspects.retain(|suspect| suspect.topic != topic);
+    }
+
+    fn connection_lost(&mut self, refusal: Refusal) -> Option<String> {
+        let mut unanswered = std::mem::take(&mut self.in_flight);
         let oldest = unanswered.first().map(|(topic, _)| topic.clone());
+        let refused = oldest.filter(|topic| self.suspect(topic, refusal));
+        if refused.is_some() {
+            unanswered.remove(0);
+        }
 
         for (topic, message) in unanswered.into_iter().rev() {
             let superseded = self
@@ -129,16 +170,23 @@ impl Values {
                 self.waiting.push_front((topic, message));
             }
         }
+        refused
+    }
 
-        // Brokers usually answer in turn, so the oldest value may be the one the
-        // connection was closed for. Sent first again, it would hold up all
-        // others for as long as the broker does so.
-        if let Some(oldest) = oldest {
-            let (last, first): (VecDeque<_>, VecDeque<_>) = std::mem::take(&mut self.waiting)
-                .into_iter()
-                .partition(|(topic, _)| *topic == oldest);
-            self.waiting = first;
-            self.waiting.extend(last);
+    /// Returns whether the value in flight is refused. If that is only possible,
+    /// it is sent once more, as the last one. If the same happens again without
+    /// an answer in between, the broker means the value.
+    fn suspect(&mut self, topic: &str, refusal: Refusal) -> bool {
+        let position = self.suspects.iter().position(|other| other.topic == topic);
+        let refused = position.is_some_and(|position| self.suspects.remove(position).refused);
+        self.suspects.push(Suspect {
+            topic: topic.to_owned(),
+            refused: refused || refusal != Refusal::Unknown,
+        });
+        match refusal {
+            Refusal::Unknown => false,
+            Refusal::Possible => refused,
+            Refusal::Certain => true,
         }
     }
 
@@ -149,7 +197,7 @@ impl Values {
 
 #[cfg(test)]
 mod tests {
-    use super::{Message, Retain, Values};
+    use super::{Message, Refusal, Retain, Values};
 
     fn put(values: &mut Values, topic: &str, value: &str) {
         put_as(values, topic, value, Retain::Retain);
@@ -158,6 +206,15 @@ mod tests {
     fn put_as(values: &mut Values, topic: &str, value: &str, retain: Retain) {
         let value = value.to_owned();
         values.put(topic.to_owned(), Message { value, retain });
+    }
+
+    /// A connection ends without a word about why.
+    fn lose_connection(values: &mut Values) {
+        assert_eq!(values.connection_lost(Refusal::Unknown), None);
+    }
+
+    fn take_topic(values: &mut Values) -> Option<String> {
+        values.take().map(|(topic, _)| topic)
     }
 
     /// Takes and settles one value after the other, as `topic=value`.
@@ -217,7 +274,7 @@ mod tests {
         assert_eq!(take_all(&mut values), ["a=1"]);
 
         values.settle("a");
-        values.connection_lost();
+        lose_connection(&mut values);
         assert_eq!(take_all(&mut values), [""; 0]);
     }
 
@@ -230,7 +287,7 @@ mod tests {
         assert_eq!(take_all(&mut values), ["c=1", "b=1", "a=1"]);
 
         put(&mut values, "d", "1");
-        values.connection_lost();
+        lose_connection(&mut values);
         assert_eq!(take_all(&mut values), ["b=1", "a=1", "d=1", "c=1"]);
     }
 
@@ -242,14 +299,109 @@ mod tests {
         assert_eq!(take_all(&mut values), ["bad=1", "a=1"]);
         put(&mut values, "bad", "2");
         put(&mut values, "b", "1");
-        values.connection_lost();
+        lose_connection(&mut values);
 
         assert_eq!(take_all(&mut values), ["a=1", "b=1", "bad=2"]);
         values.settle("a");
         values.settle("b");
         put(&mut values, "a", "2");
-        values.connection_lost();
+        lose_connection(&mut values);
         assert_eq!(take_all(&mut values), ["a=2", "bad=2"]);
+    }
+
+    #[test]
+    fn a_value_that_ends_every_connection_goes_after_newer_ones() {
+        let mut values = Values::default();
+        put(&mut values, "bad", "1");
+        for value in ["1", "2", "3"] {
+            assert_eq!(take_all(&mut values).last(), Some(&"bad=1".to_owned()));
+            values.settle("a");
+            values.settle("b");
+            lose_connection(&mut values);
+            // While there is no connection.
+            put(&mut values, "a", value);
+            put(&mut values, "b", value);
+        }
+        assert_eq!(take_all(&mut values), ["a=3", "b=3", "bad=1"]);
+    }
+
+    #[test]
+    fn several_values_that_end_every_connection_hold_up_no_other() {
+        let mut values = Values::default();
+        put(&mut values, "bad 1", "1");
+        put(&mut values, "bad 2", "1");
+        // The broker reads nothing after the value it closes the connection for.
+        for bad in ["bad 1", "bad 2"] {
+            assert_eq!(take_topic(&mut values).as_deref(), Some(bad));
+            lose_connection(&mut values);
+        }
+        for bad in ["bad 1", "bad 2", "bad 1"] {
+            put(&mut values, "a", "1");
+            assert_eq!(take_topic(&mut values).as_deref(), Some("a"));
+            values.settle("a");
+            assert_eq!(take_topic(&mut values).as_deref(), Some(bad));
+            lose_connection(&mut values);
+        }
+    }
+
+    #[test]
+    fn a_topic_gets_its_turn_again_once_the_broker_answers() {
+        let mut values = Values::default();
+        put(&mut values, "a", "1");
+        assert_eq!(take_all(&mut values), ["a=1"]);
+        lose_connection(&mut values);
+        assert_eq!(deliver_all(&mut values), ["a=1"]);
+
+        put(&mut values, "a", "2");
+        put(&mut values, "b", "1");
+        assert_eq!(take_all(&mut values), ["a=2", "b=1"]);
+    }
+
+    #[test]
+    fn drops_only_the_value_that_the_broker_certainly_refuses() {
+        let mut values = Values::default();
+        for topic in ["bad", "a", "b"] {
+            put(&mut values, topic, "1");
+        }
+        assert_eq!(take_all(&mut values), ["bad=1", "a=1", "b=1"]);
+        put_as(&mut values, "bad", "2", Retain::NoRetain);
+
+        let refused = values.connection_lost(Refusal::Certain);
+        assert_eq!(refused.as_deref(), Some("bad"));
+        assert_eq!(take_all(&mut values), ["a=1", "b=1", "bad=2"]);
+    }
+
+    #[test]
+    fn drops_a_value_that_is_possibly_refused_only_the_second_time() {
+        let mut values = Values::default();
+        put(&mut values, "bad", "1");
+        assert_eq!(take_all(&mut values), ["bad=1"]);
+        assert_eq!(values.connection_lost(Refusal::Possible), None);
+        // This says nothing about the value, neither for nor against it.
+        assert_eq!(take_all(&mut values), ["bad=1"]);
+        lose_connection(&mut values);
+
+        assert_eq!(take_all(&mut values), ["bad=1"]);
+        let refused = values.connection_lost(Refusal::Possible);
+        assert_eq!(refused.as_deref(), Some("bad"));
+        assert_eq!(take_all(&mut values), [""; 0]);
+
+        // The next value costs only one connection.
+        put(&mut values, "bad", "2");
+        assert_eq!(take_all(&mut values), ["bad=2"]);
+        let refused = values.connection_lost(Refusal::Possible);
+        assert_eq!(refused.as_deref(), Some("bad"));
+    }
+
+    #[test]
+    fn an_answer_in_between_clears_a_value_that_was_possibly_refused() {
+        let mut values = Values::default();
+        for value in ["1", "2", "3"] {
+            put(&mut values, "state", value);
+            assert_eq!(take_topic(&mut values).as_deref(), Some("state"));
+            assert_eq!(values.connection_lost(Refusal::Possible), None);
+            assert_eq!(deliver_all(&mut values), [format!("state={value}")]);
+        }
     }
 
     #[test]
@@ -261,7 +413,7 @@ mod tests {
         put_as(&mut values, "a", "2", Retain::NoRetain);
         assert_eq!(take_all(&mut values), ["a=retained 1", "b=1"]);
 
-        values.connection_lost();
+        lose_connection(&mut values);
         assert_eq!(deliver_all(&mut values), ["b=1", "a=retained 1", "a=2"]);
     }
 
@@ -277,7 +429,7 @@ mod tests {
         put_as(&mut values, "a", "2", Retain::NoRetain);
         assert_eq!(take_all(&mut values), ["a=2"]);
         put_as(&mut values, "a", "3", Retain::NoRetain);
-        values.connection_lost();
+        lose_connection(&mut values);
         assert_eq!(take_all(&mut values), ["a=3"]);
     }
 
@@ -288,7 +440,7 @@ mod tests {
         assert_eq!(take_all(&mut values), ["a=1"]);
 
         put(&mut values, "a", "2");
-        values.connection_lost();
+        lose_connection(&mut values);
         assert_eq!(take_all(&mut values), ["a=2"]);
     }
 }

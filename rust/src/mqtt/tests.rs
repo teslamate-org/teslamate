@@ -21,7 +21,7 @@ use rumqttc::v5::mqttbytes::{
     Error as DecodeError, QoS,
     v5::{
         ConnAck, ConnAckProperties, Connect, ConnectReturnCode, Login, Packet, PubAck,
-        PubAckReason, Publish,
+        PubAckReason, PubComp, PubRec, PubRel, Publish,
     },
 };
 use tokio::{
@@ -405,9 +405,17 @@ async fn a_value_the_broker_closes_the_connection_for_holds_up_no_other() -> Res
     assert_eq!(text(&client.value().await?)?, "forbidden=1");
     drop(client);
 
-    let mut client = broker.connected().await?;
-    assert_eq!(client.acknowledged().await?, "speed=1");
-    assert_eq!(text(&client.value().await?)?, "forbidden=1");
+    // Neither the others that waited nor those that are published before there
+    // is a connection again.
+    for speed in ["2", "3"] {
+        let mut client = broker.client().await?;
+        publisher.publish("speed", speed, Retain::Retain);
+        publisher.publish(format!("new/{speed}"), "1", Retain::Retain);
+        client.answer(ConnectReturnCode::Success, None).await?;
+        assert_eq!(client.acknowledged().await?, format!("speed={speed}"));
+        assert_eq!(client.acknowledged().await?, format!("new/{speed}=1"));
+        assert_eq!(text(&client.value().await?)?, "forbidden=1");
+    }
     Ok(())
 }
 
@@ -435,11 +443,30 @@ async fn an_invalid_topic_does_not_keep_other_values_from_being_published() -> R
     let publisher = broker.publisher()?;
     let mut client = broker.connected().await?;
 
-    for topic in ["a/#", "a/+", "a\0", "", &"a".repeat(65_536)] {
+    let invalid = [
+        "a/#",
+        "a/+",
+        "",
+        &"a".repeat(65_536),
+        // Control characters.
+        "a\0",
+        "a\r",
+        "a\u{1F}",
+        "a\u{7F}",
+        "a\u{9F}",
+        // Those that Unicode never assigns.
+        "a\u{FDD0}",
+        "a\u{FDEF}",
+        "a\u{FFFE}",
+        "a\u{10FFFF}",
+    ];
+    for topic in invalid {
         publisher.publish(topic, "secret", Retain::Retain);
     }
-    publisher.publish("a", "1", Retain::Retain);
-    assert_eq!(client.acknowledged().await?, "a=1");
+    for topic in ["a", "a b", "\u{A0}\u{FDCF}\u{FDF0}\u{FFFD}\u{1F697}"] {
+        publisher.publish(topic, "1", Retain::Retain);
+        assert_eq!(client.acknowledged().await?, format!("{topic}=1"));
+    }
     assert!(client.is_silent().await);
 
     let refused = logs
@@ -447,7 +474,7 @@ async fn an_invalid_topic_does_not_keep_other_values_from_being_published() -> R
         .iter()
         .filter(|line| line.starts_with("ERROR not a valid MQTT topic"))
         .count();
-    assert_eq!(refused, 5);
+    assert_eq!(refused, invalid.len());
     Ok(())
 }
 
@@ -548,12 +575,18 @@ async fn drops_a_value_the_broker_refuses_by_closing_the_connection() -> Result<
         publisher.publish("forbidden", "1", Retain::Retain);
         publisher.publish("a", "1", Retain::Retain);
 
+        // The reason can also mean something else, so the value gets a second
+        // chance.
         let mut client = broker.connected().await?;
         assert_eq!(text(&client.value().await?)?, "forbidden=1");
         client.send_bytes(disconnect).await?;
 
         let mut client = broker.connected().await?;
         assert_eq!(client.acknowledged().await?, "a=1");
+        assert_eq!(text(&client.value().await?)?, "forbidden=1");
+        client.send_bytes(disconnect).await?;
+
+        let mut client = broker.connected().await?;
         assert!(client.is_silent().await);
         // Among those of the last publisher, whose broker is gone.
         let expected = [
@@ -562,6 +595,85 @@ async fn drops_a_value_the_broker_refuses_by_closing_the_connection() -> Result<
         ];
         assert!(logs.lines().windows(2).any(|lines| lines == expected));
     }
+    Ok(())
+}
+
+#[tokio::test]
+async fn drops_a_value_at_once_if_the_broker_can_mean_nothing_else() -> Result<()> {
+    const TOPIC_NAME_INVALID: u8 = 0x90;
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    publisher.publish("invalid", "1", Retain::Retain);
+
+    let mut client = broker.connected().await?;
+    assert_eq!(text(&client.value().await?)?, "invalid=1");
+    client.send_bytes(&[0xE0, 1, TOPIC_NAME_INVALID]).await?;
+
+    let mut client = broker.connected().await?;
+    assert!(client.is_silent().await);
+    let error = "ERROR MQTT broker refuses a value topic=\"invalid\" reason=TopicNameInvalid";
+    assert!(logs.lines().iter().any(|line| line == error));
+    Ok(())
+}
+
+/// EMQX closes the connection with this reason also when the login expires.
+#[tokio::test]
+async fn delivers_a_value_that_was_on_its_way_when_the_login_expired() -> Result<()> {
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+
+    for state in ["online", "driving", "online"] {
+        publisher.publish("state", state, Retain::Retain);
+        let mut client = broker.connected().await?;
+        assert_eq!(text(&client.value().await?)?, format!("state={state}"));
+        client.send_bytes(&[0xE0, 2, 0x87, 0]).await?;
+
+        let mut client = broker.connected().await?;
+        assert_eq!(client.acknowledged().await?, format!("state={state}"));
+        assert!(client.is_silent().await);
+    }
+    assert!(!logs.lines().join("\n").contains("refuses a value"));
+    Ok(())
+}
+
+/// EMQX can do this, see its setting `auto_subscribe`.
+#[tokio::test]
+async fn ignores_the_messages_of_a_broker_that_subscribes_it_to_topics() -> Result<()> {
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    let mut client = broker.connected().await?;
+
+    let message = |qos, pkid| {
+        let mut message = Publish::new("teslamate/state", qos, "online", None);
+        message.pkid = pkid;
+        Packet::Publish(message)
+    };
+    client.send(message(QoS::AtMostOnce, 0)).await?;
+    assert!(client.is_silent().await);
+
+    client.send(message(QoS::AtLeastOnce, 7)).await?;
+    let reply = Packet::PubAck(PubAck::new(7, None));
+    assert_eq!(client.packet().await?, reply);
+
+    client.send(message(QoS::ExactlyOnce, 8)).await?;
+    let reply = Packet::PubRec(PubRec::new(8, None));
+    assert_eq!(client.packet().await?, reply);
+    client.send(Packet::PubRel(PubRel::new(8, None))).await?;
+    let reply = Packet::PubComp(PubComp::new(8, None));
+    assert_eq!(client.packet().await?, reply);
+
+    // The ids of the broker have nothing to do with ours.
+    publisher.publish("state", "online", Retain::Retain);
+    let value = client.value().await?;
+    client.send(message(QoS::AtLeastOnce, value.pkid)).await?;
+    let reply = Packet::PubAck(PubAck::new(value.pkid, None));
+    assert_eq!(client.packet().await?, reply);
+    publisher.publish("state", "driving", Retain::Retain);
+    assert!(client.is_silent().await);
+    client.acknowledge(&value, PubAckReason::Success).await?;
+    assert_eq!(client.acknowledged().await?, "state=driving");
     Ok(())
 }
 

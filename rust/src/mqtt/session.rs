@@ -6,7 +6,7 @@ use std::{collections::VecDeque, convert::Infallible, io, time::Duration};
 use bytes::BytesMut;
 use rumqttc::v5::mqttbytes::{
     Error as EncodeError, QoS,
-    v5::{ConnAckProperties, ConnectReturnCode, Packet, PingReq, Publish},
+    v5::{ConnAckProperties, ConnectReturnCode, Packet, PingReq, PubAck, PubComp, PubRec, Publish},
 };
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -122,7 +122,9 @@ impl<S: Stream> Session<S> {
             // bytes that were read nor a value in the outbox.
             tokio::select! {
                 answer = answer(&mut self.stream, &mut self.received) => {
-                    self.handle(&answer?, outbox)?;
+                    if let Some(reply) = self.handle(&answer?, outbox)? {
+                        self.send(&reply).await?;
+                    }
                     deadline = Instant::now() + self.limits.keep_alive;
                     pinged = false;
                 }
@@ -188,27 +190,32 @@ impl<S: Stream> Session<S> {
         Ok(())
     }
 
-    /// Settles the value the broker answers to.
-    fn handle(&mut self, answer: &Answer, outbox: &Outbox) -> Result<(), Error> {
+    /// Settles the value the broker answers to. A message is ignored, but the
+    /// broker gets the reply it waits for. Otherwise it stops at some point or
+    /// closes the connection.
+    fn handle(&mut self, answer: &Answer, outbox: &Outbox) -> Result<Option<Packet>, Error> {
         match *answer {
             Answer::Value { id, reason } => {
                 let position = self.unanswered.iter().position(|(sent, _)| *sent == id);
                 let sent = position.and_then(|position| self.unanswered.remove(position));
                 if let Some((_, topic)) = sent {
-                    settle(outbox, &topic, reason);
+                    // Also a value that is refused is done: sending it again
+                    // would not change the answer.
+                    if reason.is_error() {
+                        report_refused(&topic, reason);
+                    }
+                    outbox.settle(&topic);
                 }
-                Ok(())
+                Ok(None)
             }
-            Answer::Pong => Ok(()),
-            Answer::Close(reason) => {
-                // Brokers usually answer in turn, so it means the oldest value.
-                if reason.is_about_a_value()
-                    && let Some((_, topic)) = self.unanswered.pop_front()
-                {
-                    settle(outbox, &topic, reason);
-                }
-                Err(Error::ClosedFor(reason))
-            }
+            Answer::Message { id, qos } => Ok(match qos {
+                QoS::AtMostOnce => None,
+                QoS::AtLeastOnce => Some(Packet::PubAck(PubAck::new(id, None))),
+                QoS::ExactlyOnce => Some(Packet::PubRec(PubRec::new(id, None))),
+            }),
+            Answer::Release { id } => Ok(Some(Packet::PubComp(PubComp::new(id, None)))),
+            Answer::Pong => Ok(None),
+            Answer::Close(reason) => Err(Error::ClosedFor(reason)),
             Answer::Connection(_) | Answer::OldConnection | Answer::Unexpected => {
                 Err(Error::Unexpected)
             }
@@ -216,13 +223,8 @@ impl<S: Stream> Session<S> {
     }
 }
 
-/// Also a value that is refused is done: sending it again would not change the
-/// answer.
-fn settle(outbox: &Outbox, topic: &str, reason: Reason) {
-    if reason.is_error() {
-        error!(topic, %reason, "MQTT broker refuses a value");
-    }
-    outbox.settle(topic);
+pub fn report_refused(topic: &str, reason: Reason) {
+    error!(topic, %reason, "MQTT broker refuses a value");
 }
 
 impl Limits {
@@ -276,6 +278,7 @@ mod tests {
         Duration, Error, Instant, KEEP_ALIVE, LIMIT, Message, Outbox, Retain, Session, VecDeque,
         timeout,
     };
+    use crate::mqtt::outbox::Refusal;
 
     type Result<T> = std::result::Result<T, Box<dyn StdError>>;
 
@@ -359,7 +362,7 @@ mod tests {
         for _ in 0..32 {
             let (mut session, mut broker) = session(1024, &[]).await?;
             let outbox = Outbox::default();
-            for topic in ["a", "forbidden"] {
+            for topic in ["a", "c"] {
                 put(&outbox, topic, "1".to_owned());
                 let (topic, message) = outbox.next().await;
                 session.publish(topic, message, &outbox).await?;
@@ -372,9 +375,10 @@ mod tests {
                 session.run(&outbox).await.to_string(),
                 "closed by the broker: NotAuthorized"
             );
-            // Neither the one that was answered nor the one that was refused.
-            outbox.connection_lost();
+            // All but the one that was answered.
+            assert_eq!(outbox.connection_lost(Refusal::Unknown), None);
             assert_eq!(outbox.next().await.0, "b");
+            assert_eq!(outbox.next().await.0, "c");
             assert!(timeout(Duration::ZERO, outbox.next()).await.is_err());
         }
         Ok(())

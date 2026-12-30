@@ -8,9 +8,10 @@ use tokio::time::{Instant, sleep};
 use tracing::{error, info, warn};
 
 use super::{
+    answer::Reason,
     network,
     options::Options,
-    outbox::Outbox,
+    outbox::{Outbox, Refusal},
     session::{self, Session},
 };
 
@@ -60,6 +61,19 @@ pub enum Ended {
     },
 }
 
+impl Ended {
+    /// The reason the broker gave.
+    const fn reason(&self) -> Option<Reason> {
+        match self {
+            Self::Dropped {
+                error: session::Error::ClosedFor(reason),
+                ..
+            } => Some(*reason),
+            _ => None,
+        }
+    }
+}
+
 /// Connects again and again, for as long as the runtime runs. Whatever ends a
 /// connection, a bug in it included, ends neither the program nor the attempts:
 /// the logging of the car has to go on without MQTT.
@@ -71,7 +85,11 @@ where
     loop {
         // A task of its own, so that a panic ends only this connection.
         let ended = tokio::spawn(connect()).await;
-        outbox.connection_lost();
+        let reason = ended.as_ref().ok().and_then(Ended::reason);
+        let refused = outbox.connection_lost(reason.map_or(Refusal::Unknown, Reason::refusal));
+        if let (Some(topic), Some(reason)) = (refused, reason) {
+            session::report_refused(&topic, reason);
+        }
 
         match ended {
             Ok(Ended::Dropped { error, lasted }) => {
