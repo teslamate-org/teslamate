@@ -152,9 +152,12 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Client<S> {
     }
 
     async fn send(&mut self, packet: Packet) -> Result<()> {
-        let mut bytes = BytesMut::new();
-        packet.write(&mut bytes, None)?;
-        Ok(self.stream.write_all(&bytes).await?)
+        let bytes = encode(&packet)?;
+        self.send_bytes(&bytes).await
+    }
+
+    async fn send_bytes(&mut self, bytes: &[u8]) -> Result<()> {
+        Ok(self.stream.write_all(bytes).await?)
     }
 
     /// Answers the request to connect.
@@ -186,15 +189,30 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Client<S> {
     }
 
     async fn acknowledge(&mut self, value: &Publish, reason: PubAckReason) -> Result<()> {
-        let mut answer = PubAck::new(value.pkid, None);
-        answer.reason = reason;
-        self.send(Packet::PubAck(answer)).await
+        self.send(acknowledgement(value, reason)).await
     }
 
     /// Whether the client sends nothing for a while.
     async fn is_silent(&mut self) -> bool {
         timeout(SILENCE, self.packet()).await.is_err()
     }
+}
+
+fn acknowledgement(value: &Publish, reason: PubAckReason) -> Packet {
+    let mut answer = PubAck::new(value.pkid, None);
+    answer.reason = reason;
+    Packet::PubAck(answer)
+}
+
+fn encode(packet: &Packet) -> Result<BytesMut> {
+    let mut bytes = BytesMut::new();
+    packet.write(&mut bytes, None)?;
+    Ok(bytes)
+}
+
+/// rumqttc writes this packet with a wrong length.
+const fn disconnect(reason: u8) -> [u8; 4] {
+    [0xE0, 2, reason, 0]
 }
 
 fn text(value: &Publish) -> Result<String> {
@@ -452,6 +470,172 @@ async fn drops_a_value_the_broker_refuses_and_logs_its_topic_only() -> Result<()
     Ok(())
 }
 
+/// mosquitto does this with a value over its `message_size_limit`.
+#[tokio::test]
+async fn drops_a_value_refused_with_a_reason_rumqttc_does_not_know() -> Result<()> {
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    for topic in ["a", "large", "b"] {
+        publisher.publish(topic, "1", Retain::Retain);
+    }
+
+    let mut client = broker.connected().await?;
+    let first = client.value().await?;
+    let [high, low] = client.value().await?.pkid.to_be_bytes();
+    let mut answers = encode(&acknowledgement(&first, PubAckReason::Success))?;
+    answers.extend_from_slice(&[0x40, 3, high, low, 0x95]);
+    client.send_bytes(&answers).await?;
+
+    let mut client = broker.connected().await?;
+    assert_eq!(client.acknowledged().await?, "b=1");
+    assert!(client.is_silent().await);
+    let error = "ERROR MQTT broker refuses a value topic=\"large\" reason=PacketTooLarge";
+    assert!(logs.lines().iter().any(|line| line == error));
+    Ok(())
+}
+
+#[tokio::test]
+async fn takes_the_answers_right_before_the_end_of_the_connection() -> Result<()> {
+    const SERVER_SHUTTING_DOWN: u8 = 0x8B;
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    for topic in ["a", "b", "c", "d"] {
+        publisher.publish(topic, "1", Retain::Retain);
+    }
+
+    let mut client = broker.connected().await?;
+    let (first, second) = (client.value().await?, client.value().await?);
+    let mut answers = encode(&acknowledgement(&first, PubAckReason::Success))?;
+    answers.extend(encode(&acknowledgement(
+        &second,
+        PubAckReason::NotAuthorized,
+    ))?);
+    answers.extend(disconnect(SERVER_SHUTTING_DOWN));
+    client.send_bytes(&answers).await?;
+
+    // Those without an answer are not refused.
+    let mut client = broker.connected().await?;
+    assert_eq!(client.acknowledged().await?, "d=1");
+    assert_eq!(client.acknowledged().await?, "c=1");
+    assert!(client.is_silent().await);
+    let refused: Vec<String> = logs
+        .lines()
+        .into_iter()
+        .filter(|line| line.contains("refuses a value"))
+        .collect();
+    let error = "ERROR MQTT broker refuses a value topic=\"b\" reason=NotAuthorized";
+    assert_eq!(refused, [error]);
+    Ok(())
+}
+
+/// EMQX does this with `authorization.deny_action = disconnect`.
+#[tokio::test]
+async fn drops_a_value_the_broker_refuses_by_closing_the_connection() -> Result<()> {
+    const NOT_AUTHORIZED: u8 = 0x87;
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    publisher.publish("forbidden", "1", Retain::Retain);
+    publisher.publish("a", "1", Retain::Retain);
+
+    let mut client = broker.connected().await?;
+    assert_eq!(text(&client.value().await?)?, "forbidden=1");
+    client.send_bytes(&disconnect(NOT_AUTHORIZED)).await?;
+
+    let mut client = broker.connected().await?;
+    assert_eq!(client.acknowledged().await?, "a=1");
+    assert!(client.is_silent().await);
+    let error = "ERROR MQTT broker refuses a value topic=\"forbidden\" reason=NotAuthorized";
+    assert!(logs.lines().iter().any(|line| line == error));
+    Ok(())
+}
+
+/// With two packet ids, the third value has to wait for the first one.
+#[tokio::test]
+async fn a_refused_value_does_not_hold_up_the_one_with_the_same_packet_id() -> Result<()> {
+    for (answer, lost) in [
+        (PubAckReason::Success, false),
+        (PubAckReason::NotAuthorized, true),
+    ] {
+        let broker = Broker::start().await?;
+        let publisher = broker.publisher()?;
+        let mut client = broker.client().await?;
+        let properties = ConnAckProperties {
+            receive_max: Some(2),
+            ..no_properties()
+        };
+        client
+            .answer(ConnectReturnCode::Success, Some(properties))
+            .await?;
+
+        publisher.publish("a", "1", Retain::Retain);
+        publisher.publish("b", "1", Retain::Retain);
+        let first = client.value().await?;
+        assert_eq!(client.acknowledged().await?, "b=1");
+        publisher.publish("c", "1", Retain::Retain);
+        assert!(client.is_silent().await);
+
+        client.acknowledge(&first, answer).await?;
+        if lost {
+            client = broker.connected().await?;
+        }
+        let third = client.value().await?;
+        assert_eq!(text(&third)?, "c=1");
+
+        // No value waits for its packet id any more, so the connection stays.
+        client
+            .acknowledge(&third, PubAckReason::NotAuthorized)
+            .await?;
+        assert!(client.is_silent().await);
+        publisher.publish("d", "1", Retain::Retain);
+        assert_eq!(client.acknowledged().await?, "d=1");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn uses_no_broker_without_qos_1_or_retained_messages() -> Result<()> {
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    publisher.publish("state", "online", Retain::Retain);
+
+    for (max_qos, retain_available) in [(Some(0), None), (Some(0), None), (Some(1), Some(0))] {
+        let mut client = broker.client().await?;
+        let properties = ConnAckProperties {
+            max_qos,
+            retain_available,
+            ..no_properties()
+        };
+        client
+            .answer(ConnectReturnCode::Success, Some(properties))
+            .await?;
+        assert!(client.packet().await.is_err());
+    }
+
+    let mut client = broker.client().await?;
+    let properties = ConnAckProperties {
+        max_qos: Some(1),
+        retain_available: Some(1),
+        ..no_properties()
+    };
+    client
+        .answer(ConnectReturnCode::Success, Some(properties))
+        .await?;
+    assert_eq!(client.acknowledged().await?, "state=online");
+    assert_eq!(
+        logs.lines(),
+        [
+            "ERROR MQTT broker does not support what TeslaMate needs missing=\"QoS 1\"",
+            "ERROR MQTT broker does not support what TeslaMate needs missing=\"retained messages\"",
+            "INFO MQTT connection has been established",
+        ]
+    );
+    Ok(())
+}
+
 #[tokio::test]
 async fn drops_a_value_larger_than_the_broker_accepts() -> Result<()> {
     let (logs, _guard) = Logs::capture();
@@ -541,7 +725,7 @@ async fn says_that_the_broker_has_to_support_mqtt_5() -> Result<()> {
     // MQTT 3.1.1, section 3.2: a CONNACK with the return code 1, unacceptable
     // protocol version, before the broker closes the connection.
     let mut old = broker.client().await?;
-    old.stream.write_all(&[0x20, 2, 0, 1]).await?;
+    old.send_bytes(&[0x20, 2, 0, 1]).await?;
     drop(old);
 
     let mut client = broker.connected().await?;

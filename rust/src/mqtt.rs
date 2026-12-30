@@ -17,7 +17,9 @@
 //! - A value is delivered once the broker acknowledges it. What it did not
 //!   acknowledge is sent again over the next connection, the topic that has
 //!   waited longest for an answer last: it may be why the connection ended.
-//! - A value the broker refuses is dropped and logged.
+//! - A value the broker refuses is dropped and logged, also if it refuses it by
+//!   closing the connection and says so.
+//! - A broker that cannot acknowledge or retain values is not used, only logged.
 
 mod connection;
 mod options;

@@ -5,15 +5,18 @@
 //! left that rumqttc could send again on its own: only the outbox decides what
 //! is sent after a connection was lost.
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{collections::VecDeque, error::Error, sync::Arc, time::Duration};
 
 use rumqttc::{
     Outgoing,
     v5::{
         AsyncClient, ClientError, ConnectionError, Event, EventLoop, Incoming, MqttOptions,
+        StateError,
         mqttbytes::{
-            QoS,
-            v5::{ConnectReturnCode, PubAckReason, Publish},
+            Error as DecodeError, QoS,
+            v5::{
+                ConnAckProperties, ConnectReturnCode, DisconnectReasonCode, PubAckReason, Publish,
+            },
         },
     },
 };
@@ -69,9 +72,11 @@ impl Backoff {
 pub enum Ended {
     /// The broker cannot be reached or refuses the connection.
     NotConnected(ConnectionError),
+    /// The broker does not support this, which delivery needs.
+    Unusable(&'static str),
     /// There was one, and it was lost.
     Dropped {
-        error: Box<dyn std::error::Error + Send + Sync>,
+        error: Box<dyn Error + Send + Sync>,
         lasted: Duration,
     },
 }
@@ -101,6 +106,12 @@ where
                 if reported.as_ref() != Some(&reason) {
                     report(&error);
                     reported = Some(reason);
+                }
+            }
+            Ok(Ended::Unusable(missing)) => {
+                if reported.as_deref() != Some(missing) {
+                    error!(missing, "MQTT broker does not support what TeslaMate needs");
+                    reported = Some(missing.to_owned());
                 }
             }
             Err(error) => error!(%error, "MQTT client crashed"),
@@ -136,22 +147,30 @@ pub async fn connect(options: MqttOptions, outbox: Arc<Outbox>) -> Ended {
     // The answer of the broker is the first event. Nothing else is awaited
     // meanwhile: the connection is made within this call, and dropping the call
     // would abort it.
-    let largest_packet = match event_loop.poll().await {
-        Ok(Event::Incoming(Incoming::ConnAck(answer))) => answer
-            .properties
-            .and_then(|properties| properties.max_packet_size),
+    let properties = match event_loop.poll().await {
+        Ok(Event::Incoming(Incoming::ConnAck(answer))) => answer.properties,
         Ok(_) => None,
         Err(error) => return Ended::NotConnected(error),
     };
+    if let Some(missing) = properties.as_ref().and_then(missing) {
+        return Ended::Unusable(missing);
+    }
+    let largest_packet = properties.and_then(|properties| properties.max_packet_size);
     info!("MQTT connection has been established");
     let connected = Instant::now();
 
     // Both run until one of them ends. Neither is ever started again, as
     // rumqttc can lose a message when a call of `poll` is dropped.
     let (requested, requests) = unbounded_channel();
+    let delivery = Delivery {
+        outbox: &outbox,
+        requests,
+        unanswered: VecDeque::new(),
+        held_back: None,
+    };
     let error = tokio::select! {
         error = send(&client, &outbox, &requested, largest_packet) => error.into(),
-        error = receive(&mut event_loop, &outbox, requests) => error.into(),
+        error = receive(&mut event_loop, delivery) => error,
     };
 
     Ended::Dropped {
@@ -160,7 +179,20 @@ pub async fn connect(options: MqttOptions, outbox: Arc<Outbox>) -> Ended {
     }
 }
 
-/// Hands the values over to rumqttc, and their topics to [`receive`].
+/// What the broker lacks. If it cannot acknowledge a value, none counts as
+/// delivered, and if it cannot retain one, later subscribers never learn the
+/// state. It would close the connection as soon as it got the first value.
+fn missing(properties: &ConnAckProperties) -> Option<&'static str> {
+    if properties.max_qos == Some(0) {
+        Some("QoS 1")
+    } else if properties.retain_available == Some(0) {
+        Some("retained messages")
+    } else {
+        None
+    }
+}
+
+/// Hands the values over to rumqttc, and their topics to [`Delivery`].
 async fn send(
     client: &AsyncClient,
     outbox: &Outbox,
@@ -190,33 +222,125 @@ async fn send(
     }
 }
 
-/// Keeps rumqttc going and settles the values the broker answers to.
+/// Keeps rumqttc going until the connection ends.
 async fn receive(
     event_loop: &mut EventLoop,
-    outbox: &Outbox,
-    mut requests: UnboundedReceiver<String>,
-) -> ConnectionError {
-    let mut topics = HashMap::new();
+    mut delivery: Delivery<'_>,
+) -> Box<dyn Error + Send + Sync> {
     loop {
         match event_loop.poll().await {
-            // rumqttc names only the id of the packet it sent. It sends the
-            // values in the order in which they were handed over.
-            Ok(Event::Outgoing(Outgoing::Publish(packet))) => {
-                if let Ok(topic) = requests.try_recv() {
-                    topics.insert(packet, topic);
+            Ok(event) => {
+                if let Err(error) = delivery.handle(event) {
+                    return error.into();
                 }
             }
-            Ok(Event::Incoming(Incoming::PubAck(answer))) => {
-                if let Some(topic) = topics.remove(&answer.pkid) {
-                    if !accepted(answer.reason) {
-                        error!(topic, reason = ?answer.reason, "MQTT broker refuses a value");
-                    }
-                    outbox.settle(&topic);
+            Err(error) => {
+                // rumqttc reads several packets at once, and returns only the
+                // error if the last one ends the connection.
+                for event in std::mem::take(&mut event_loop.state.events) {
+                    let _ = delivery.handle(event);
                 }
+                if let Some(reason) = refusal(&error) {
+                    delivery.refuse_oldest(&reason);
+                }
+                return error.into();
             }
-            Ok(_) => {}
-            Err(error) => return error,
         }
+    }
+}
+
+/// Follows what rumqttc sends, and settles the values the broker answers to.
+struct Delivery<'a> {
+    outbox: &'a Outbox,
+    /// The topics handed over to rumqttc, which sends them in this order.
+    requests: UnboundedReceiver<String>,
+    /// The packet ids and topics the broker did not answer to, the oldest first.
+    unanswered: VecDeque<(u16, String)>,
+    /// The packet id that rumqttc wants to use again, but is not answered yet.
+    /// Until it is, rumqttc sends nothing.
+    held_back: Option<u16>,
+}
+
+impl Delivery<'_> {
+    /// Fails if rumqttc sends nothing any more over this connection.
+    fn handle(&mut self, event: Event) -> Result<(), &'static str> {
+        match event {
+            // rumqttc names only the id of the packet it sent.
+            Event::Outgoing(Outgoing::Publish(packet)) => {
+                self.held_back = None;
+                if let Ok(topic) = self.requests.try_recv() {
+                    self.unanswered.push_back((packet, topic));
+                }
+            }
+            Event::Outgoing(Outgoing::AwaitAck(packet)) => self.held_back = Some(packet),
+            Event::Incoming(Incoming::PubAck(answer)) => {
+                let sent = self
+                    .unanswered
+                    .iter()
+                    .position(|(packet, _)| *packet == answer.pkid)
+                    .and_then(|position| self.unanswered.remove(position));
+                let Some((packet, topic)) = sent else {
+                    return Ok(());
+                };
+                if accepted(answer.reason) {
+                    self.outbox.settle(&topic);
+                } else {
+                    self.refuse(&topic, &format!("{:?}", answer.reason));
+                    // rumqttc takes only an accepted value as the answer.
+                    if self.held_back == Some(packet) {
+                        return Err("the packet id of a refused value stays in use");
+                    }
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Brokers usually answer in turn, so a refusal without a packet id means
+    /// the oldest value.
+    fn refuse_oldest(&mut self, reason: &str) {
+        if let Some((_, topic)) = self.unanswered.pop_front() {
+            self.refuse(&topic, reason);
+        }
+    }
+
+    /// Sending the value again would not change the answer.
+    fn refuse(&self, topic: &str, reason: &str) {
+        error!(topic, %reason, "MQTT broker refuses a value");
+        self.outbox.settle(topic);
+    }
+}
+
+/// The reason if the connection ended because the broker refused a value.
+fn refusal(error: &ConnectionError) -> Option<String> {
+    let ConnectionError::MqttState(error) = error else {
+        return None;
+    };
+    match error {
+        // An acknowledgement with a reason that MQTT 5 does not provide for it.
+        // mosquitto sends 0x95, packet too large, for a value that is larger
+        // than its `message_size_limit`.
+        StateError::Deserialization(DecodeError::InvalidConnectReturnCode(code))
+            if *code >= 0x80 =>
+        {
+            Some(
+                DisconnectReasonCode::try_from(*code)
+                    .map_or_else(|_| format!("0x{code:02X}"), |reason| format!("{reason:?}")),
+            )
+        }
+        // Values are all that is sent, so nothing else can be meant.
+        StateError::ServerDisconnect {
+            reason_code:
+                reason @ (DisconnectReasonCode::NotAuthorized
+                | DisconnectReasonCode::TopicNameInvalid
+                | DisconnectReasonCode::PacketTooLarge
+                | DisconnectReasonCode::PayloadFormatInvalid
+                | DisconnectReasonCode::RetainNotSupported
+                | DisconnectReasonCode::QoSNotSupported),
+            ..
+        } => Some(format!("{reason:?}")),
+        _ => None,
     }
 }
 
