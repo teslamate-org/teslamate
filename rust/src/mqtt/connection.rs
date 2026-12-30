@@ -351,16 +351,17 @@ const fn accepted(reason: PubAckReason) -> bool {
     )
 }
 
-/// The size with the packet id, which rumqttc adds later.
 fn packet_size(topic: &str, message: &Message) -> usize {
-    const PACKET_ID: usize = 2;
-    let packet = Publish::new(
+    let mut packet = Publish::new(
         topic,
         QoS::AtLeastOnce,
         message.value.as_bytes().to_vec(),
         None,
     );
-    packet.size() + PACKET_ID
+    // rumqttc sets the id later. Without one, it does not count its two bytes,
+    // which can also make the length field longer.
+    packet.pkid = 1;
+    packet.size()
 }
 
 #[cfg(test)]

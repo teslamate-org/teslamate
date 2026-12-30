@@ -7,7 +7,7 @@ use rumqttc::{
     tokio_rustls::rustls::{
         self, ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme,
         client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
-        crypto::{WebPkiSupportedAlgorithms, ring},
+        crypto::ring,
         pki_types::{CertificateDer, ServerName, UnixTime},
     },
     v5::MqttOptions,
@@ -53,16 +53,14 @@ fn client_id() -> String {
 /// to install one for the whole process: without it, rustls panics as soon as
 /// a dependency compiles in a second provider.
 fn tls_config(accept_invalid_certs: bool) -> Result<ClientConfig, Error> {
-    let provider = ring::default_provider();
-    let algorithms = provider.signature_verification_algorithms;
-    let config = ClientConfig::builder_with_provider(Arc::new(provider))
+    let config = ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
         .with_safe_default_protocol_versions()
         .map_err(|error| Error::Tls(Box::new(error)))?;
 
     let config = if accept_invalid_certs {
         config
             .dangerous()
-            .with_custom_certificate_verifier(Arc::new(AcceptAnyCertificate(algorithms)))
+            .with_custom_certificate_verifier(Arc::new(AcceptAnyCertificate))
     } else {
         config.with_root_certificates(RootCertStore {
             roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
@@ -78,7 +76,7 @@ fn tls_config(accept_invalid_certs: bool) -> Result<ClientConfig, Error> {
 /// nothing, but it would refuse certificates that rustls cannot read, such as
 /// those of X.509 version 1.
 #[derive(Debug)]
-struct AcceptAnyCertificate(WebPkiSupportedAlgorithms);
+struct AcceptAnyCertificate;
 
 impl ServerCertVerifier for AcceptAnyCertificate {
     fn verify_server_cert(
@@ -110,16 +108,34 @@ impl ServerCertVerifier for AcceptAnyCertificate {
         Ok(HandshakeSignatureValid::assertion())
     }
 
+    /// More than ring can verify, as nothing is verified: a broker whose key
+    /// fits none of them ends the handshake.
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        self.0.supported_schemes()
+        vec![
+            SignatureScheme::ECDSA_NISTP256_SHA256,
+            SignatureScheme::ECDSA_NISTP384_SHA384,
+            SignatureScheme::ECDSA_NISTP521_SHA512,
+            SignatureScheme::ED25519,
+            SignatureScheme::ED448,
+            SignatureScheme::RSA_PSS_SHA256,
+            SignatureScheme::RSA_PSS_SHA384,
+            SignatureScheme::RSA_PSS_SHA512,
+            SignatureScheme::RSA_PKCS1_SHA256,
+            SignatureScheme::RSA_PKCS1_SHA384,
+            SignatureScheme::RSA_PKCS1_SHA512,
+        ]
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use rumqttc::tokio_rustls::rustls::crypto::CryptoProvider;
+    use rumqttc::tokio_rustls::rustls::{
+        SignatureScheme, client::danger::ServerCertVerifier, crypto::CryptoProvider,
+    };
 
-    use super::{Config, Transport, client_id, from_config, tls_config};
+    use super::{
+        AcceptAnyCertificate, Config, Transport, client_id, from_config, ring, tls_config,
+    };
 
     fn config(port: Option<u16>, tls: bool) -> Config {
         Config {
@@ -167,6 +183,17 @@ mod tests {
         assert_eq!(random.len(), 12, "{id}");
         assert!(random.chars().all(|c| c.is_ascii_hexdigit()), "{id}");
         assert_ne!(client_id(), id);
+    }
+
+    #[test]
+    fn accepts_invalid_certificates_of_every_kind_of_key() {
+        let schemes = AcceptAnyCertificate.supported_verify_schemes();
+        let verifiable = ring::default_provider()
+            .signature_verification_algorithms
+            .supported_schemes();
+        assert!(verifiable.iter().all(|scheme| schemes.contains(scheme)));
+        assert!(schemes.contains(&SignatureScheme::ECDSA_NISTP521_SHA512));
+        assert!(schemes.contains(&SignatureScheme::ED448));
     }
 
     #[test]

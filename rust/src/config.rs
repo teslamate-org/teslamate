@@ -49,6 +49,10 @@ pub struct Database {
 /// Not part of [`Config`] yet: the binary does not publish anything, so it
 /// must not require `MQTT_HOST`.
 ///
+/// `MQTT_IPV6` is not supported yet. rumqttc tries every address of the broker,
+/// but gives up after 5 s in total. So if an IPv6 address comes first and does
+/// not answer at all, it never gets to an IPv4 address.
+///
 /// The ids are the variables: clap names them in its errors, and they differ
 /// from the ids of [`Database`], which one command could not have twice.
 ///

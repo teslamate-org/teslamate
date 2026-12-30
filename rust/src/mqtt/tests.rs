@@ -638,29 +638,32 @@ async fn uses_no_broker_without_qos_1_or_retained_messages() -> Result<()> {
 
 #[tokio::test]
 async fn drops_a_value_larger_than_the_broker_accepts() -> Result<()> {
-    let (logs, _guard) = Logs::capture();
-    let broker = Broker::start().await?;
-    let publisher = broker.publisher()?;
-    let mut client = broker.client().await?;
-    // Besides the topic and the value, 7 bytes: 2 for the type and the length,
-    // 2 for the length of the topic, 2 for the packet id, 1 for no properties.
-    let (topic, largest) = ("t", 100);
-    let fits = "x".repeat(largest as usize - topic.len() - 7);
-    let properties = ConnAckProperties {
-        max_packet_size: Some(largest),
-        ..no_properties()
-    };
-    client
-        .answer(ConnectReturnCode::Success, Some(properties))
-        .await?;
+    // The value fits exactly. Besides it, a packet has 8 bytes: 1 for the type,
+    // 1 for its length, 3 for the topic, 2 for the packet id and 1 for no
+    // properties. From a length of 128, which is a packet of 131 bytes, the
+    // length takes 2 bytes, so no packet has 130.
+    for (largest, fits) in [(100, 92), (129, 121), (130, 121), (131, 122)] {
+        let (logs, _guard) = Logs::capture();
+        let broker = Broker::start().await?;
+        let publisher = broker.publisher()?;
+        let mut client = broker.client().await?;
+        let properties = ConnAckProperties {
+            max_packet_size: Some(largest),
+            ..no_properties()
+        };
+        client
+            .answer(ConnectReturnCode::Success, Some(properties))
+            .await?;
 
-    publisher.publish(topic, format!("{fits}x"), Retain::Retain);
-    assert!(client.is_silent().await);
-    publisher.publish(topic, fits.clone(), Retain::Retain);
-    assert_eq!(client.acknowledged().await?, format!("{topic}={fits}"));
+        publisher.publish("t", "x".repeat(fits + 1), Retain::Retain);
+        assert!(client.is_silent().await);
+        let value = "x".repeat(fits);
+        publisher.publish("t", value.clone(), Retain::Retain);
+        assert_eq!(client.acknowledged().await?, format!("t={value}"));
 
-    let error = "ERROR MQTT value is larger than the broker accepts topic=\"t\"";
-    assert!(logs.lines().iter().any(|line| line == error));
+        let error = "ERROR MQTT value is larger than the broker accepts topic=\"t\"";
+        assert!(logs.lines().iter().any(|line| line == error), "{largest}");
+    }
     Ok(())
 }
 
