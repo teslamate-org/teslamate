@@ -9,11 +9,14 @@
 //! its own keeps the connection and delivers what is in the outbox, so nothing
 //! that logs the car ever waits for the broker. The rules:
 //!
-//! - Every topic holds a state, so only its newest value is delivered.
+//! - Every topic holds a state, so a newer value replaces one that waits. Only
+//!   a value that is not retained does not replace a retained one, as the broker
+//!   would go on to retain an even older one.
 //! - At most one value of a topic is on its way. A newer one waits until the
 //!   broker answers or the connection ends.
 //! - A value is delivered once the broker acknowledges it. What it did not
-//!   acknowledge is sent again over the next connection.
+//!   acknowledge is sent again over the next connection, the topic that has
+//!   waited longest for an answer last: it may be why the connection ended.
 //! - A value the broker refuses is dropped and logged.
 
 mod connection;

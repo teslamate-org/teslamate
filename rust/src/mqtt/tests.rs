@@ -350,6 +350,42 @@ async fn sends_only_the_newer_value_over_the_next_connection() -> Result<()> {
     Ok(())
 }
 
+/// The Elixir app does this at every start, see
+/// `elixir/test/fixtures/contracts/mqtt_publishing.json`.
+#[tokio::test]
+async fn clears_a_retained_value_before_the_topic_is_no_longer_retained() -> Result<()> {
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    publisher.publish("healthy", "", Retain::Retain);
+    publisher.publish("healthy", "true", Retain::NoRetain);
+
+    let mut client = broker.connected().await?;
+    for (expected, retain) in [("healthy=", true), ("healthy=true", false)] {
+        let value = client.value().await?;
+        assert_eq!((text(&value)?.as_str(), value.retain), (expected, retain));
+        client.acknowledge(&value, PubAckReason::Success).await?;
+    }
+    assert!(client.is_silent().await);
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_value_the_broker_closes_the_connection_for_holds_up_no_other() -> Result<()> {
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    publisher.publish("forbidden", "1", Retain::Retain);
+    publisher.publish("speed", "1", Retain::Retain);
+
+    let mut client = broker.connected().await?;
+    assert_eq!(text(&client.value().await?)?, "forbidden=1");
+    drop(client);
+
+    let mut client = broker.connected().await?;
+    assert_eq!(client.acknowledged().await?, "speed=1");
+    assert_eq!(text(&client.value().await?)?, "forbidden=1");
+    Ok(())
+}
+
 #[tokio::test]
 async fn values_do_not_interrupt_the_attempt_to_connect() -> Result<()> {
     let broker = Broker::start().await?;
