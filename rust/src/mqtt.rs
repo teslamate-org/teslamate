@@ -1,9 +1,11 @@
 //! The MQTT layer: the only module that talks to the broker. It only
 //! publishes and subscribes to nothing.
 //!
-//! It is also the only module that uses the MQTT client, rumqttc. No public
-//! item here names a type of the client, so replacing it changes this module
-//! and nothing that calls it.
+//! It is also the only module that uses an MQTT library, rumqttc, and of that
+//! only the format of the packets. The connection is our own: that of rumqttc
+//! decides itself which address it uses, what it sends again and when it waits,
+//! which are the very rules below. No public item here names a type of rumqttc,
+//! so replacing it changes this module and nothing that calls it.
 //!
 //! [`Publisher::publish`] puts a value into the outbox and returns. A task of
 //! its own keeps the connection and delivers what is in the outbox, so nothing
@@ -21,9 +23,12 @@
 //!   closing the connection and says so.
 //! - A broker that cannot acknowledge or retain values is not used, only logged.
 
+mod answer;
 mod connection;
+mod network;
 mod options;
 mod outbox;
+mod session;
 #[cfg(test)]
 mod tests;
 
@@ -51,6 +56,9 @@ pub enum Error {
     /// boxed so that this type does not name it.
     #[error("invalid TLS settings: {0}")]
     Tls(#[source] Box<dyn std::error::Error + Send + Sync>),
+    /// The request to connect cannot be written with these settings.
+    #[error("invalid MQTT settings: {0}")]
+    Request(#[source] Box<dyn std::error::Error + Send + Sync>),
 }
 
 /// Publishes values, from [`start`].

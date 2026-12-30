@@ -17,26 +17,11 @@ use ring::{
     rand::SystemRandom,
     signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair},
 };
-use rumqttc::{
-    tokio_rustls::{
-        TlsAcceptor,
-        rustls::{
-            ServerConfig, SupportedProtocolVersion,
-            crypto::ring::{default_provider, sign::any_supported_type},
-            pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer},
-            sign::{CertifiedKey, SingleCertAndKey},
-            version::{TLS12, TLS13},
-        },
-    },
+use rumqttc::v5::mqttbytes::{
+    Error as DecodeError, QoS,
     v5::{
-        MqttOptions,
-        mqttbytes::{
-            Error as DecodeError, QoS,
-            v5::{
-                ConnAck, ConnAckProperties, Connect, ConnectReturnCode, Login, Packet, PubAck,
-                PubAckReason, Publish,
-            },
-        },
+        ConnAck, ConnAckProperties, Connect, ConnectReturnCode, Login, Packet, PubAck,
+        PubAckReason, Publish,
     },
 };
 use tokio::{
@@ -44,12 +29,23 @@ use tokio::{
     net::{TcpListener, TcpStream},
     time::{sleep, timeout},
 };
+use tokio_rustls::{
+    TlsAcceptor,
+    rustls::{
+        ServerConfig, SupportedProtocolVersion,
+        crypto::ring::{default_provider, sign::any_supported_type},
+        pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer},
+        sign::{CertifiedKey, SingleCertAndKey},
+        version::{TLS12, TLS13},
+    },
+};
 use tracing::subscriber::DefaultGuard;
 use tracing_subscriber::fmt::MakeWriter;
 
 use super::{
     Config, Publisher, Retain,
     connection::{self, Backoff},
+    options,
     outbox::Outbox,
     start,
 };
@@ -72,7 +68,7 @@ impl Broker {
     /// A publisher that connects to this broker, and again 10 ms after a
     /// connection ended.
     fn publisher(&self) -> Result<Publisher> {
-        let options = MqttOptions::new("test", "127.0.0.1", self.0.local_addr()?.port());
+        let options = options::from_config(self.config()?)?;
         let outbox = Arc::new(Outbox::default());
         let connect = {
             let outbox = Arc::clone(&outbox);
@@ -91,6 +87,7 @@ impl Broker {
             tls_accept_invalid_certs: false,
             host: "127.0.0.1".to_owned(),
             port: Some(self.0.local_addr()?.port()),
+            ipv6: false,
         })
     }
 
@@ -210,11 +207,6 @@ fn encode(packet: &Packet) -> Result<BytesMut> {
     Ok(bytes)
 }
 
-/// rumqttc writes this packet with a wrong length.
-const fn disconnect(reason: u8) -> [u8; 4] {
-    [0xE0, 2, reason, 0]
-}
-
 fn text(value: &Publish) -> Result<String> {
     let topic = std::str::from_utf8(&value.topic)?;
     let payload = std::str::from_utf8(&value.payload)?;
@@ -244,6 +236,21 @@ impl Logs {
             .lines()
             .map(|line| line.trim_start().to_owned())
             .collect()
+    }
+}
+
+impl Logs {
+    /// Waits for the first line.
+    async fn first(&self) -> Result<String> {
+        let first = timeout(LIMIT, async {
+            loop {
+                if let Some(line) = self.lines().into_iter().next() {
+                    return line;
+                }
+                sleep(Duration::from_millis(5)).await;
+            }
+        });
+        Ok(first.await?)
     }
 }
 
@@ -472,7 +479,7 @@ async fn drops_a_value_the_broker_refuses_and_logs_its_topic_only() -> Result<()
 
 /// mosquitto does this with a value over its `message_size_limit`.
 #[tokio::test]
-async fn drops_a_value_refused_with_a_reason_rumqttc_does_not_know() -> Result<()> {
+async fn drops_a_value_refused_with_a_reason_that_mqtt_5_has_not_for_values() -> Result<()> {
     let (logs, _guard) = Logs::capture();
     let broker = Broker::start().await?;
     let publisher = broker.publisher()?;
@@ -487,7 +494,7 @@ async fn drops_a_value_refused_with_a_reason_rumqttc_does_not_know() -> Result<(
     answers.extend_from_slice(&[0x40, 3, high, low, 0x95]);
     client.send_bytes(&answers).await?;
 
-    let mut client = broker.connected().await?;
+    // It costs no connection.
     assert_eq!(client.acknowledged().await?, "b=1");
     assert!(client.is_silent().await);
     let error = "ERROR MQTT broker refuses a value topic=\"large\" reason=PacketTooLarge";
@@ -512,7 +519,7 @@ async fn takes_the_answers_right_before_the_end_of_the_connection() -> Result<()
         &second,
         PubAckReason::NotAuthorized,
     ))?);
-    answers.extend(disconnect(SERVER_SHUTTING_DOWN));
+    answers.extend([0xE0, 1, SERVER_SHUTTING_DOWN]);
     client.send_bytes(&answers).await?;
 
     // Those without an answer are not refused.
@@ -533,65 +540,61 @@ async fn takes_the_answers_right_before_the_end_of_the_connection() -> Result<()
 /// EMQX does this with `authorization.deny_action = disconnect`.
 #[tokio::test]
 async fn drops_a_value_the_broker_refuses_by_closing_the_connection() -> Result<()> {
-    const NOT_AUTHORIZED: u8 = 0x87;
-    let (logs, _guard) = Logs::capture();
-    let broker = Broker::start().await?;
-    let publisher = broker.publisher()?;
-    publisher.publish("forbidden", "1", Retain::Retain);
-    publisher.publish("a", "1", Retain::Retain);
+    // With and without the length of the properties, both allowed by MQTT 5.
+    for disconnect in [&[0xE0, 2, 0x87, 0][..], &[0xE0, 1, 0x87]] {
+        let (logs, _guard) = Logs::capture();
+        let broker = Broker::start().await?;
+        let publisher = broker.publisher()?;
+        publisher.publish("forbidden", "1", Retain::Retain);
+        publisher.publish("a", "1", Retain::Retain);
 
-    let mut client = broker.connected().await?;
-    assert_eq!(text(&client.value().await?)?, "forbidden=1");
-    client.send_bytes(&disconnect(NOT_AUTHORIZED)).await?;
+        let mut client = broker.connected().await?;
+        assert_eq!(text(&client.value().await?)?, "forbidden=1");
+        client.send_bytes(disconnect).await?;
 
-    let mut client = broker.connected().await?;
-    assert_eq!(client.acknowledged().await?, "a=1");
-    assert!(client.is_silent().await);
-    let error = "ERROR MQTT broker refuses a value topic=\"forbidden\" reason=NotAuthorized";
-    assert!(logs.lines().iter().any(|line| line == error));
+        let mut client = broker.connected().await?;
+        assert_eq!(client.acknowledged().await?, "a=1");
+        assert!(client.is_silent().await);
+        // Among those of the last publisher, whose broker is gone.
+        let expected = [
+            "ERROR MQTT broker refuses a value topic=\"forbidden\" reason=NotAuthorized",
+            "WARN MQTT connection has been dropped error=closed by the broker: NotAuthorized",
+        ];
+        assert!(logs.lines().windows(2).any(|lines| lines == expected));
+    }
     Ok(())
 }
 
-/// With two packet ids, the third value has to wait for the first one.
 #[tokio::test]
-async fn a_refused_value_does_not_hold_up_the_one_with_the_same_packet_id() -> Result<()> {
-    for (answer, lost) in [
-        (PubAckReason::Success, false),
-        (PubAckReason::NotAuthorized, true),
-    ] {
-        let broker = Broker::start().await?;
-        let publisher = broker.publisher()?;
-        let mut client = broker.client().await?;
-        let properties = ConnAckProperties {
-            receive_max: Some(2),
-            ..no_properties()
-        };
-        client
-            .answer(ConnectReturnCode::Success, Some(properties))
-            .await?;
+async fn sends_no_more_values_than_the_broker_takes_before_an_answer() -> Result<()> {
+    let broker = Broker::start().await?;
+    let publisher = broker.publisher()?;
+    let mut client = broker.client().await?;
+    let properties = ConnAckProperties {
+        receive_max: Some(2),
+        ..no_properties()
+    };
+    client
+        .answer(ConnectReturnCode::Success, Some(properties))
+        .await?;
 
-        publisher.publish("a", "1", Retain::Retain);
-        publisher.publish("b", "1", Retain::Retain);
-        let first = client.value().await?;
-        assert_eq!(client.acknowledged().await?, "b=1");
-        publisher.publish("c", "1", Retain::Retain);
-        assert!(client.is_silent().await);
-
-        client.acknowledge(&first, answer).await?;
-        if lost {
-            client = broker.connected().await?;
-        }
-        let third = client.value().await?;
-        assert_eq!(text(&third)?, "c=1");
-
-        // No value waits for its packet id any more, so the connection stays.
-        client
-            .acknowledge(&third, PubAckReason::NotAuthorized)
-            .await?;
-        assert!(client.is_silent().await);
-        publisher.publish("d", "1", Retain::Retain);
-        assert_eq!(client.acknowledged().await?, "d=1");
+    for topic in ["a", "b", "c", "d", "e"] {
+        publisher.publish(topic, "1", Retain::Retain);
     }
+    let (a, b) = (client.value().await?, client.value().await?);
+    assert_eq!((text(&a)?.as_str(), text(&b)?.as_str()), ("a=1", "b=1"));
+    assert!(client.is_silent().await);
+
+    // The answers may come in any order, and a refusal is one, too.
+    client.acknowledge(&b, PubAckReason::Success).await?;
+    let c = client.value().await?;
+    assert_eq!(text(&c)?, "c=1");
+    assert!(client.is_silent().await);
+    client.acknowledge(&a, PubAckReason::NotAuthorized).await?;
+    client.acknowledge(&c, PubAckReason::Success).await?;
+    assert_eq!(client.acknowledged().await?, "d=1");
+    assert_eq!(client.acknowledged().await?, "e=1");
+    assert!(client.is_silent().await);
     Ok(())
 }
 
@@ -730,15 +733,34 @@ async fn says_that_the_broker_has_to_support_mqtt_5() -> Result<()> {
     let mut old = broker.client().await?;
     old.send_bytes(&[0x20, 2, 0, 1]).await?;
     drop(old);
+    // It may also just close it.
+    drop(broker.client().await?);
 
     let mut client = broker.connected().await?;
     assert_eq!(client.acknowledged().await?, "state=online");
-    let warning = "WARN MQTT connection failed; the broker has to support MQTT 5 error=";
-    assert!(
-        logs.lines()
-            .first()
-            .is_some_and(|line| line.starts_with(warning))
+    assert_eq!(
+        logs.lines(),
+        [
+            "ERROR MQTT broker does not support what TeslaMate needs missing=\"MQTT 5\"",
+            "WARN MQTT connection failed; the broker has to support MQTT 5 \
+             error=closed by the broker",
+            "INFO MQTT connection has been established",
+        ]
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn uses_only_the_address_family_that_is_configured() -> Result<()> {
+    let (logs, _guard) = Logs::capture();
+    let broker = Broker::start().await?;
+    let _publisher = start(Config {
+        ipv6: true,
+        ..broker.config()?
+    })?;
+
+    let warning = "WARN MQTT connection failed error=the broker has no IPv6 address, see MQTT_IPV6";
+    assert_eq!(logs.first().await?, warning);
     Ok(())
 }
 
@@ -765,7 +787,7 @@ async fn logs_when_the_connection_is_made_and_lost() -> Result<()> {
 async fn a_crash_ends_neither_the_program_nor_the_delivery() -> Result<()> {
     let (logs, _guard) = Logs::capture();
     let broker = Broker::start().await?;
-    let options = MqttOptions::new("test", "127.0.0.1", broker.0.local_addr()?.port());
+    let options = options::from_config(broker.config()?)?;
     let outbox = Arc::new(Outbox::default());
     let publisher = Publisher {
         outbox: Arc::clone(&outbox),
@@ -901,16 +923,10 @@ async fn refuses_an_invalid_certificate_by_default() -> Result<()> {
             assert!(Client::new(stream).await.is_err());
         }
 
-        timeout(LIMIT, async {
-            while logs.lines().is_empty() {
-                sleep(Duration::from_millis(5)).await;
-            }
-        })
-        .await?;
-        let lines = logs.lines();
+        let line = logs.first().await?;
         let warning = "WARN MQTT connection failed error=TLS: ";
-        assert!(lines[0].starts_with(warning), "{lines:?}");
-        assert!(lines[0].contains("invalid peer certificate"), "{lines:?}");
+        assert!(line.starts_with(warning), "{line}");
+        assert!(line.contains("invalid peer certificate"), "{line}");
     }
     Ok(())
 }

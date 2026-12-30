@@ -49,10 +49,6 @@ pub struct Database {
 /// Not part of [`Config`] yet: the binary does not publish anything, so it
 /// must not require `MQTT_HOST`.
 ///
-/// `MQTT_IPV6` is not supported yet. rumqttc tries every address of the broker,
-/// but gives up after 5 s in total. So if an IPv6 address comes first and does
-/// not answer at all, it never gets to an IPv4 address.
-///
 /// The ids are the variables: clap names them in its errors, and they differ
 /// from the ids of [`Database`], which one command could not have twice.
 ///
@@ -90,6 +86,16 @@ pub struct Mqtt {
     /// 1883 by default, 8883 with TLS
     #[arg(id = "MQTT_PORT", long = "mqtt-port", env = "MQTT_PORT")]
     pub port: Option<u16>,
+
+    /// Use the IPv6 addresses of the broker instead of the IPv4 ones
+    #[arg(
+        id = "MQTT_IPV6",
+        long = "mqtt-ipv6",
+        env = "MQTT_IPV6",
+        action = ArgAction::SetTrue,
+        value_parser = switch()
+    )]
+    pub ipv6: bool,
 }
 
 /// Only `true` turns a switch on, as in the Elixir app. Any other value, an
@@ -383,6 +389,7 @@ mod mqtt_tests {
             declared,
             [
                 ("MQTT_HOST", true),
+                ("MQTT_IPV6", false),
                 ("MQTT_PASSWORD", false),
                 ("MQTT_PORT", false),
                 ("MQTT_TLS", false),
@@ -401,6 +408,7 @@ mod mqtt_tests {
         assert!(mqtt.password.is_none());
         assert!(!mqtt.tls);
         assert!(!mqtt.tls_accept_invalid_certs);
+        assert!(!mqtt.ipv6);
         Ok(())
     }
 
@@ -413,6 +421,7 @@ mod mqtt_tests {
             "user",
             "--mqtt-tls",
             "--mqtt-tls-accept-invalid-certs",
+            "--mqtt-ipv6",
         ];
         // PATH stands in for MQTT_PASSWORD: every test process has it.
         let mqtt = parse("MQTT_PASSWORD", Some("PATH"), &args)?;
@@ -424,6 +433,7 @@ mod mqtt_tests {
         );
         assert!(mqtt.tls);
         assert!(mqtt.tls_accept_invalid_certs);
+        assert!(mqtt.ipv6);
         Ok(())
     }
 
@@ -440,6 +450,7 @@ mod mqtt_tests {
         assert!(!parse("MQTT_TLS", Some("PATH"), &[])?.tls);
         let id = "MQTT_TLS_ACCEPT_INVALID_CERTS";
         assert!(!parse(id, Some("PATH"), &[])?.tls_accept_invalid_certs);
+        assert!(!parse("MQTT_IPV6", Some("PATH"), &[])?.ipv6);
         Ok(())
     }
 

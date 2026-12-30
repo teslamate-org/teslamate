@@ -1,40 +1,76 @@
-//! Translates the configuration into the options of rumqttc.
+//! Translates the configuration into what a connection takes.
 
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
-use rumqttc::{
-    Transport,
-    tokio_rustls::rustls::{
-        self, ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme,
-        client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
-        crypto::ring,
-        pki_types::{CertificateDer, ServerName, UnixTime},
-    },
-    v5::MqttOptions,
+use bytes::{Bytes, BytesMut};
+use rumqttc::v5::mqttbytes::v5::{Connect, ConnectProperties, Login, Packet};
+use tokio_rustls::rustls::{
+    self, ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme,
+    client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
+    crypto::ring,
+    pki_types::{CertificateDer, ServerName, UnixTime},
 };
 
-use super::Error;
+use super::{Error, answer, session::KEEP_ALIVE};
 use crate::config::{Mqtt as Config, Password};
 
-pub fn from_config(config: Config) -> Result<MqttOptions, Error> {
-    let port = config.port.unwrap_or(if config.tls { 8883 } else { 1883 });
-    let mut mqtt_options = MqttOptions::new(client_id(), config.host, port);
-    mqtt_options.set_keep_alive(Duration::from_secs(60));
+/// No `Debug`: the request contains the password.
+#[derive(Clone)]
+pub struct Options {
+    pub host: String,
+    pub port: u16,
+    /// Whether to use the IPv6 addresses of the host instead of the IPv4 ones.
+    pub ipv6: bool,
+    pub tls: Option<Tls>,
+    /// The first packet, which asks for the connection and logs in.
+    pub request: Bytes,
+}
 
-    if config.tls {
-        let tls_config = tls_config(config.tls_accept_invalid_certs)?;
-        mqtt_options.set_transport(Transport::tls_with_config(tls_config.into()));
-    }
+#[derive(Clone)]
+pub struct Tls {
+    pub config: Arc<ClientConfig>,
+    /// What the certificate has to be for.
+    pub name: ServerName<'static>,
+}
 
-    // MQTT 5 allows each of them without the other. rumqttc does not send one
-    // that is empty.
-    mqtt_options.set_credentials(
-        config.username.unwrap_or_default(),
-        config.password.as_ref().map_or("", Password::as_str),
-    );
-    mqtt_options.set_max_packet_size(Some(100 * 10 * 1024));
+pub fn from_config(config: Config) -> Result<Options, Error> {
+    let tls = if config.tls {
+        let name = ServerName::try_from(config.host.clone())
+            .map_err(|error| Error::Tls(Box::new(error)))?;
+        let config = Arc::new(tls_config(config.tls_accept_invalid_certs)?);
+        Some(Tls { config, name })
+    } else {
+        None
+    };
+    Ok(Options {
+        request: request(
+            config.username.as_deref().unwrap_or_default(),
+            config.password.as_ref().map_or("", Password::as_str),
+        )?,
+        host: config.host,
+        port: config.port.unwrap_or(if config.tls { 8883 } else { 1883 }),
+        ipv6: config.ipv6,
+        tls,
+    })
+}
 
-    Ok(mqtt_options)
+/// MQTT 5 allows a username without a password and the reverse. rumqttc does not
+/// write one that is empty.
+fn request(username: &str, password: &str) -> Result<Bytes, Error> {
+    let mut properties = ConnectProperties::new();
+    properties.max_packet_size = Some(answer::LARGEST);
+    let connect = Connect {
+        keep_alive: KEEP_ALIVE.as_secs().try_into().unwrap_or(u16::MAX),
+        client_id: client_id(),
+        clean_start: true,
+        properties: Some(properties),
+    };
+
+    let mut request = BytesMut::new();
+    Packet::Connect(connect, None, Some(Login::new(username, password)))
+        .write(&mut request, None)
+        .map_err(|error| Error::Request(Box::new(error)))?;
+    Ok(request.freeze())
 }
 
 /// The prefix of the Elixir app and a random part. A broker closes the
@@ -129,13 +165,11 @@ impl ServerCertVerifier for AcceptAnyCertificate {
 
 #[cfg(test)]
 mod tests {
-    use rumqttc::tokio_rustls::rustls::{
+    use tokio_rustls::rustls::{
         SignatureScheme, client::danger::ServerCertVerifier, crypto::CryptoProvider,
     };
 
-    use super::{
-        AcceptAnyCertificate, Config, Transport, client_id, from_config, ring, tls_config,
-    };
+    use super::{AcceptAnyCertificate, Config, client_id, from_config, ring, tls_config};
 
     fn config(port: Option<u16>, tls: bool) -> Config {
         Config {
@@ -145,6 +179,7 @@ mod tests {
             tls_accept_invalid_certs: false,
             host: "broker".to_owned(),
             port,
+            ipv6: false,
         }
     }
 
@@ -159,11 +194,27 @@ mod tests {
             let options = from_config(config(port, tls)).ok();
             assert_eq!(
                 options.map(|options| (
-                    options.broker_address(),
-                    matches!(options.transport(), Transport::Tls(_))
+                    options.host,
+                    options.port,
+                    options.tls.map(|tls| tls.name.to_str().into_owned())
                 )),
-                Some((("broker".to_owned(), expected), tls))
+                Some((
+                    "broker".to_owned(),
+                    expected,
+                    tls.then(|| "broker".to_owned())
+                ))
             );
+        }
+    }
+
+    #[test]
+    fn uses_ipv6_only_if_configured() {
+        for ipv6 in [false, true] {
+            let options = from_config(Config {
+                ipv6,
+                ..config(None, false)
+            });
+            assert!(options.is_ok_and(|options| options.ipv6 == ipv6));
         }
     }
 
@@ -173,7 +224,7 @@ mod tests {
             tls_accept_invalid_certs: true,
             ..config(None, false)
         });
-        assert!(options.is_ok_and(|options| matches!(options.transport(), Transport::Tcp)));
+        assert!(options.is_ok_and(|options| options.tls.is_none()));
     }
 
     #[test]
