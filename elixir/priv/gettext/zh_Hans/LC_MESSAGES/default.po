@@ -246,7 +246,7 @@ msgstr "当前剩余里程 (预估)"
 #: lib/teslamate_web/live/car_live/summary.html.heex:284
 #, elixir-autogen, elixir-format
 msgid "for"
-msgstr ""
+msgstr "持续"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:100
 #, elixir-autogen, elixir-format
@@ -677,37 +677,37 @@ msgstr "哨兵模式录制中"
 #: lib/teslamate_web/live/car_live/summary.html.heex:130
 #, elixir-autogen, elixir-format, fuzzy
 msgid "View car location on Google Maps"
-msgstr ""
+msgstr "在 Google 地图上查看车辆位置"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Appearance"
-msgstr ""
+msgstr "外观"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:376
 #, elixir-autogen, elixir-format
 msgid "Dark"
-msgstr ""
+msgstr "深色"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:375
 #, elixir-autogen, elixir-format
 msgid "Follow System"
-msgstr ""
+msgstr "跟随系统"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:374
 #, elixir-autogen, elixir-format
 msgid "Light"
-msgstr ""
+msgstr "浅色"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:364
 #, elixir-autogen, elixir-format
 msgid "Theme"
-msgstr ""
+msgstr "主题"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:120
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Service Mode"
-msgstr ""
+msgstr "服务模式"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:185
 #, elixir-autogen, elixir-format
@@ -717,274 +717,274 @@ msgstr "正在下载更新程序 (%{percent}%)"
 #: lib/teslamate_web/live/car_live/summary.html.heex:181
 #, elixir-autogen, elixir-format
 msgid "Installing %{percent}%"
-msgstr ""
+msgstr "正在安装 %{percent}%"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:16
 #: lib/teslamate_web/live/car_live/summary.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Maximize map"
-msgstr ""
+msgstr "展开地图"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Minimize map"
-msgstr ""
+msgstr "收起地图"
 
 #: lib/teslamate_web/live/import_live/index.ex:98
 #, elixir-autogen, elixir-format
 msgid "invalid values for %{fields}"
-msgstr ""
+msgstr "%{fields} 的值无效"
 
 #: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
-msgstr ""
+msgstr "无法解析该行"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Skipped rows were not imported. Nearby drive or charge summaries may be incomplete."
-msgstr ""
+msgstr "跳过的行未导入。相邻的行程或充电汇总可能不完整。"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:85
 #: lib/teslamate_web/live/import_live/index.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{file}, row %{row}: %{reason}"
-msgstr ""
+msgstr "%{file}，第 %{row} 行：%{reason}"
 
 #: lib/teslamate_web/live/import_live/index.ex:106
 #, elixir-autogen, elixir-format
 msgid "ambiguous local time"
-msgstr ""
+msgstr "本地时间存在歧义"
 
 #: lib/teslamate_web/live/import_live/index.ex:118
 #, elixir-autogen, elixir-format
 msgid "column count does not match the header"
-msgstr ""
+msgstr "列数与表头不匹配"
 
 #: lib/teslamate_web/live/import_live/index.ex:114
 #, elixir-autogen, elixir-format
 msgid "date could not be converted in the selected time zone"
-msgstr ""
+msgstr "无法按所选时区转换日期"
 
 #: lib/teslamate_web/live/import_live/index.ex:102
 #, elixir-autogen, elixir-format
 msgid "invalid date"
-msgstr ""
+msgstr "日期无效"
 
 #: lib/teslamate_web/live/import_live/index.ex:110
 #, elixir-autogen, elixir-format
 msgid "nonexistent local time"
-msgstr ""
+msgstr "本地时间不存在"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:77
 #, elixir-autogen, elixir-format
 msgid "After a restart, unchanged completed files are skipped. The file active during a crash starts again from its beginning and may replay rows already stored; row-exact crash resume is not provided."
-msgstr ""
+msgstr "重启后，未变化的已完成文件会被跳过。崩溃时正在处理的文件会从头重新开始，可能重放已存储的行；不提供按行精确续传。"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Rejected-row details are stored without source values so this report survives an interrupted import."
-msgstr ""
+msgstr "被拒绝行的详情在存储时不保留原始值，因此该报告在导入中断后仍可查看。"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Discard interrupted import"
-msgstr ""
+msgstr "放弃中断的导入"
 
 #: lib/teslamate_web/live/import_live/index.ex:76
 #, elixir-autogen, elixir-format
 msgid "Interrupted import discarded."
-msgstr ""
+msgstr "已放弃中断的导入。"
 
 #: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
-msgstr ""
+msgstr "导入文件中未找到完整的车辆数据。"
 
 #: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
-msgstr ""
+msgstr "未找到导入文件。"
 
 #: lib/teslamate_web/live/import_live/index.ex:81
 #, elixir-autogen, elixir-format
 msgid "The import can no longer be discarded."
-msgstr ""
+msgstr "该导入已无法放弃。"
 
 #: lib/teslamate_web/live/import_live/index.ex:155
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
-msgstr ""
+msgstr "无法启动导入。"
 
 #: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
-msgstr ""
+msgstr "导入文件中包含多辆车的数据。"
 
 #: lib/teslamate_web/live/import_live/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
-msgstr ""
+msgstr "导入已不处于空闲状态。请刷新后重试。"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:151
 #, elixir-autogen, elixir-format
 msgid "This interrupted import will resume with its saved time zone. The time zone cannot be changed while resuming this run."
-msgstr ""
+msgstr "该中断的导入将按已保存的时区继续。本次运行继续期间无法更改时区。"
 
 #: lib/teslamate_web/live/import_live/index.ex:122
 #, elixir-autogen, elixir-format
 msgid "row belongs to a different vehicle"
-msgstr ""
+msgstr "该行属于另一辆车"
 
 #: lib/teslamate_web/live/car_title.ex:17
 #: lib/teslamate_web/live/car_title.ex:22
 #, elixir-autogen, elixir-format
 msgid "VIN %{vin}"
-msgstr ""
+msgstr "VIN %{vin}"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:213
 #, elixir-autogen, elixir-format
 msgid "Car Order"
-msgstr ""
+msgstr "车辆排序"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Move down"
-msgstr ""
+msgstr "下移"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Move up"
-msgstr ""
+msgstr "上移"
 
 #: lib/teslamate_web/live/car_live/index.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "Data collection is disabled for the known vehicles, or they are no longer in your Tesla account."
-msgstr ""
+msgstr "已知车辆的数据采集已禁用，或它们已不在你的 Tesla 账户中。"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:266
 #, elixir-autogen, elixir-format
 msgid "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted."
-msgstr ""
+msgstr "从你的 Tesla 账户拉取一次车辆列表，并为尚未记录日志的车辆启动记录。正在运行的记录不会中断。"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:40
 #, elixir-autogen, elixir-format
 msgid "Fetching the vehicles from the Tesla API failed: %{reason}"
-msgstr ""
+msgstr "从 Tesla API 获取车辆失败：%{reason}"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:16
 #, elixir-autogen, elixir-format
 msgid "No new vehicle was found in your Tesla account."
-msgstr ""
+msgstr "你的 Tesla 账户中未发现新车辆。"
 
 #: lib/teslamate_web/live/car_live/index.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "No vehicle is logged"
-msgstr ""
+msgstr "尚未记录任何车辆"
 
 #: lib/teslamate_web/live/car_live/index.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "No vehicle was found when TeslaMate started. Once your vehicle shows up in the Tesla app, reload the vehicle list."
-msgstr ""
+msgstr "TeslaMate 启动时未发现车辆。车辆在 Tesla App 中出现后，请重新加载车辆列表。"
 
 #: lib/teslamate_web/live/car_live/index.html.heex:41
 #: lib/teslamate_web/live/settings_live/index.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "Reload vehicles"
-msgstr ""
+msgstr "重新加载车辆"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:44
 #, elixir-autogen, elixir-format
 msgid "Reloading the vehicles failed. Please check the logs."
-msgstr ""
+msgstr "重新加载车辆失败，请检查日志。"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:20
 #, elixir-autogen, elixir-format
 msgid "Started logging for: %{names}"
-msgstr ""
+msgstr "已开始记录：%{names}"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:30
 #, elixir-autogen, elixir-format
 msgid "The Tesla API rate limit was exceeded while fetching the vehicles. Please wait a few minutes before reloading."
-msgstr ""
+msgstr "获取车辆时超出了 Tesla API 速率限制，请等待几分钟后再重新加载。"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:271
 #, elixir-autogen, elixir-format
 msgid "Vehicle list"
-msgstr ""
+msgstr "车辆列表"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:260
 #, elixir-autogen, elixir-format
 msgid "Vehicles"
-msgstr ""
+msgstr "车辆"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:24
 #, elixir-autogen, elixir-format
 msgid "Your Tesla account does not contain a vehicle yet. Once the vehicle shows up in the Tesla app, reload the vehicle list."
-msgstr ""
+msgstr "你的 Tesla 账户中还没有车辆。车辆在 Tesla App 中出现后，请重新加载车辆列表。"
 
 #: lib/teslamate_web/live/vehicle_reload.ex:36
 #, elixir-autogen, elixir-format
 msgid "A vehicle could not be saved to the database. Please check the logs."
-msgstr ""
+msgstr "无法将车辆保存到数据库，请检查日志。"
 
 #: lib/teslamate_web/templates/layout/root.html.heex:194
 #, elixir-autogen, elixir-format
 msgid "Free software under the AGPL-3.0-or-later, with ABSOLUTELY NO WARRANTY; you may redistribute it under its terms"
-msgstr ""
+msgstr "基于 AGPL-3.0-or-later 的自由软件，不提供任何担保；可依据其条款再分发"
 
 #: lib/teslamate_web/live/signin_live/index.ex:67
 #, elixir-autogen, elixir-format
 msgid "Token refresh failed: %{reason}"
-msgstr ""
+msgstr "令牌刷新失败：%{reason}"
 
 #: lib/teslamate_web/live/signin_live/index.ex:75
 #, elixir-autogen, elixir-format
 msgid "Sign in failed, see the logs for details"
-msgstr ""
+msgstr "登录失败，详情请查看日志"
 
 #: lib/teslamate_web/live/import_live/index.ex:126
 #, elixir-autogen, elixir-format
 msgid "drive or charging session could not be stored and was removed"
-msgstr ""
+msgstr "行程或充电会话无法存储，已被移除"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{count} skipped rows."
-msgstr ""
+msgstr "仅显示前 %{count} 条跳过记录。"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Skipped %{count} row. Valid rows continued."
 msgid_plural "Skipped %{count} rows. Valid rows continued."
-msgstr[0] ""
+msgstr[0] "跳过了 %{count} 行，有效行已继续导入。"
 
 #: lib/teslamate_web/live/import_live/index.ex:142
 #, elixir-autogen, elixir-format
 msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
-msgstr ""
+msgstr "导入的部分行程或充电记录未能关闭，因此导入未完成。请重启 TeslaMate 后重试。若改为放弃中断的导入，它们将保持未关闭状态。"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:191
 #, elixir-autogen, elixir-format
 msgid "Estimated from charges"
-msgstr ""
+msgstr "根据充电记录估算"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:178
 #, elixir-autogen, elixir-format
 msgid "The usable, not the nominal, battery capacity when new."
-msgstr ""
+msgstr "新车状态下的可用容量（而非标称容量）。"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:180
 #, elixir-autogen, elixir-format
 msgid "Usable Capacity When New"
-msgstr ""
+msgstr "新车可用容量"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:89
 #, elixir-autogen, elixir-format
 msgid "this row and all following rows were not imported because TeslaMate already has data from that date on"
-msgstr ""
+msgstr "该行及其后所有行未导入，因为 TeslaMate 已有该日期之后的数据"
 
 #: lib/teslamate_web/live/import_live/index.html.heex:184
 #, elixir-autogen, elixir-format
 msgid "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
-msgstr ""
+msgstr "放弃这个中断的导入？已导入的数据会保留。之后的新导入只会导入比 TeslaMate 已有数据更早的数据（包含本次导入已存储的部分）。若要继续本次导入，请改用“导入”重新开始；若它因错误停止，请先重启 TeslaMate。若要重新开始（例如更换时区或替换文件），请恢复导入前的备份。"
