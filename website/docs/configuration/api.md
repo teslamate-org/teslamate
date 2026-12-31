@@ -4,12 +4,12 @@ title: Using the Tesla Fleet API and Telemetry Streaming (only for business flee
 
 ## Official Tesla APIs
 
-### Drawbacks for TeslaMate today
+### Drawbacks for TeslaMate
 
-Using the Tesla Fleet API and Fleet Telemetry with TeslaMate today still has drawbacks that outweigh the benefits for individual users: usage-based costs, complex setup, and coarser location data in practice (setups reported in [#5558](https://github.com/teslamate-org/teslamate/discussions/5558) receive a location about every 10 seconds).
+For individual users, the drawbacks of using the Tesla Fleet API and Fleet Telemetry with TeslaMate outweigh the benefits: usage-based costs, complex setup, and coarser location data in practice (setups reported in [#5558](https://github.com/teslamate-org/teslamate/discussions/5558) receive a location about every 10 seconds).
 Although Fleet Telemetry exposes additional vehicle signals, TeslaMate cannot consume them yet; native Fleet Telemetry support is planned in [#5558](https://github.com/teslamate-org/teslamate/discussions/5558) and [#5921](https://github.com/teslamate-org/teslamate/issues/5921).
 
-For now, the main reason to switch is if you are a Tesla Business Fleet user and the Owner API is no longer available to you.
+The main reason to switch is if you are a Tesla Business Fleet user and the Owner API is no longer available to you.
 
 ### When Tesla Fleet API and Fleet Telemetry are needed
 
@@ -19,7 +19,7 @@ Tesla provides official APIs: the [Fleet API](https://developer.tesla.com/docs/f
 
 **Migration to the new API depends on your Tesla account type:**
 
-1. **_[Tesla Business Fleet users](https://www.tesla.com/fleet):_** the Owner API has been [shut down for business accounts](https://developer.tesla.com/docs/fleet-api/announcements#2024-03-26-shutting-down-legacy-vehicle-api-endpoints). Fleet vehicles are migrated gradually, and an error message indicates that they must now use the official API.
+1. **_[Tesla Business Fleet users](https://www.tesla.com/fleet):_** the Owner API is [being shut down](https://developer.tesla.com/docs/fleet-api/announcements#2024-03-26-shutting-down-legacy-vehicle-api-endpoints). Fleet vehicles are migrated gradually, and an error message indicates that they must now use the official API.
 
 2. **_Individual users:_** the Owner API is currently still accessible.
 
@@ -29,7 +29,7 @@ Tesla provides official APIs: the [Fleet API](https://developer.tesla.com/docs/f
 
 #### Tesla Fleet API: usage-based billing and limits
 
-The [Fleet API](https://developer.tesla.com/docs/fleet-api) uses a usage-based (pay-per-use) pricing model across separate categories for data polling (`vehicle_data`), streaming signals, commands, and wakes, with a monthly discount included for developer accounts. See Tesla's [Fleet API pricing](https://developer.tesla.com/docs/fleet-api) and [billing and limits](https://developer.tesla.com/docs/fleet-api/billing-and-limits) documentation for current rates and limits.
+The [Fleet API](https://developer.tesla.com/docs/fleet-api) uses a usage-based (pay-per-use) pricing model across separate categories for data polling (`vehicle_data`), streaming signals, commands, and wakes, with a monthly discount included for developer accounts. See Tesla's [billing and limits](https://developer.tesla.com/docs/fleet-api/billing-and-limits) documentation for current pricing categories and limits.
 
 Because TeslaMate currently continues to poll `vehicle_data` even while streaming, the included monthly discount can be exhausted quickly.
 Without a payment method configured, accounts default to a zero spend limit after the monthly discount.
@@ -40,7 +40,6 @@ Without a payment method configured, accounts default to a zero spend limit afte
 [Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) differs from legacy Owner streaming. Vehicles open an mTLS WebSocket connection to your Fleet Telemetry server, which forwards records to a configurable [dispatcher](https://github.com/teslamotors/fleet-telemetry#personalized-backendsdispatchers) (such as Kafka, Google Pub/Sub, Kinesis, MQTT, ZMQ, Redis, or the stdout logger) rather than exposing the Owner streaming WebSocket format directly.
 
 Fleet Telemetry evaluates signals in 500 ms buckets and emits a field only when both its configured `interval_seconds` (as low as 1 second for most fields) has elapsed and its value has changed (see [System Behavior](https://developer.tesla.com/docs/fleet-api/fleet-telemetry#system-behavior)).
-Because signals are billed by volume and bridged into TeslaMate's legacy streaming format, setups in practice often trade off resolution for cost (for example, location updates roughly every 10 seconds as reported in [#5558](https://github.com/teslamate-org/teslamate/discussions/5558)).
 
 #### How to Use Tesla APIs
 
@@ -85,7 +84,7 @@ MyTeslaMate also provides streaming by [reproducing the old streaming from the d
 
 #### Teslemetry Fleet API
 
-**_Important: Teslemetry uses per-vehicle subscription tiers with included streaming allowances and monthly command/polling credits (with optional credit top-ups). See [Teslemetry's pricing page](https://teslemetry.com/pricing) for current plans and limits._**
+**_Important: Teslemetry is a paid per-vehicle subscription; see [Teslemetry's pricing page](https://teslemetry.com/pricing) for current plans and limits._**
 
 1. Log in to the [Teslemetry website](https://teslemetry.com) and create your `TOKEN`.
 1. Use this `TOKEN` instead of _`xxxx-xxxx-xxxx-xxxx`_ and add the following environment variables:
@@ -109,7 +108,7 @@ MyTeslaMate also provides streaming by [reproducing the old streaming from the d
 
 - Advanced IT skills
 - Dedicated public hosting (including hosting your application's public key at `/.well-known/appspecific/com.tesla.3p.public-key.pem`)
-- A Tesla Developer account with a Fleet API application (usage-based billing with a monthly free discount; see [Billing and Limits](https://developer.tesla.com/docs/fleet-api/billing-and-limits))
+- A Tesla Developer account with a Fleet API application (usage-based billing with a monthly discount; see [Billing and Limits](https://developer.tesla.com/docs/fleet-api/billing-and-limits))
 
 ### Tesla Fleet API
 
