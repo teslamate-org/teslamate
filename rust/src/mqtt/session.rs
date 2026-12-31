@@ -122,11 +122,16 @@ impl<S: Stream> Session<S> {
             // bytes that were read nor a value in the outbox.
             tokio::select! {
                 answer = answer(&mut self.stream, &mut self.received) => {
-                    if let Some(reply) = self.handle(&answer?, outbox)? {
+                    let answer = answer?;
+                    if let Some(reply) = self.handle(&answer, outbox)? {
                         self.send(&reply).await?;
                     }
-                    deadline = Instant::now() + self.limits.keep_alive;
-                    pinged = false;
+                    // A message answers nothing. If it counted, a broker that
+                    // sends many would get no ping and close the connection.
+                    if matches!(answer, Answer::Value { .. } | Answer::Pong) {
+                        deadline = Instant::now() + self.limits.keep_alive;
+                        pinged = false;
+                    }
                 }
                 (topic, message) = outbox.next(), if may_send => {
                     self.publish(topic, message, outbox).await?;
@@ -272,11 +277,14 @@ async fn answer(stream: &mut impl Stream, received: &mut BytesMut) -> Result<Ans
 mod tests {
     use std::error::Error as StdError;
 
-    use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream, duplex};
+    use tokio::{
+        io::{AsyncReadExt, AsyncWriteExt, DuplexStream, duplex, split},
+        time::sleep,
+    };
 
     use super::{
-        Duration, Error, Instant, KEEP_ALIVE, LIMIT, Message, Outbox, Retain, Session, VecDeque,
-        timeout,
+        Duration, Error, Infallible, Instant, KEEP_ALIVE, LIMIT, Message, Outbox, Retain, Session,
+        VecDeque, timeout,
     };
     use crate::mqtt::outbox::Refusal;
 
@@ -339,6 +347,38 @@ mod tests {
                 (2 * keep_alive + LIMIT).as_secs()
             );
         }
+        Ok(())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn takes_no_message_for_an_answer() -> Result<()> {
+        const MESSAGE: [u8; 7] = [0x30, 5, 0, 1, b't', 0, b'1'];
+        let (session, broker) = session(1024, &[]).await?;
+        let (mut from_client, mut to_client) = split(broker);
+        let start = Instant::now();
+        let messages = async {
+            for _ in 0..20 {
+                to_client.write_all(&MESSAGE).await?;
+                sleep(Duration::from_secs(7)).await;
+            }
+            Err::<Infallible, _>("the connection goes on without an answer".into())
+        };
+        let ping = async {
+            let mut ping = [0; 2];
+            from_client.read_exact(&mut ping).await?;
+            assert_eq!((ping, start.elapsed()), (PING, KEEP_ALIVE));
+            // The connection stays open, but there is no answer.
+            Ok::<_, Box<dyn StdError>>(from_client)
+        };
+        let outbox = Outbox::default();
+        let ended = async { tokio::join!(session.run(&outbox), ping) };
+        let (ended, from_client) = tokio::select! {
+            ended = ended => ended,
+            Err(error) = messages => return Err(error),
+        };
+        from_client?;
+        assert_eq!(ended.to_string(), "no answer within 10s");
+        assert_eq!(start.elapsed(), KEEP_ALIVE + LIMIT);
         Ok(())
     }
 

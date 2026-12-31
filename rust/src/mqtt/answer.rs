@@ -106,11 +106,12 @@ impl Reason {
             // EMQX also says that it is not authorized when the login expires.
             Ok(
                 DisconnectReasonCode::NotAuthorized
-                | DisconnectReasonCode::UnspecifiedError
                 | DisconnectReasonCode::MalformedPacket
                 | DisconnectReasonCode::ProtocolError
                 | DisconnectReasonCode::ImplementationSpecificError,
             ) => Refusal::Possible,
+            // An unspecified error, too: it says that no reason is given.
+            // mosquitto sends it when it cannot check a permission.
             _ => Refusal::Unknown,
         }
     }
@@ -219,12 +220,13 @@ mod tests {
     fn tells_whether_the_broker_means_a_value() {
         for (refusal, reasons) in [
             (Refusal::Certain, &[0x90, 0x95, 0x99, 0x9A, 0x9B][..]),
-            (Refusal::Possible, &[0x80, 0x81, 0x82, 0x83, 0x87]),
-            // Among them: busy, shutting down, another client with the same id,
-            // an administrator, and a code that MQTT 5 does not have.
+            (Refusal::Possible, &[0x81, 0x82, 0x83, 0x87]),
+            // Among them: unspecified, busy, shutting down, another client with
+            // the same id, an administrator, and a code that MQTT 5 does not
+            // have.
             (
                 Refusal::Unknown,
-                &[0x00, 0x89, 0x8B, 0x8D, 0x8E, 0x98, 0xFF],
+                &[0x00, 0x80, 0x89, 0x8B, 0x8D, 0x8E, 0x98, 0xFF],
             ),
         ] {
             for reason in reasons {
