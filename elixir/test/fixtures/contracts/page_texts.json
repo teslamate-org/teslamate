@@ -3773,6 +3773,8 @@
           "Usable Capacity When New",
           "Estimated from charges",
           "kWh",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted.",
           "Vehicle list",
@@ -3957,6 +3959,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "General Settings",
           "Car Order",
           "car 1",
@@ -4183,6 +4192,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -4292,6 +4302,8 @@
           "Usable Capacity When New",
           "Estimated from charges",
           "kWh",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "General Settings",
           "Car Order",
           "Move up",
@@ -4362,6 +4374,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -4453,6 +4466,8 @@
           "Usable Capacity When New",
           "Estimated from charges",
           "kWh",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted.",
           "Vehicle list",
@@ -4583,6 +4598,8 @@
           "Usable Capacity When New",
           "Estimated from charges",
           "kWh",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted.",
           "Vehicle list",
@@ -4729,6 +4746,8 @@
           "Usable Capacity When New",
           "Estimated from charges",
           "kWh",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted.",
           "Vehicle list",
@@ -4855,6 +4874,8 @@
           "Usable Capacity When New",
           "Estimated from charges",
           "kWh",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted.",
           "Vehicle list",
@@ -5018,6 +5039,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           {
             "tooltip": "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted."
@@ -5310,6 +5338,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Vehicles",
           {
             "tooltip": "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted."
@@ -5635,6 +5670,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "General Settings",
           "Car Order",
           "car 1",
@@ -5964,6 +6006,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "General Settings",
           "Car Order",
           "car 1",
@@ -6441,6 +6490,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Range",
           {
             "tooltip": "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
@@ -6726,6 +6782,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Range",
           {
             "tooltip": "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
@@ -7004,6 +7067,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Range",
           {
             "tooltip": "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
@@ -7283,6 +7353,13 @@
             "value": null
           },
           "kWh",
+          "Local car name",
+          "Enabled",
+          {
+            "checkbox": "use_local_name",
+            "checked": false
+          },
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Range",
           {
             "tooltip": "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
@@ -7585,6 +7662,8 @@
           "Estimated from charges",
           "kWh",
           "must be less than 1000",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Range",
           "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle.",
           "Preferred Range",
@@ -7665,6 +7744,8 @@
           "Estimated from charges",
           "kWh",
           "must be greater than 0",
+          "Local car name",
+          "Edit the name on the car card. It only changes in TeslaMate and Grafana.",
           "Range",
           "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle.",
           "Preferred Range",

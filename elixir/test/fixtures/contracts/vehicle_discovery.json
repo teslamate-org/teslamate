@@ -66,6 +66,7 @@
                 "suspend_after_idle_min": 15,
                 "req_not_unlocked": false,
                 "free_supercharging": false,
+                "use_local_name": false,
                 "use_streaming_api": true,
                 "enabled": true,
                 "lfp_battery": false
@@ -165,6 +166,7 @@
                 "suspend_after_idle_min": 15,
                 "req_not_unlocked": false,
                 "free_supercharging": false,
+                "use_local_name": false,
                 "use_streaming_api": true,
                 "enabled": true,
                 "lfp_battery": false
@@ -264,6 +266,7 @@
                 "suspend_after_idle_min": 15,
                 "req_not_unlocked": false,
                 "free_supercharging": false,
+                "use_local_name": false,
                 "use_streaming_api": true,
                 "enabled": true,
                 "lfp_battery": false
@@ -786,6 +789,7 @@
                 "suspend_after_idle_min": 15,
                 "req_not_unlocked": false,
                 "free_supercharging": false,
+                "use_local_name": false,
                 "use_streaming_api": true,
                 "enabled": true,
                 "lfp_battery": false
@@ -1912,6 +1916,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2048,6 +2053,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               },
               {
@@ -2058,6 +2064,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2387,6 +2394,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 12,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2486,6 +2494,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 12,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2585,6 +2594,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2684,6 +2694,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 12,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2782,6 +2793,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 12,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
@@ -2880,6 +2892,7 @@
                 "req_not_unlocked": false,
                 "suspend_after_idle_min": 15,
                 "suspend_min": 21,
+                "use_local_name": false,
                 "use_streaming_api": true
               }
             ]
