@@ -93,6 +93,78 @@ defmodule TeslaMate.LocationsGeofencesTest do
       assert cost == Decimal.new("31000.00")
     end
 
+    test "calculate_charge_costs/1 skips in-progress charges and honors free_supercharging" do
+      car = car_fixture()
+      pos = %{latitude: 52.514521, longitude: 13.350144}
+
+      geofence =
+        geofence_fixture(%{
+          latitude: 52.514521,
+          longitude: 13.350144,
+          radius: 250,
+          cost_per_unit: Decimal.new("0.50"),
+          session_fee: Decimal.new("2.00")
+        })
+
+      {:ok, open_cproc} =
+        Log.start_charging_process(
+          car,
+          Map.put(pos, :date, DateTime.utc_now()),
+          ~U[2026-04-05 16:00:00Z],
+          geofence: geofence
+        )
+
+      assert 0 == Locations.count_charging_processes_without_costs(geofence)
+      assert :ok = Locations.calculate_charge_costs(geofence)
+      assert %ChargingProcess{end_date: nil, cost: nil} = Repo.get!(ChargingProcess, open_cproc.id)
+
+      car = Repo.preload(car, :settings)
+      {:ok, _} = TeslaMate.Settings.update_car_settings(car.settings, %{free_supercharging: true})
+
+      {:ok, sc_cproc} =
+        Log.start_charging_process(
+          car,
+          Map.put(pos, :date, DateTime.utc_now()),
+          ~U[2026-04-05 17:00:00Z]
+        )
+
+      {:ok, _} =
+        Log.insert_charge(sc_cproc, %{
+          date: ~U[2026-04-05 17:00:00Z],
+          battery_level: 40,
+          charge_energy_added: 0.0,
+          charger_power: 120,
+          fast_charger_present: true,
+          fast_charger_brand: "Tesla",
+          fast_charger_type: "Tesla",
+          ideal_battery_range_km: 200.0,
+          rated_battery_range_km: 200.0
+        })
+
+      {:ok, _} =
+        Log.insert_charge(sc_cproc, %{
+          date: ~U[2026-04-05 17:20:00Z],
+          battery_level: 70,
+          charge_energy_added: 22.0,
+          charger_power: 95,
+          fast_charger_present: true,
+          fast_charger_brand: "Tesla",
+          fast_charger_type: "Tesla",
+          ideal_battery_range_km: 340.0,
+          rated_battery_range_km: 340.0
+        })
+
+      {:ok, completed_sc} = Log.complete_charging_process(sc_cproc)
+
+      completed_sc
+      |> Ecto.Changeset.change(geofence_id: geofence.id, cost: nil)
+      |> Repo.update!()
+
+      assert :ok = Locations.calculate_charge_costs(geofence)
+      assert %ChargingProcess{cost: sc_cost} = Repo.get!(ChargingProcess, completed_sc.id)
+      assert Decimal.equal?(sc_cost, Decimal.new("0"))
+    end
+
     test "create_geofence/1 with invalid data returns error changeset" do
       assert {:error, %Ecto.Changeset{} = changeset} = Locations.create_geofence(@invalid_attrs)
 

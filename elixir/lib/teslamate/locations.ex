@@ -310,7 +310,9 @@ defmodule TeslaMate.Locations do
       from c in ChargingProcess,
         select: count(),
         join: p in assoc(c, :position),
-        where: is_nil(c.cost) and within_geofence?(p, geofence, :right)
+        where:
+          not is_nil(c.end_date) and is_nil(c.cost) and
+            within_geofence?(p, geofence, :right)
     )
   end
 
@@ -319,20 +321,39 @@ defmodule TeslaMate.Locations do
     UPDATE charging_processes cp
     SET cost = (
       SELECT
-        CASE WHEN g.session_fee IS NULL AND g.cost_per_unit IS NULL THEN
+        CASE WHEN cs.free_supercharging AND EXISTS (
+               SELECT 1 FROM charges ch
+               WHERE ch.charging_process_id = c.id
+                 AND ch.charger_power > 0
+                 AND ch.fast_charger_type LIKE 'Tesla%'
+             ) THEN
+               0
+             WHEN g.session_fee IS NULL AND g.cost_per_unit IS NULL THEN
                NULL
              WHEN g.billing_type = 'per_kwh' THEN
-               COALESCE(g.session_fee, 0) +
+               CASE WHEN COALESCE(GREATEST(c.charge_energy_used, c.charge_energy_added), 0) > 0
+                      OR COALESCE(c.duration_min, 0) > 0
+                    THEN COALESCE(g.session_fee, 0)
+                    ELSE 0
+               END +
                COALESCE(g.cost_per_unit * GREATEST(c.charge_energy_used, c.charge_energy_added), 0)
              WHEN g.billing_type = 'per_minute' THEN
-               COALESCE(g.session_fee, 0) +
+               CASE WHEN COALESCE(c.duration_min, 0) > 0
+                      OR COALESCE(GREATEST(c.charge_energy_used, c.charge_energy_added), 0) > 0
+                    THEN COALESCE(g.session_fee, 0)
+                    ELSE 0
+               END +
                COALESCE(g.cost_per_unit * c.duration_min, 0)
         END
       FROM charging_processes c
       JOIN geofences g ON g.id = c.geofence_id
+      JOIN cars car ON car.id = c.car_id
+      JOIN car_settings cs ON cs.id = car.settings_id
       WHERE cp.id = c.id
     )
-    WHERE cp.geofence_id = $1 AND cp.cost IS NULL;
+    WHERE cp.geofence_id = $1
+      AND cp.end_date IS NOT NULL
+      AND cp.cost IS NULL;
     """
 
     with {:ok, %Postgrex.Result{num_rows: _}} <- Repo.query(query, [id]) do
