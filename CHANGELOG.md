@@ -49,6 +49,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - build(deps-dev): bump sass from 2.2.0 to 2.3.0 in /elixir/assets (#6198)
 - build(deps): bump localize from 1.14.4 to 1.16.1 in /elixir (#6197)
 - build(deps): bump tokio-rustls from 0.26.5 to 0.26.6 in /rust (#6199)
+- build(deps): bump bytes from 1.12.1 to 1.12.2 in /rust (#6200)
 
 #### Dashboards
 
