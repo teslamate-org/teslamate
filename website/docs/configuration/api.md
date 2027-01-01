@@ -4,38 +4,47 @@ title: Using the Tesla Fleet API and Telemetry Streaming (only for business flee
 
 ## Official Tesla APIs
 
-### Why Tesla Fleet and Telemetry only have drawbacks
+### Drawbacks for TeslaMate
 
-As far as we know, using the Tesla Fleet API and Telemetry API as a user has only drawbacks. The only reason to use them is if you are a Tesla Business Fleet user and therefore the Owner API is no longer available for you.
+For individual users, the drawbacks of using the Tesla Fleet API and Fleet Telemetry with TeslaMate outweigh the benefits: usage-based costs, complex setup, and coarser location data in practice (setups reported in [#5558](https://github.com/teslamate-org/teslamate/discussions/5558) receive a location about every 10 seconds).
+Although Fleet Telemetry exposes additional vehicle signals, TeslaMate cannot consume them yet; native Fleet Telemetry support is planned in [#5558](https://github.com/teslamate-org/teslamate/discussions/5558) and [#5921](https://github.com/teslamate-org/teslamate/issues/5921).
 
-### When Tesla Fleet API and Telemetry API are needed
+The main reason to switch is if you are a Tesla Business Fleet user and the Owner API is no longer available to you.
+
+### When Tesla Fleet API and Fleet Telemetry are needed
 
 By default, TeslaMate uses the "_unofficial_" Owner API and streaming.
 
-Tesla now provides official APIs: the Fleet API and the Telemetry API, which replace the Owner API and streaming respectively. But come with limitations and drawbacks.
+Tesla provides official APIs: the [Fleet API](https://developer.tesla.com/docs/fleet-api) and [Fleet Telemetry](https://developer.tesla.com/docs/fleet-api/fleet-telemetry), which replace the Owner API and legacy streaming respectively.
 
 **Migration to the new API depends on your Tesla account type:**
 
-1. **_[Tesla Business Fleet users](https://www.tesla.com/fleet):_** the Owner API is [being shut down](https://developer.tesla.com/docs/fleet-api#2024-03-26-shutting-down-legacy-vehicle-api-endpoints). Fleet vehicles are upgraded gradually and an error message means that they must now use the official API.
+1. **_[Tesla Business Fleet users](https://www.tesla.com/fleet):_** the Owner API is [being shut down](https://developer.tesla.com/docs/fleet-api/announcements#2024-03-26-shutting-down-legacy-vehicle-api-endpoints). Fleet vehicles are migrated gradually, and an error message indicates that they must now use the official API.
 
 2. **_Individual users:_** the Owner API is currently still accessible.
 
-**Resume: if you are a Tesla Business Fleet user, you should migrate to the official API ASAP!** The official Tesla API will only become mandatory when the Owner API shuts down for all users. Until then you can and should continue to use the Owner API, as it is more feature-rich and has higher resolution streaming.
+**Summary: if you are a Tesla Business Fleet user, you should migrate to the official API ASAP!** The official Tesla API will only become mandatory when the Owner API shuts down for all users. Until then, individual users can and should continue to use the Owner API for simpler setup, no API fees, and higher-resolution streaming in TeslaMate.
 
 ### Impacts/Limitations of New Endpoints
 
-#### Tesla Fleet API: very limited recording resolution
+#### Tesla Fleet API: usage-based billing and limits
 
-The [Fleet API](https://developer.tesla.com/docs/fleet-api) is similar to the Owner API but more comprehensive. However, retrieving vehicle information (`vehicle_data`) or sending commands is limited. The limits on the Owner API were historically much higher. It is likely that [these limits](https://developer.tesla.com/docs/fleet-api#membership-levels) will also be applied soon to the API Owner.
+The [Fleet API](https://developer.tesla.com/docs/fleet-api) uses a usage-based (pay-per-use) pricing model across separate categories for data polling (`vehicle_data`), streaming signals, commands, and wakes, with a monthly discount included for developer accounts. See Tesla's [billing and limits](https://developer.tesla.com/docs/fleet-api/billing-and-limits) documentation for current pricing categories and limits.
 
-#### Tesla Fleet Telemetry: non compatible by default
+Because TeslaMate currently continues to poll `vehicle_data` even while streaming, the included monthly discount can be exhausted quickly.
+Without a payment method configured, accounts default to a zero spend limit after the monthly discount.
+**Exceeding the billing limit suspends API access and removes the vehicle's Fleet Telemetry configuration, which Tesla does not restore automatically when access is re-enabled** (see [Excessive Bill Protection](https://developer.tesla.com/docs/fleet-api/billing-and-limits#excessive-bill-protection)).
 
-The [Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) differs from the "Owner" streaming. By default, metrics are sent to message queues instead of a websocket as streaming did. Historical streaming could send events every second, whereas Fleet Telemetry will only send information every minute at the minimum.
+#### Tesla Fleet Telemetry: not directly compatible with TeslaMate
+
+[Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) differs from legacy Owner streaming. Vehicles open an mTLS WebSocket connection to your Fleet Telemetry server, which forwards records to a configurable [dispatcher](https://github.com/teslamotors/fleet-telemetry#personalized-backendsdispatchers) (such as Kafka, Google Pub/Sub, Kinesis, MQTT, ZMQ, Redis, or the stdout logger) rather than exposing the Owner streaming WebSocket format directly.
+
+Fleet Telemetry evaluates signals in 500 ms buckets and emits a field only when both its configured `interval_seconds` (as low as 1 second for most fields; see [Teslemetry's field list](https://api.teslemetry.com/fields.json)) has elapsed and its value has changed (see [System Behavior](https://developer.tesla.com/docs/fleet-api/fleet-telemetry#system-behavior)).
 
 #### How to Use Tesla APIs
 
 The setup to use the official Tesla APIs ([described below](#tesla-fleet-api)) is complex.
-You can use a [third-party providers](#guide-for-third-party-providers) to easily access these APIs.
+You can use [third-party providers](#guide-for-third-party-providers) to access these APIs more easily.
 
 ## Guide for Third-Party Providers
 
@@ -66,7 +75,6 @@ MyTeslaMate also provides streaming by [reproducing the old streaming from the d
 
    ```yml
    - TESLA_WSS_HOST=wss://streaming.myteslamate.com
-   - TESLA_WSS_TLS_ACCEPT_INVALID_CERTS=true
    - TESLA_WSS_USE_VIN=true
    ```
 
@@ -76,9 +84,9 @@ MyTeslaMate also provides streaming by [reproducing the old streaming from the d
 
 #### Teslemetry Fleet API
 
-**_Important: Teslemetry's vehicle data polling is [pay-per-use](https://teslemetry.com/blog/road-away-from-polling)._**
+**_Important: Teslemetry requires a paid subscription per vehicle. Fresh `vehicle_data` requests, which TeslaMate relies on, use command credits on top; see [Teslemetry's pricing page](https://teslemetry.com/pricing)._**
 
-1. Log in the [Teslemetry website](https://teslemetry.com) and create your `TOKEN`.
+1. Log in to the [Teslemetry website](https://teslemetry.com) and create your `TOKEN`.
 1. Use this `TOKEN` instead of _`xxxx-xxxx-xxxx-xxxx`_ and add the following environment variables:
 
    ```yml
@@ -92,62 +100,64 @@ MyTeslaMate also provides streaming by [reproducing the old streaming from the d
 
 #### Teslemetry Streaming
 
-**_Important: Teslemetry's streaming is incompatible with TeslaMate, you MUST disable manually the streaming in TeslaMate settings._**
+**_Important: Teslemetry's streaming (SSE/webhooks) is incompatible with TeslaMate's legacy streaming setting; you MUST disable streaming manually in TeslaMate settings._**
 
-## Guide to using the official Tesla API directly (free)
+## Guide to using the official Tesla API directly
 
 ### Requirements
 
 - Advanced IT skills
-- A dedicated public hosting
-- A [free Tesla Fleet API plan](https://developer.tesla.com/docs/fleet-api#membership-levels)
+- Dedicated public hosting (including hosting your application's public key at `/.well-known/appspecific/com.tesla.3p.public-key.pem`)
+- A Tesla Developer account with a Fleet API application (usage-based billing with a monthly discount; see [Billing and Limits](https://developer.tesla.com/docs/fleet-api/billing-and-limits))
 
 ### Tesla Fleet API
 
-1. Set up a third-party account at [developer.tesla.com](https://developer.tesla.com) as described on the [Tesla docs](https://developer.tesla.com/docs/fleet-api#setup)
-1. Add the following environment variable with your own domain :
-   1. Use [the correct region](https://developer.tesla.com/docs/fleet-api#endpoints-and-regional-requirements) in the `TESLA_API_HOST` field:
+1. Set up a third-party application at [developer.tesla.com](https://developer.tesla.com) (or [developer.tesla.cn](https://developer.tesla.cn/docs/fleet-api) for China) as described in the [Tesla Fleet API getting started guide](https://developer.tesla.com/docs/fleet-api/getting-started/what-is-fleet-api).
+1. Add the following environment variables:
+   1. Use [the correct region](https://developer.tesla.com/docs/fleet-api/getting-started/regions-countries) in `TESLA_API_HOST`:
       - North America, Asia-Pacific (excluding China): [https://fleet-api.prd.na.vn.cloud.tesla.com](https://fleet-api.prd.na.vn.cloud.tesla.com)
       - Europe, Middle East, Africa: [https://fleet-api.prd.eu.vn.cloud.tesla.com](https://fleet-api.prd.eu.vn.cloud.tesla.com)
       - China: [https://fleet-api.prd.cn.vn.cloud.tesla.cn](https://fleet-api.prd.cn.vn.cloud.tesla.cn)
-   1. Update the `TESLA_AUTH_CLIENT_ID` with the client ID of your Tesla application.
+   1. Use the matching authentication host in `TESLA_AUTH_HOST`:
+      - Global (North America, Asia-Pacific excluding China, Europe, Middle East, Africa): [https://fleet-auth.prd.vn.cloud.tesla.com](https://fleet-auth.prd.vn.cloud.tesla.com) (see [Third-Party Tokens](https://developer.tesla.com/docs/fleet-api/authentication/third-party-tokens))
+      - China: [https://auth.tesla.cn](https://auth.tesla.cn) (see [developer.tesla.cn](https://developer.tesla.cn/docs/fleet-api))
+   1. Update `TESLA_AUTH_CLIENT_ID` with the client ID of your Tesla application.
 
    ```yml
-   # API Fleet
+   # API Fleet (example for Europe, Middle East, Africa)
    - TESLA_API_HOST=https://fleet-api.prd.eu.vn.cloud.tesla.com
-   - TESLA_AUTH_HOST=https://auth.tesla.com
+   - TESLA_AUTH_HOST=https://fleet-auth.prd.vn.cloud.tesla.com
    - TESLA_AUTH_PATH=/oauth2/v3
    - TESLA_AUTH_CLIENT_ID=xxxxxxxxx-xxxx-xxxx-xxxxxxxxxxxx
    ```
 
-1. (Optional) If you want to send commands or use Tesla Telemetry:
-   1. Send drivers a "Pairing request" to be able to use your own [Tesla Vehicle Command Protocol http proxy to send commands](https://github.com/teslamotors/vehicle-command?tab=readme-ov-file#using-the-http-proxy)
-   2. Send test commands or setup Telemetry to [stream it to your TeslaMate](#streaming-via-tesla-telemetry)
+1. (Optional) If you want to send commands or use Fleet Telemetry:
+   1. Pair your application's virtual key with the vehicle to use your own [Tesla Vehicle Command Protocol HTTP proxy](https://github.com/teslamotors/vehicle-command#using-the-http-proxy)
+   2. Configure [Fleet Telemetry](https://developer.tesla.com/docs/fleet-api/fleet-telemetry) to [stream it to your TeslaMate](#streaming-via-tesla-telemetry)
 
 #### Switching from Owners API to Fleet API
 
 1. Sign out from the current Owners API by visiting the TeslaMate settings page
-2. Follow step 1&2 from [Tesla Fleet API](#tesla-fleet-api)
-3. Restart your docker instance to make the change in effect
+2. Follow steps 1 and 2 from [Tesla Fleet API](#tesla-fleet-api)
+3. Restart your Docker instance for the change to take effect
 4. With proper setup, your TeslaMate instance will sign in automatically with your client ID after restart
 
 ### Streaming via Tesla Telemetry
 
-**_Important: if you don't setup your own streaming, you MUST disable manually the streaming in TeslaMate settings._**
+**_Important: if you don't set up your own streaming, you MUST disable streaming manually in TeslaMate settings._**
 
-To setup your own streaming server, you can follow these steps:
+To set up your own streaming server using `MyTeslaMate/websocket` as a legacy WebSocket bridge, you can follow these steps:
 
-1. Setup a [Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) instance on a public domain (eg: _telemetry.mydomain.com_)
-1. Add a [Google pubsub dispatcher](https://github.com/teslamotors/fleet-telemetry?tab=readme-ov-file#backendsdispatchers) to your own GCP PubSub.
-1. Setup a [MyTeslaMate Streaming Server from Fleet Telemetry Events](https://github.com/MyTeslaMate/websocket) on a public domain (eg: _streaming.mydomain.com_)
-1. Manually create a subscription to the `telemetry_V` created in PubSub by the Tesla Telemetry with:
+1. Set up a [Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) instance on a public domain (e.g., _telemetry.mydomain.com_)
+1. Add a [Google Pub/Sub dispatcher](https://github.com/teslamotors/fleet-telemetry#personalized-backendsdispatchers) to your own GCP Pub/Sub (required by the `MyTeslaMate/websocket` bridge below; `fleet-telemetry` itself supports several other dispatchers).
+1. Set up a [MyTeslaMate Streaming Server from Fleet Telemetry Events](https://github.com/MyTeslaMate/websocket) on a public domain with a TLS certificate from a public CA (e.g., _streaming.mydomain.com_; self-signed certificates are rejected by TeslaMate)
+1. Manually create a subscription to the `telemetry_V` topic created in Pub/Sub by Tesla Fleet Telemetry with:
    - Delivery type: Push
    - Endpoint URL: [https://streaming.mydomain.com](https://streaming.mydomain.com)
 1. Update your environment variables:
 
    ```yml
    - TESLA_WSS_HOST=wss://streaming.mydomain.com
-   - TESLA_WSS_TLS_ACCEPT_INVALID_CERTS=true
    - TESLA_WSS_USE_VIN=true
    ```
 
