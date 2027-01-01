@@ -6,6 +6,12 @@ defmodule TeslaMateWeb.CarTitle do
   use Gettext, backend: TeslaMateWeb.Gettext
 
   alias TeslaMate.Log.Car
+  alias TeslaMate.Settings.CarSettings
+
+  def display_name(%CarSettings{use_local_name: true, local_name: name}, fallback),
+    do: name || fallback
+
+  def display_name(_, fallback), do: fallback
 
   @doc """
   Returns the title and the VIN label shown next to it. A car without a name
@@ -22,10 +28,12 @@ defmodule TeslaMateWeb.CarTitle do
     {name, gettext("VIN %{vin}", vin: String.slice(vin, -6, 6))}
   end
 
-  @doc "Returns only the title of `format/2`."
-  @spec title(Car.t()) :: String.t()
-  def title(%Car{name: name, vin: vin}) do
-    {title, _vin_label} = format(name, vin)
+  @doc "Returns the local title when enabled, otherwise the Tesla name or VIN."
+  @spec title(Car.t() | CarSettings.t()) :: String.t()
+  def title(%CarSettings{car: car} = settings), do: title(%{car | settings: settings})
+
+  def title(%Car{name: name, vin: vin, settings: settings}) do
+    {title, _vin_label} = format(display_name(settings, name), vin)
     title
   end
 end

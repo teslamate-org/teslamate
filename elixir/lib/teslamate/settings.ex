@@ -81,12 +81,32 @@ defmodule TeslaMate.Settings do
 
   def update_car_settings(%CarSettings{car: %Car{}} = pre, attrs) do
     Repo.transaction(fn ->
-      with {:ok, post} <- pre |> CarSettings.changeset(attrs) |> Repo.update(),
+      # A card in another tab may have saved a name since this form was opened.
+      with {:ok, post} <- pre |> CarSettings.changeset(attrs) |> Repo.update(returning: true),
            :ok <- on_enabled_change(pre, post),
            :ok <- broadcast(pre.car, post) do
         post
       else
         {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  def update_local_name(%Car{} = car, attrs) do
+    Repo.transaction(fn ->
+      settings =
+        from(s in CarSettings, where: s.id == ^car.settings_id, lock: "FOR UPDATE")
+        |> Repo.one!()
+
+      unless settings.use_local_name, do: Repo.rollback(:disabled)
+
+      case settings |> CarSettings.local_name_changeset(attrs) |> Repo.update() do
+        {:ok, post} ->
+          :ok = broadcast(car, post)
+          post
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
       end
     end)
   end

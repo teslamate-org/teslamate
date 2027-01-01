@@ -982,6 +982,26 @@ msgstr ""
 msgid "Usable Capacity When New"
 msgstr ""
 
+#, elixir-autogen, elixir-format
+msgid "Local car name"
+msgstr "Vlastní název vozidla"
+
+#, elixir-autogen, elixir-format
+msgid "Edit the name on the car card. It only changes in TeslaMate and Grafana."
+msgstr "Název upravíš na kartě vozidla v přehledu. Změní se pouze v TeslaMate a Grafaně."
+
+#, elixir-autogen, elixir-format
+msgid "Edit local car name"
+msgstr "Upravit vlastní název vozidla"
+
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr "Zrušit"
+
+#, elixir-autogen, elixir-format
+msgid "Leave empty to restore the original name."
+msgstr "Pro návrat k původnímu názvu nech pole prázdné."
+
 #: lib/teslamate_web/live/import_live/index.html.heex:89
 #, elixir-autogen, elixir-format
 msgid "this row and all following rows were not imported because TeslaMate already has data from that date on"

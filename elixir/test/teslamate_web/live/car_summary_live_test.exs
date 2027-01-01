@@ -44,6 +44,48 @@ defmodule TeslaMateWeb.CarLive.SummaryTest do
 
   defp now, do: (DateTime.utc_now() |> DateTime.to_unix()) * 1000
 
+  @tag :signed_in
+  test "editing a local name follows the car toggle and never renames the Tesla", %{conn: conn} do
+    car = car_fixture(%{})
+    :ok = start_vehicles([{:ok, online_event(now(), display_name: "Model 3")}])
+    {:ok, parent, _} = conn |> put_connect_params(%{"baseUrl" => "http://localhost"}) |> live("/")
+    [view] = live_children(parent)
+    edit = "button[phx-click=edit_name]"
+    form_id = "#local-name-#{car.id}"
+
+    TestHelper.eventually(fn -> assert has_element?(view, ".title", "Model 3") end)
+    refute has_element?(view, edit)
+    assert {:error, :disabled} = Settings.update_local_name(car, %{local_name: "ignored"})
+
+    {:ok, settings} =
+      Settings.update_car_settings(Settings.get_car_settings!(car), %{use_local_name: true})
+
+    view |> element(edit) |> render_click()
+    assert has_element?(view, form_id)
+    view |> element("button[phx-click=cancel_name]") |> render_click()
+    refute has_element?(view, form_id)
+
+    view |> element(edit) |> render_click()
+    render_submit(view, :save_name, %{car_settings: %{local_name: String.duplicate("x", 41)}})
+    assert has_element?(view, "#{form_id} .is-danger")
+    assert is_nil(Settings.get_car_settings!(car).local_name)
+
+    view |> form(form_id, car_settings: %{local_name: "  Tátova  "}) |> render_submit()
+    assert has_element?(view, ".title", "Tátova")
+    assert Settings.get_car_settings!(car).local_name == "Tátova"
+    assert Repo.reload!(car).name == "Model 3"
+
+    {:ok, disabled} = Settings.update_car_settings(settings, %{use_local_name: false})
+    refute has_element?(view, edit)
+    assert has_element?(view, ".title", "Model 3")
+    {:ok, _} = Settings.update_car_settings(disabled, %{use_local_name: true})
+    assert has_element?(view, ".title", "Tátova")
+    view |> element(edit) |> render_click()
+    view |> form(form_id, car_settings: %{local_name: "  "}) |> render_submit()
+    assert is_nil(Settings.get_car_settings!(car).local_name)
+    assert has_element?(view, ".title", "Model 3")
+  end
+
   describe "suspend" do
     @tag :signed_in
     test "suspends logging", %{conn: conn} do

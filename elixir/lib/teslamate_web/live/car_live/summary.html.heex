@@ -39,8 +39,9 @@
   <div class="card-content">
     <div class="media is-flex mb-5">
       <div class="media-content">
-        <% {display_name, vin_label} = CarTitle.format(@summary.display_name, @car.vin) %>
-        <p class="title is-5">
+        <% name = CarTitle.display_name(@car_settings, @summary.display_name) %>
+        <% {display_name, vin_label} = CarTitle.format(name, @car.vin) %>
+        <p :if={!@name_form} class="title is-5" style="overflow-wrap: anywhere;">
           <span
             class="has-tooltip-right has-tooltip-bottom-mobile"
             style="border-bottom: none;"
@@ -49,7 +50,64 @@
             {display_name}
             <span :if={display_name != vin_label} class="is-sr-only">, {vin_label}</span>
           </span>
+          <button
+            :if={@car_settings.use_local_name}
+            type="button"
+            class="button is-small is-ghost"
+            phx-click="edit_name"
+            aria-label={gettext("Edit local car name")}
+            title={gettext("Edit local car name")}
+          >
+            <span class="icon"><span class="mdi mdi-pencil" aria-hidden="true"></span></span>
+          </button>
         </p>
+        <.form
+          :let={f}
+          :if={@name_form}
+          for={@name_form}
+          id={"local-name-#{@car.id}"}
+          phx-submit="save_name"
+          phx-keydown="cancel_name"
+          phx-key="Escape"
+          class="mb-2"
+        >
+          <div class="field has-addons mb-0">
+            <div class="control is-expanded">
+              <input
+                id={"local-name-input-#{@car.id}"}
+                name={f[:local_name].name}
+                value={f[:local_name].value}
+                class="input is-small"
+                type="text"
+                maxlength="40"
+                placeholder={@summary.display_name || vin_label}
+                aria-label={gettext("Local car name")}
+                phx-mounted={Phoenix.LiveView.JS.focus()}
+              />
+            </div>
+            <div class="control">
+              <button
+                type="submit"
+                class="button is-small is-success"
+                aria-label={gettext("Save")}
+              >
+                <span class="icon"><span class="mdi mdi-check-bold" aria-hidden="true"></span></span>
+              </button>
+            </div>
+            <div class="control">
+              <button
+                type="button"
+                class="button is-small"
+                phx-click="cancel_name"
+                aria-label={gettext("Cancel")}
+              >
+                <span class="icon"><span class="mdi mdi-close" aria-hidden="true"></span></span>
+              </button>
+            </div>
+          </div>
+          {error_tag(f, :local_name)}
+          <p class="help">{gettext("Leave empty to restore the original name.")}</p>
+        </.form>
         <%= unless is_nil(@car.model) do %>
           <p class="subtitle is-6 has-text-weight-light">
             {Vehicle.format_model(@car.model)}

@@ -4,6 +4,8 @@ defmodule TeslaMate.Settings.CarSettings do
 
   alias TeslaMate.Log.Car
 
+  @type t :: %__MODULE__{}
+
   schema "car_settings" do
     field :suspend_min, :integer, default: 21
     field :suspend_after_idle_min, :integer, default: 15
@@ -11,6 +13,8 @@ defmodule TeslaMate.Settings.CarSettings do
     field :free_supercharging, :boolean, default: false
     field :use_streaming_api, :boolean, default: true
     field :enabled, :boolean, default: true
+    field :use_local_name, :boolean, default: false
+    field :local_name, :string
     field :lfp_battery, :boolean, default: false
     field :usable_kwh_new, :decimal
 
@@ -24,10 +28,19 @@ defmodule TeslaMate.Settings.CarSettings do
     :free_supercharging,
     :use_streaming_api,
     :enabled,
+    :use_local_name,
     :lfp_battery
   ]
 
   @optional_fields [:usable_kwh_new]
+
+  def local_name_changeset(settings, attrs) do
+    settings
+    |> cast(attrs, [:local_name])
+    |> update_change(:local_name, fn name -> name && String.trim(name) end)
+    |> validate_length(:local_name, max: 40)
+    |> validate_format(:local_name, ~r/^[^\p{Cc}]*$/u)
+  end
 
   @doc false
   def changeset(units, attrs) do

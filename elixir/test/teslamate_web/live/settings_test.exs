@@ -449,6 +449,24 @@ defmodule TeslaMateWeb.SettingsLiveTest do
       car
     end
 
+    test "toggles the local name only for the selected car in tabs and order", %{conn: conn} do
+      car = car_fixture(name: nil, settings: %{use_local_name: true})
+      other = car_fixture(name: "Model 3", eid: 2, vid: 2, vin: "2")
+      {:ok, _} = Settings.update_local_name(car, %{local_name: "Moje"})
+      {:ok, view, _} = live(conn, "/settings?car=#{car.id}")
+      toggle = "#car_settings_#{car.id}_use_local_name"
+      assert has_element?(view, "#{toggle}[checked]")
+      assert has_element?(view, ".tabs li.is-active", "Moje")
+      assert has_element?(view, ".car-order-row .label", "Moje")
+
+      render_change(view, :change, %{"car_settings_#{car.id}" => %{use_local_name: false}})
+      refute has_element?(view, "#{toggle}[checked]")
+      assert has_element?(view, ".tabs li.is-active", "VIN #{car.vin}")
+      assert has_element?(view, ".car-order-row .label", "VIN #{car.vin}")
+      assert has_element?(view, ".tabs li", "Model 3")
+      refute Settings.get_car_settings!(other).use_local_name
+    end
+
     test "shows the order list and tabs in display order", %{conn: conn} do
       _first = car_fixture(%{name: "first", eid: 1, vid: 1, vin: "1", display_priority: 2})
       _second = car_fixture(%{name: "second", eid: 2, vid: 2, vin: "2", display_priority: 1})

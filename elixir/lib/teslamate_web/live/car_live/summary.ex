@@ -7,7 +7,8 @@ defmodule TeslaMateWeb.CarLive.Summary do
 
   alias TeslaMate.Vehicles.Vehicle.Summary
   alias TeslaMate.Vehicles.Vehicle
-  alias TeslaMate.{Vehicles, Convert}
+  alias TeslaMate.{Vehicles, Convert, Settings}
+  alias TeslaMate.Settings.CarSettings
   alias TeslaMateWeb.CarTitle
 
   on_mount {TeslaMateWeb.InitAssigns, :locale}
@@ -20,10 +21,13 @@ defmodule TeslaMateWeb.CarLive.Summary do
 
       :ok = Vehicles.subscribe_to_summary(car.id)
       :ok = Vehicles.subscribe_to_fetch(car.id)
+      :ok = Settings.subscribe_to_changes(car)
     end
 
     assigns = %{
       car: car,
+      car_settings: Settings.get_car_settings!(car),
+      name_form: nil,
       summary: summary,
       fetch_status: Vehicle.busy?(car.id),
       fetch_start: 0,
@@ -40,6 +44,26 @@ defmodule TeslaMateWeb.CarLive.Summary do
   end
 
   @impl true
+  def handle_event("edit_name", _, socket) do
+    settings = socket.assigns.car_settings
+
+    if settings.use_local_name do
+      {:noreply, assign(socket, name_form: CarSettings.local_name_changeset(settings, %{}))}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("cancel_name", _, socket), do: {:noreply, assign(socket, name_form: nil)}
+
+  def handle_event("save_name", %{"car_settings" => params}, socket) do
+    case Settings.update_local_name(socket.assigns.car, params) do
+      {:ok, settings} -> {:noreply, assign(socket, car_settings: settings, name_form: nil)}
+      {:error, :disabled} -> {:noreply, assign(socket, name_form: nil)}
+      {:error, changeset} -> {:noreply, assign(socket, name_form: changeset)}
+    end
+  end
+
   def handle_event("suspend_logging", _val, socket) do
     cancel_timer(socket.assigns.error_timeout)
     send(self(), :suspend_logging)
@@ -52,6 +76,11 @@ defmodule TeslaMateWeb.CarLive.Summary do
   end
 
   @impl true
+  def handle_info(%CarSettings{} = settings, socket) do
+    form = if settings.use_local_name, do: socket.assigns.name_form
+    {:noreply, assign(socket, car_settings: settings, name_form: form)}
+  end
+
   def handle_info(:update_duration, socket) do
     Process.send_after(self(), :update_duration, :timer.seconds(1))
     {:noreply, assign(socket, duration: humanize_duration(socket.assigns.summary.since))}
