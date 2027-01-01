@@ -45,6 +45,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - feat(rust): add an MQTT client that delivers the latest value of each topic, so that the Rust port can publish like the Elixir app (#5955 - @brianmay, @JakobLichterfeld)
 - build(deps): bump js-yaml from 4.3.2 to 4.3.3 in /website (#6193)
 - build(deps): bump ws from 8.23.1 to 8.23.4 in /website (#6194)
+- build(deps): bump the actions-deps group across 1 directory with 3 updates (#6204)
 
 #### Dashboards
 
