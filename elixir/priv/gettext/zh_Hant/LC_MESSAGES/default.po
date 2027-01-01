@@ -10,62 +10,62 @@ msgid ""
 msgstr ""
 "Language: zh_Hant\n"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:279
+#: lib/teslamate_web/live/car_live/summary.html.heex:337
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "目前狀態"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:434
+#: lib/teslamate_web/live/car_live/summary.html.heex:492
 #, elixir-autogen, elixir-format
 msgid "Speed"
 msgstr "速度"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:424
+#: lib/teslamate_web/live/car_live/summary.html.heex:482
 #, elixir-autogen, elixir-format
 msgid "State of Charge"
 msgstr "目前電量"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:358
+#: lib/teslamate_web/live/car_live/summary.html.heex:416
 #, elixir-autogen, elixir-format
 msgid "Charged"
 msgstr "已充電量"
 
-#: lib/teslamate_web/live/car_live/summary.ex:144
+#: lib/teslamate_web/live/car_live/summary.ex:173
 #, elixir-autogen, elixir-format
 msgid "asleep"
 msgstr "休眠"
 
-#: lib/teslamate_web/live/car_live/summary.ex:139
+#: lib/teslamate_web/live/car_live/summary.ex:168
 #, elixir-autogen, elixir-format
 msgid "charging"
 msgstr "充電中"
 
-#: lib/teslamate_web/live/car_live/summary.ex:138
+#: lib/teslamate_web/live/car_live/summary.ex:167
 #, elixir-autogen, elixir-format
 msgid "driving"
 msgstr "駕駛中"
 
-#: lib/teslamate_web/live/car_live/summary.ex:143
+#: lib/teslamate_web/live/car_live/summary.ex:172
 #, elixir-autogen, elixir-format
 msgid "offline"
 msgstr "離線中"
 
-#: lib/teslamate_web/live/car_live/summary.ex:142
+#: lib/teslamate_web/live/car_live/summary.ex:171
 #, elixir-autogen, elixir-format
 msgid "online"
 msgstr "線上"
 
-#: lib/teslamate_web/live/car_live/summary.ex:140
+#: lib/teslamate_web/live/car_live/summary.ex:169
 #, elixir-autogen, elixir-format
 msgid "updating"
 msgstr "更新中"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:169
+#: lib/teslamate_web/live/car_live/summary.html.heex:227
 #, elixir-autogen, elixir-format
 msgid "Locked"
 msgstr "已鎖車"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:153
+#: lib/teslamate_web/live/car_live/summary.html.heex:211
 #, elixir-autogen, elixir-format
 msgid "Sentry Mode"
 msgstr "哨兵模式"
@@ -88,42 +88,42 @@ msgstr "首頁"
 msgid "Settings"
 msgstr "設定"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:373
+#: lib/teslamate_web/live/car_live/summary.html.heex:431
 #, elixir-autogen, elixir-format
 msgid "Scheduled Charging"
 msgstr "充電排程"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:112
+#: lib/teslamate_web/live/car_live/summary.html.heex:170
 #, elixir-autogen, elixir-format
 msgid "Plugged In"
 msgstr "已連接充電埠"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:385
+#: lib/teslamate_web/live/car_live/summary.html.heex:443
 #, elixir-autogen, elixir-format
 msgid "Charge Limit"
 msgstr "充電上限"
 
-#: lib/teslamate_web/live/car_live/summary.ex:141
+#: lib/teslamate_web/live/car_live/summary.ex:170
 #, elixir-autogen, elixir-format
 msgid "falling asleep"
 msgstr "進入休眠中"
 
-#: lib/teslamate_web/live/car_live/summary.ex:145
+#: lib/teslamate_web/live/car_live/summary.ex:174
 #, elixir-autogen, elixir-format
 msgid "unavailable"
 msgstr "無法使用"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:392
+#: lib/teslamate_web/live/settings_live/index.html.heex:415
 #, elixir-autogen, elixir-format
 msgid "Length"
 msgstr "距離"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:407
+#: lib/teslamate_web/live/settings_live/index.html.heex:430
 #, elixir-autogen, elixir-format
 msgid "Temperature"
 msgstr "溫度"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:389
+#: lib/teslamate_web/live/settings_live/index.html.heex:412
 #, elixir-autogen, elixir-format
 msgid "Units"
 msgstr "單位"
@@ -171,6 +171,7 @@ msgstr "位置"
 msgid "Radius"
 msgstr "半徑"
 
+#: lib/teslamate_web/live/car_live/summary.html.heex:92
 #: lib/teslamate_web/live/charge_live/cost.html.heex:172
 #: lib/teslamate_web/live/geofence_live/form.html.heex:147
 #, elixir-autogen, elixir-format
@@ -200,7 +201,7 @@ msgstr "分鐘"
 msgid "Signed in successfully"
 msgstr "登入成功"
 
-#: lib/teslamate_web/live/car_live/summary.ex:147
+#: lib/teslamate_web/live/car_live/summary.ex:176
 #, elixir-autogen, elixir-format
 msgid "Car is unlocked"
 msgstr "車輛未上鎖"
@@ -210,39 +211,39 @@ msgstr "車輛未上鎖"
 msgid "Create"
 msgstr "新增"
 
-#: lib/teslamate_web/live/car_live/summary.ex:151
-#: lib/teslamate_web/live/car_live/summary.html.heex:80
+#: lib/teslamate_web/live/car_live/summary.ex:180
+#: lib/teslamate_web/live/car_live/summary.html.heex:138
 #, elixir-autogen, elixir-format
 msgid "Preconditioning"
 msgstr "預先調節車內溫度"
 
-#: lib/teslamate_web/live/car_live/summary.ex:150
+#: lib/teslamate_web/live/car_live/summary.ex:179
 #, elixir-autogen, elixir-format
 msgid "Sentry mode is enabled"
 msgstr "哨兵模式已啟用"
 
-#: lib/teslamate_web/live/car_live/summary.ex:153
-#: lib/teslamate_web/live/car_live/summary.html.heex:104
+#: lib/teslamate_web/live/car_live/summary.ex:182
+#: lib/teslamate_web/live/car_live/summary.html.heex:162
 #, elixir-autogen, elixir-format
 msgid "Driver present"
 msgstr "駕駛座有人"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:519
+#: lib/teslamate_web/live/car_live/summary.html.heex:577
 #, elixir-autogen, elixir-format
 msgid "cancel sleep attempt"
 msgstr "取消休眠"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:510
+#: lib/teslamate_web/live/car_live/summary.html.heex:568
 #, elixir-autogen, elixir-format
 msgid "try to sleep"
 msgstr "嘗試休眠"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:345
+#: lib/teslamate_web/live/car_live/summary.html.heex:403
 #, elixir-autogen, elixir-format
 msgid "Range (est.)"
 msgstr "續航里程 (預估)"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:284
+#: lib/teslamate_web/live/car_live/summary.html.heex:342
 #, elixir-autogen, elixir-format
 msgid "for"
 msgstr "持續"
@@ -257,52 +258,52 @@ msgstr "休眠條件"
 msgid "Vehicle must be locked"
 msgstr "車輛必須處於鎖車狀態"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:325
+#: lib/teslamate_web/live/car_live/summary.html.heex:383
 #, elixir-autogen, elixir-format
 msgid "Range (rated)"
 msgstr "續航里程 (表定)"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:364
+#: lib/teslamate_web/live/car_live/summary.html.heex:422
 #, elixir-autogen, elixir-format
 msgid "Charger Power"
 msgstr "充電功率"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:303
+#: lib/teslamate_web/live/settings_live/index.html.heex:326
 #, elixir-autogen, elixir-format
 msgid "Preferred Range"
 msgstr "里程標定方式"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:299
+#: lib/teslamate_web/live/settings_live/index.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Range"
 msgstr "里程"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:311
+#: lib/teslamate_web/live/settings_live/index.html.heex:334
 #, elixir-autogen, elixir-format
 msgid "ideal"
 msgstr "理想狀態"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:312
+#: lib/teslamate_web/live/settings_live/index.html.heex:335
 #, elixir-autogen, elixir-format
 msgid "rated"
 msgstr "表定狀態"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:324
+#: lib/teslamate_web/live/car_live/summary.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "Range (ideal)"
 msgstr "續航里程 (理想狀態)"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:302
+#: lib/teslamate_web/live/settings_live/index.html.heex:325
 #, elixir-autogen, elixir-format
 msgid "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
 msgstr "車輛顯示的預估剩餘里程，是依每公里固定耗電量（Wh/km）計算；此係數由 Tesla 決定，不因國家而異。表定里程則依該車款在不同市場的法規測試結果計算。"
 
-#: lib/teslamate_web/live/car_live/summary.ex:155
+#: lib/teslamate_web/live/car_live/summary.ex:184
 #, elixir-autogen, elixir-format
 msgid "Update in progress"
 msgstr "更新中"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:137
+#: lib/teslamate_web/live/car_live/summary.html.heex:195
 #, elixir-autogen, elixir-format
 msgid "Windows open"
 msgstr "車窗開啟"
@@ -312,56 +313,57 @@ msgstr "車窗開啟"
 msgid "Delete '%{geo_fence}'?"
 msgstr "確定要刪除「%{geo_fence}」嗎？"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:459
+#: lib/teslamate_web/live/car_live/summary.html.heex:517
 #, elixir-autogen, elixir-format
 msgid "Inside Temperature"
 msgstr "車內溫度"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:447
+#: lib/teslamate_web/live/car_live/summary.html.heex:505
 #, elixir-autogen, elixir-format
 msgid "Outside Temperature"
 msgstr "車外溫度"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:484
-#: lib/teslamate_web/live/settings_live/index.html.heex:487
+#: lib/teslamate_web/live/car_live/summary.html.heex:542
+#: lib/teslamate_web/live/settings_live/index.html.heex:510
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr "版本"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:262
+#: lib/teslamate_web/live/car_live/summary.html.heex:320
 #, elixir-autogen, elixir-format
 msgid "Health check failed"
 msgstr "健康檢查失敗"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:169
+#: lib/teslamate_web/live/car_live/summary.html.heex:227
 #, elixir-autogen, elixir-format
 msgid "Unlocked"
 msgstr "已解鎖"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:301
+#: lib/teslamate_web/live/car_live/summary.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "Remaining Time"
 msgstr "剩餘時間"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:462
+#: lib/teslamate_web/live/settings_live/index.html.heex:485
 #: lib/teslamate_web/templates/layout/root.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Dashboards"
 msgstr "儀表板"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:440
+#: lib/teslamate_web/live/settings_live/index.html.heex:463
 #, elixir-autogen, elixir-format
 msgid "URLs"
 msgstr "網址"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:329
-#: lib/teslamate_web/live/settings_live/index.html.heex:443
+#: lib/teslamate_web/live/settings_live/index.html.heex:352
+#: lib/teslamate_web/live/settings_live/index.html.heex:466
 #, elixir-autogen, elixir-format
 msgid "Web App"
 msgstr "網頁應用程式"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:33
 #: lib/teslamate_web/live/settings_live/index.html.heex:143
+#: lib/teslamate_web/live/settings_live/index.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr "已啟用"
@@ -376,23 +378,23 @@ msgstr "休眠模式"
 msgid "Geo-fence \"%{name}\" updated"
 msgstr "收藏點 \"%{name}\" 已更新"
 
-#: lib/teslamate_web/live/car_live/summary.ex:157
+#: lib/teslamate_web/live/car_live/summary.ex:186
 #: lib/teslamate_web/live/settings_live/index.ex:164
 #, elixir-autogen, elixir-format
 msgid "An error occurred"
 msgstr "發生錯誤"
 
-#: lib/teslamate_web/live/car_live/summary.ex:156
+#: lib/teslamate_web/live/car_live/summary.ex:185
 #, elixir-autogen, elixir-format
 msgid "Timeout"
 msgstr "已逾時"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:96
+#: lib/teslamate_web/live/car_live/summary.html.heex:154
 #, elixir-autogen, elixir-format
 msgid "Reduced Battery Range"
 msgstr "已降低續航里程"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:418
+#: lib/teslamate_web/live/car_live/summary.html.heex:476
 #, elixir-autogen, elixir-format
 msgid "≈ %{range} at 100%"
 msgstr "電量 100% 時約可行駛 %{range}"
@@ -419,17 +421,17 @@ msgstr "請輸入充電費用"
 msgid "Saved!"
 msgstr "已儲存！"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:73
+#: lib/teslamate_web/live/car_live/summary.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Fetching vehicle data ..."
 msgstr "正在讀取車輛資料……"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:344
+#: lib/teslamate_web/live/settings_live/index.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Addresses"
 msgstr "地址"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:325
+#: lib/teslamate_web/live/settings_live/index.html.heex:348
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr "語言"
@@ -477,7 +479,7 @@ msgstr "充電費用"
 msgid "Free Supercharging"
 msgstr "免費超充"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:207
+#: lib/teslamate_web/live/settings_live/index.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "General Settings"
 msgstr "一般設定"
@@ -487,7 +489,7 @@ msgstr "一般設定"
 msgid "Session fee"
 msgstr "單次充電費"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:145
+#: lib/teslamate_web/live/car_live/summary.html.heex:203
 #, elixir-autogen, elixir-format
 msgid "Doors open"
 msgstr "車門開啟"
@@ -524,7 +526,7 @@ msgstr "充電費用"
 msgid "Continue"
 msgstr "下一步"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:472
+#: lib/teslamate_web/live/car_live/summary.html.heex:530
 #, elixir-autogen, elixir-format
 msgid "Mileage"
 msgstr "累計里程"
@@ -534,28 +536,28 @@ msgstr "累計里程"
 msgid "Streaming API"
 msgstr "串流 API"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:512
+#: lib/teslamate_web/live/settings_live/index.html.heex:535
 #, elixir-autogen, elixir-format
 msgid "Documentation"
 msgstr "說明文件"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:502
+#: lib/teslamate_web/live/settings_live/index.html.heex:525
 #, elixir-autogen, elixir-format
 msgid "GitHub"
 msgstr "GitHub"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:497
+#: lib/teslamate_web/live/settings_live/index.html.heex:520
 #: lib/teslamate_web/templates/layout/root.html.heex:190
 #, elixir-autogen, elixir-format
 msgid "Update available"
 msgstr "有可用更新"
 
-#: lib/teslamate_web/live/car_live/summary.ex:148
+#: lib/teslamate_web/live/car_live/summary.ex:177
 #, elixir-autogen, elixir-format
 msgid "Doors are open"
 msgstr "車門開啟"
 
-#: lib/teslamate_web/live/car_live/summary.ex:149
+#: lib/teslamate_web/live/car_live/summary.ex:178
 #, elixir-autogen, elixir-format
 msgid "Trunk is open"
 msgstr "行李廂開啟"
@@ -566,12 +568,12 @@ msgstr "行李廂開啟"
 msgid "Per Minute"
 msgstr "每分鐘"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:188
+#: lib/teslamate_web/live/car_live/summary.html.heex:246
 #, elixir-autogen, elixir-format
 msgid "Software Update available (%{version})"
 msgstr "有可用的軟體更新（%{version}）"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:530
+#: lib/teslamate_web/live/settings_live/index.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr "登出"
@@ -601,7 +603,7 @@ msgstr "透過 Tesla API 取得權杖，需要具備程式設計經驗或使用�
 msgid "here"
 msgstr "這裡"
 
-#: lib/teslamate_web/live/car_live/summary.ex:154
+#: lib/teslamate_web/live/car_live/summary.ex:183
 #, elixir-autogen, elixir-format
 msgid "Downloading update"
 msgstr "正在下載更新"
@@ -626,22 +628,22 @@ msgstr "目前工作階段使用的加密金鑰是自動產生的，可在<stron
 msgid "To ensure that your <strong>Tesla API tokens are stored securely</strong>, an encryption key must be provided to TeslaMate via the <code>ENCRYPTION_KEY</code> environment variable. Otherwise, a <strong>login will be required after every restart</strong>."
 msgstr "為確保您的 <strong>Tesla API 權杖安全儲存</strong>，必須透過 <code>ENCRYPTION_KEY</code> 環境變數向 TeslaMate 提供加密金鑰，否則<strong>每次重新啟動後都必須再次登入</strong>。"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:422
+#: lib/teslamate_web/live/settings_live/index.html.heex:445
 #, elixir-autogen, elixir-format
 msgid "Tire Pressure"
 msgstr "胎壓"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:88
+#: lib/teslamate_web/live/car_live/summary.html.heex:146
 #, elixir-autogen, elixir-format
 msgid "Dog Mode"
 msgstr "寵物模式"
 
-#: lib/teslamate_web/live/car_live/summary.ex:152
+#: lib/teslamate_web/live/car_live/summary.ex:181
 #, elixir-autogen, elixir-format
 msgid "Dog mode is enabled"
 msgstr "寵物模式已啟用"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:310
+#: lib/teslamate_web/live/car_live/summary.html.heex:368
 #, elixir-autogen, elixir-format
 msgid "Expected Finish Time"
 msgstr "預計充電完成時間"
@@ -666,52 +668,52 @@ msgstr "電池"
 msgid "LFP Battery"
 msgstr "LFP 電池"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:161
+#: lib/teslamate_web/live/car_live/summary.html.heex:219
 #, elixir-autogen, elixir-format
 msgid "Sentry Mode recording"
 msgstr "哨兵模式正在錄影"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:130
+#: lib/teslamate_web/live/car_live/summary.html.heex:188
 #, elixir-autogen, elixir-format
 msgid "View car location on Google Maps"
 msgstr "在 Google 地圖中查看車輛位置"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:367
+#: lib/teslamate_web/live/settings_live/index.html.heex:390
 #, elixir-autogen, elixir-format
 msgid "Appearance"
 msgstr "外觀"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:376
+#: lib/teslamate_web/live/settings_live/index.html.heex:399
 #, elixir-autogen, elixir-format
 msgid "Dark"
 msgstr "深色"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:375
+#: lib/teslamate_web/live/settings_live/index.html.heex:398
 #, elixir-autogen, elixir-format
 msgid "Follow System"
 msgstr "跟隨系統設定"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:374
+#: lib/teslamate_web/live/settings_live/index.html.heex:397
 #, elixir-autogen, elixir-format
 msgid "Light"
 msgstr "淺色"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:364
+#: lib/teslamate_web/live/settings_live/index.html.heex:387
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "主題"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:120
+#: lib/teslamate_web/live/car_live/summary.html.heex:178
 #, elixir-autogen, elixir-format
 msgid "Service Mode"
 msgstr "維修模式"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:185
+#: lib/teslamate_web/live/car_live/summary.html.heex:243
 #, elixir-autogen, elixir-format
 msgid "Downloading %{percent}%"
 msgstr "下載中 %{percent}%"
 
-#: lib/teslamate_web/live/car_live/summary.html.heex:181
+#: lib/teslamate_web/live/car_live/summary.html.heex:239
 #, elixir-autogen, elixir-format
 msgid "Installing %{percent}%"
 msgstr "安裝中 %{percent}%"
@@ -833,23 +835,23 @@ msgstr "這次中斷的匯入會沿用已儲存的時區繼續進行，接續期
 msgid "row belongs to a different vehicle"
 msgstr "此列屬於另一輛車"
 
-#: lib/teslamate_web/live/car_title.ex:17
-#: lib/teslamate_web/live/car_title.ex:22
+#: lib/teslamate_web/live/car_title.ex:23
+#: lib/teslamate_web/live/car_title.ex:28
 #, elixir-autogen, elixir-format
 msgid "VIN %{vin}"
 msgstr "VIN %{vin}"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:213
+#: lib/teslamate_web/live/settings_live/index.html.heex:236
 #, elixir-autogen, elixir-format
 msgid "Car Order"
 msgstr "車輛排序"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:244
+#: lib/teslamate_web/live/settings_live/index.html.heex:267
 #, elixir-autogen, elixir-format
 msgid "Move down"
 msgstr "下移"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:230
+#: lib/teslamate_web/live/settings_live/index.html.heex:253
 #, elixir-autogen, elixir-format
 msgid "Move up"
 msgstr "上移"
@@ -859,7 +861,7 @@ msgstr "上移"
 msgid "Data collection is disabled for the known vehicles, or they are no longer in your Tesla account."
 msgstr "已知車輛的資料收集已停用，或這些車輛已不在您的 Tesla 帳號中。"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:266
+#: lib/teslamate_web/live/settings_live/index.html.heex:289
 #, elixir-autogen, elixir-format
 msgid "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted."
 msgstr "從您的 Tesla 帳號讀取一次車輛清單，並為尚未記錄的車輛開始記錄。正在進行的記錄不會中斷。"
@@ -885,7 +887,7 @@ msgid "No vehicle was found when TeslaMate started. Once your vehicle shows up i
 msgstr "TeslaMate 啟動時沒有找到車輛。等車輛出現在 Tesla App 後，請重新載入車輛清單。"
 
 #: lib/teslamate_web/live/car_live/index.html.heex:41
-#: lib/teslamate_web/live/settings_live/index.html.heex:285
+#: lib/teslamate_web/live/settings_live/index.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Reload vehicles"
 msgstr "重新載入車輛"
@@ -905,12 +907,12 @@ msgstr "已開始記錄：%{names}"
 msgid "The Tesla API rate limit was exceeded while fetching the vehicles. Please wait a few minutes before reloading."
 msgstr "讀取車輛時已超過 Tesla API 的請求次數上限，請等待幾分鐘再重新載入。"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:271
+#: lib/teslamate_web/live/settings_live/index.html.heex:294
 #, elixir-autogen, elixir-format
 msgid "Vehicle list"
 msgstr "車輛清單"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:260
+#: lib/teslamate_web/live/settings_live/index.html.heex:283
 #, elixir-autogen, elixir-format
 msgid "Vehicles"
 msgstr "車輛"
@@ -984,4 +986,31 @@ msgstr ""
 #: lib/teslamate_web/live/import_live/index.html.heex:184
 #, elixir-autogen, elixir-format
 msgid "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
+msgstr ""
+
+#: lib/teslamate_web/live/car_live/summary.html.heex:102
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr ""
+
+#: lib/teslamate_web/live/car_live/summary.html.heex:58
+#: lib/teslamate_web/live/car_live/summary.html.heex:59
+#, elixir-autogen, elixir-format
+msgid "Edit local car name"
+msgstr ""
+
+#: lib/teslamate_web/live/settings_live/index.html.heex:217
+#, elixir-autogen, elixir-format
+msgid "Edit the name on the car card. It only changes in TeslaMate and Grafana."
+msgstr ""
+
+#: lib/teslamate_web/live/car_live/summary.html.heex:109
+#, elixir-autogen, elixir-format
+msgid "Leave empty to restore the original name."
+msgstr ""
+
+#: lib/teslamate_web/live/car_live/summary.html.heex:84
+#: lib/teslamate_web/live/settings_live/index.html.heex:205
+#, elixir-autogen, elixir-format
+msgid "Local car name"
 msgstr ""
