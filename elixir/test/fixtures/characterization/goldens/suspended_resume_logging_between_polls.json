@@ -12,10 +12,12 @@
         "free_supercharging": false,
         "id": "car_setting_1",
         "lfp_battery": false,
+        "local_name": null,
         "req_not_unlocked": false,
         "suspend_after_idle_min": 15,
         "suspend_min": 21,
         "usable_kwh_new": null,
+        "use_local_name": false,
         "use_streaming_api": true
       }
     ],
