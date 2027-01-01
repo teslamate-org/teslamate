@@ -39,7 +39,7 @@ Without a payment method configured, accounts default to a zero spend limit afte
 
 [Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) differs from legacy Owner streaming. Vehicles open an mTLS WebSocket connection to your Fleet Telemetry server, which forwards records to a configurable [dispatcher](https://github.com/teslamotors/fleet-telemetry#personalized-backendsdispatchers) (such as Kafka, Google Pub/Sub, Kinesis, MQTT, ZMQ, Redis, or the stdout logger) rather than exposing the Owner streaming WebSocket format directly.
 
-Fleet Telemetry evaluates signals in 500 ms buckets and emits a field only when both its configured `interval_seconds` (as low as 1 second for most fields) has elapsed and its value has changed (see [System Behavior](https://developer.tesla.com/docs/fleet-api/fleet-telemetry#system-behavior)).
+Fleet Telemetry evaluates signals in 500 ms buckets and emits a field only when both its configured `interval_seconds` (as low as 1 second for most fields; see [Teslemetry's field list](https://api.teslemetry.com/fields.json)) has elapsed and its value has changed (see [System Behavior](https://developer.tesla.com/docs/fleet-api/fleet-telemetry#system-behavior)).
 
 #### How to Use Tesla APIs
 
@@ -84,7 +84,7 @@ MyTeslaMate also provides streaming by [reproducing the old streaming from the d
 
 #### Teslemetry Fleet API
 
-**_Important: Teslemetry is a paid per-vehicle subscription; see [Teslemetry's pricing page](https://teslemetry.com/pricing) for current plans and limits._**
+**_Important: Teslemetry requires a paid subscription per vehicle. Fresh `vehicle_data` requests, which TeslaMate relies on, use command credits on top; see [Teslemetry's pricing page](https://teslemetry.com/pricing)._**
 
 1. Log in to the [Teslemetry website](https://teslemetry.com) and create your `TOKEN`.
 1. Use this `TOKEN` instead of _`xxxx-xxxx-xxxx-xxxx`_ and add the following environment variables:
@@ -150,7 +150,7 @@ To set up your own streaming server using `MyTeslaMate/websocket` as a legacy We
 
 1. Set up a [Tesla Fleet Telemetry](https://github.com/teslamotors/fleet-telemetry) instance on a public domain (e.g., _telemetry.mydomain.com_)
 1. Add a [Google Pub/Sub dispatcher](https://github.com/teslamotors/fleet-telemetry#personalized-backendsdispatchers) to your own GCP Pub/Sub (required by the `MyTeslaMate/websocket` bridge below; `fleet-telemetry` itself supports several other dispatchers).
-1. Set up a [MyTeslaMate Streaming Server from Fleet Telemetry Events](https://github.com/MyTeslaMate/websocket) on a public domain (e.g., _streaming.mydomain.com_)
+1. Set up a [MyTeslaMate Streaming Server from Fleet Telemetry Events](https://github.com/MyTeslaMate/websocket) on a public domain with a TLS certificate from a public CA (e.g., _streaming.mydomain.com_; self-signed certificates are rejected by TeslaMate)
 1. Manually create a subscription to the `telemetry_V` topic created in Pub/Sub by Tesla Fleet Telemetry with:
    - Delivery type: Push
    - Endpoint URL: [https://streaming.mydomain.com](https://streaming.mydomain.com)
