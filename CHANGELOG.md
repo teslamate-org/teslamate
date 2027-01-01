@@ -46,6 +46,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - build(deps): bump js-yaml from 4.3.2 to 4.3.3 in /website (#6193)
 - build(deps): bump ws from 8.23.1 to 8.23.4 in /website (#6194)
 - build(deps): bump the actions-deps group across 1 directory with 3 updates (#6204)
+- build(deps-dev): bump sass from 2.2.0 to 2.3.0 in /elixir/assets (#6198)
 
 #### Dashboards
 
