@@ -53,6 +53,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 #### Documentation
 
 - docs(nixos): link the module options on main instead of an old commit, which lacked the newer options (#6130 - @JakobLichterfeld)
+- docs: update the Fleet API guide, so that direct setups use the auth host Tesla requires, users know the costs, and the streaming examples no longer turn off the certificate check (#6192 - @dmaicher)
 
 ## [4.6.0] - 2026-12-23
 
