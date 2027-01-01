@@ -50,6 +50,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - build(deps): bump localize from 1.14.4 to 1.16.1 in /elixir (#6197)
 - build(deps): bump tokio-rustls from 0.26.5 to 0.26.6 in /rust (#6199)
 - build(deps): bump bytes from 1.12.1 to 1.12.2 in /rust (#6200)
+- build(deps): bump rand from 0.10.3 to 0.10.5 in /rust (#6201)
 
 #### Dashboards
 

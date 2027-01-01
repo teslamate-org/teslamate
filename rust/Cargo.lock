@@ -1326,9 +1326,9 @@ dependencies = [
 
 [[package]]
 name = "rand"
-version = "0.10.3"
+version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65c9fb96cbc91e3478eaae79a69fcd3f1ae4ad052e471fe6732fff548984b4af"
+checksum = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"
 dependencies = [
  "chacha20",
  "getrandom 0.4.3",
@@ -1727,7 +1727,7 @@ dependencies = [
  "md-5",
  "memchr",
  "num-bigint",
- "rand 0.10.3",
+ "rand 0.10.5",
  "serde",
  "serde_json",
  "sha2",
@@ -1844,7 +1844,7 @@ dependencies = [
  "opentelemetry-otlp",
  "opentelemetry-semantic-conventions",
  "opentelemetry_sdk",
- "rand 0.10.3",
+ "rand 0.10.5",
  "ring",
  "rumqttc",
  "serde_json",
