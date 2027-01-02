@@ -17,6 +17,7 @@ Writing them uncovered 32 bugs, which we will fix over the coming releases ([ful
 - sec(docker): let the Erlang node and epmd in the Docker image listen on loopback only, as other containers in the same network could reach them (#6138 - @JakobLichterfeld)
 - fix(nix): read VERSION and the npm lock files from the source tree, as `nix flake check --no-build` failed for configurations using the NixOS module when the source was not in the Nix store (#6180 - @JakobLichterfeld)
 - fix(nix): show the commit next to the version again in builds with Nix, as it was always `unknown` (#6181 - @JakobLichterfeld)
+- legal: require the disclaimer only from Tools permitted to use the Marks, so that no other Tool carries the Name (#6206 - @JakobLichterfeld)
 
 #### Build, CI, internal
 
