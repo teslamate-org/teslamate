@@ -1,6 +1,6 @@
 # TeslaMate Trademark Policy
 
-Last updated: September 23, 2026
+Last updated: January 2, 2027
 
 ## 1. Purpose
 
@@ -63,8 +63,8 @@ Consent is only valid in writing from the Project, applies only to the use descr
 
 ## 6. Requirements for Third-Party Projects
 
-Every Tool must include a prominent disclaimer wherever it is presented to users, including, without limitation, its README, About section, and store or catalog listing.
-This applies regardless of how the Tool integrates; MQTT is the only supported integration surface, and using an unsupported integration path does not exempt a Tool from this requirement.
+Every Tool permitted to use the Marks under the Tools item in Section 4 or by written consent from the Project must include a prominent disclaimer wherever it is presented to users, including, without limitation, its README, About section, and store or catalog listing.
+No other Tool may reproduce the disclaimer.
 The disclaimer must be reproduced verbatim; paraphrased or shortened versions do not satisfy this requirement.
 
 "This project is an unofficial community tool and is not affiliated with, endorsed by, or supported by the official TeslaMate project."
@@ -79,6 +79,8 @@ Failure to enforce this policy in any instance is not a waiver of the right to e
 
 This policy may be updated periodically. Any changes will be documented in this section.
 
+- January 2, 2027:
+  - Section 6: the disclaimer is now required only from Tools permitted to use the Marks; no other Tool may reproduce it.
 - September 23, 2026:
   - Section 1: the license reference now reads AGPL-3.0-or-later.
   - Section 2: added definitions (Software, Name, Logos, Marks, Project, Tool, Commercial, Non-commercial), the Project's technical identifiers, and the Tesla, Inc. notice.
